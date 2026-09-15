@@ -1,0 +1,23 @@
+{
+  "profile_id": "pp719_assessment",
+  "version": "0.1.0",
+  "language": "ru",
+  "description": "Рабочий профиль извлечения структуры предварительной оценки по ПП №719",
+  "graph": {
+    "node_types": ["product", "product_code", "regulation", "regulation_section", "requirement", "criterion", "evidence_document", "question", "assessment_result"],
+    "edge_types": ["has_code", "governed_by", "has_section", "has_requirement", "has_criterion", "requires_evidence", "raises_question", "has_assessment"]
+  },
+  "fields": {
+    "required": ["external_id", "node_type", "name"],
+    "optional": ["description", "source", "verification_status", "notes"]
+  },
+  "validation": {
+    "reject_unknown_node_types": true,
+    "require_source_for_normative_claims": true,
+    "default_verification_status": "requires_verification"
+  },
+  "notes": [
+    "Сопоставьте имена полей с интерфейсом актуальной версии pipeline перед запуском.",
+    "Коды, баллы, пороги и формулировки требований должны проверяться по актуальным официальным источникам."
+  ]
+}

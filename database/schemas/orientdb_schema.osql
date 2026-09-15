@@ -1,0 +1,50 @@
+-- Базовая схема-кандидат. Проверить на тестовой базе перед применением.
+CREATE CLASS Product EXTENDS V;
+CREATE PROPERTY Product.external_id STRING;
+CREATE PROPERTY Product.name STRING;
+CREATE INDEX Product.external_id UNIQUE;
+
+CREATE CLASS ProductCode EXTENDS V;
+CREATE PROPERTY ProductCode.external_id STRING;
+CREATE PROPERTY ProductCode.code STRING;
+CREATE INDEX ProductCode.external_id UNIQUE;
+
+CREATE CLASS Regulation EXTENDS V;
+CREATE PROPERTY Regulation.external_id STRING;
+CREATE PROPERTY Regulation.name STRING;
+CREATE INDEX Regulation.external_id UNIQUE;
+
+CREATE CLASS RegulationSection EXTENDS V;
+CREATE PROPERTY RegulationSection.external_id STRING;
+CREATE PROPERTY RegulationSection.name STRING;
+CREATE INDEX RegulationSection.external_id UNIQUE;
+
+CREATE CLASS Requirement EXTENDS V;
+CREATE PROPERTY Requirement.external_id STRING;
+CREATE PROPERTY Requirement.name STRING;
+CREATE PROPERTY Requirement.verification_status STRING;
+CREATE INDEX Requirement.external_id UNIQUE;
+
+CREATE CLASS Criterion EXTENDS V;
+CREATE PROPERTY Criterion.external_id STRING;
+CREATE PROPERTY Criterion.name STRING;
+CREATE INDEX Criterion.external_id UNIQUE;
+
+CREATE CLASS EvidenceDocument EXTENDS V;
+CREATE PROPERTY EvidenceDocument.external_id STRING;
+CREATE PROPERTY EvidenceDocument.name STRING;
+CREATE INDEX EvidenceDocument.external_id UNIQUE;
+
+CREATE CLASS AssessmentResult EXTENDS V;
+CREATE PROPERTY AssessmentResult.external_id STRING;
+CREATE PROPERTY AssessmentResult.status STRING;
+CREATE PROPERTY AssessmentResult.comment STRING;
+CREATE INDEX AssessmentResult.external_id UNIQUE;
+
+CREATE CLASS HAS_CODE EXTENDS E;
+CREATE CLASS GOVERNED_BY EXTENDS E;
+CREATE CLASS HAS_SECTION EXTENDS E;
+CREATE CLASS HAS_REQUIREMENT EXTENDS E;
+CREATE CLASS HAS_CRITERION EXTENDS E;
+CREATE CLASS REQUIRES_EVIDENCE EXTENDS E;
+CREATE CLASS HAS_ASSESSMENT EXTENDS E;
