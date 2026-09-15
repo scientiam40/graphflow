@@ -1,0 +1,54 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+key.txt
+service-account*.json
+electromotiv-practice-*.json
+secrets/
+credentials/
+
+# Dependencies and environments
+node_modules/
+frontend/node_modules/
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+
+# Runtime, build, caches and logs
+.runtime/
+outputs/
+dist/
+build/
+frontend/dist/
+frontend/.vite/
+.cache/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.playwright-cli/
+coverage/
+*.tsbuildinfo
+*.log
+
+# Local databases and OrientDB data
+databases/
+orientdb/databases/
+orientdb/backup/
+orientdb/config/
+*.wal
+*.plocal
+*.db
+*.sqlite*
+
+# OS and IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
