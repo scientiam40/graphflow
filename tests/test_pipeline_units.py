@@ -35,6 +35,7 @@ from electromotiv_pipeline.graph_api import (
     notation_shape,
     runtime_edges,
     validate_annotation_payload,
+    validate_graph_api_bind,
     validate_group_hierarchy,
 )
 from electromotiv_pipeline.models import Article, RankedLink
@@ -422,6 +423,15 @@ def test_graph_api_basic_auth() -> None:
     assert is_authorized(f"Basic {token}", auth)
     assert not is_authorized("Basic broken", auth)
     assert not is_authorized(None, auth)
+
+
+def test_graph_api_rejects_public_bind_by_default() -> None:
+    with pytest.raises(RuntimeError, match="loopback"):
+        validate_graph_api_bind("0.0.0.0", allow_remote=False)
+
+
+def test_graph_api_allows_internal_container_bind_explicitly() -> None:
+    validate_graph_api_bind("0.0.0.0", allow_remote=True)
 
 
 def test_graph_group_hierarchy_rejects_cycles_and_duplicate_membership() -> None:

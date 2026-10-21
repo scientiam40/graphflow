@@ -9,7 +9,7 @@ from collections import Counter
 from collections.abc import Sequence
 from pathlib import Path
 
-from electromotiv_pipeline.config import DEFAULT_SCHEMA_PATH, build_config
+from electromotiv_pipeline.config import DEFAULT_SCHEMA_PATH, build_config, get_bool_env
 from electromotiv_pipeline.google_news import fetch_news
 from electromotiv_pipeline.models import Article, RankedLink
 from electromotiv_pipeline.orientdb import OrientDBClient
@@ -333,6 +333,7 @@ def command_graph_api(args: argparse.Namespace) -> None:
         host=args.host,
         port=args.port,
         auth=graph_api_auth_from_args(args, auth_class=ApiAuth),
+        allow_remote=get_bool_env("GRAPH_API_ALLOW_REMOTE", False),
     )
 
 

@@ -1,0 +1,108 @@
+name: graphflow
+
+services:
+  orientdb:
+    image: orientdb@sha256:a9fbd14f78440a4e24e52fd2f483aff34be45118a2d8e56157c779ebd4b13536
+    restart: unless-stopped
+    environment:
+      ORIENTDB_ROOT_PASSWORD: ${ORIENTDB_ROOT_PASSWORD:?Set ORIENTDB_ROOT_PASSWORD in .env}
+    volumes:
+      - orientdb_databases:/orientdb/databases
+      - orientdb_backup:/orientdb/backup
+    expose:
+      - "2424"
+      - "2480"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/2480'"]
+      interval: 10s
+      timeout: 3s
+      retries: 24
+      start_period: 30s
+    networks:
+      - backend
+
+  api:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.api
+    restart: unless-stopped
+    depends_on:
+      orientdb:
+        condition: service_healthy
+    environment:
+      ORIENTDB_URL: http://orientdb:2480
+      ORIENTDB_DATABASE: ${ORIENTDB_DATABASE:-news}
+      ORIENTDB_ROOT_PASSWORD: ${ORIENTDB_ROOT_PASSWORD:?Set ORIENTDB_ROOT_PASSWORD in .env}
+      GRAPH_API_USERNAME: ${GRAPH_API_USERNAME:-admin}
+      GRAPH_API_PASSWORD: ${GRAPH_API_PASSWORD:?Set GRAPH_API_PASSWORD in .env}
+      GRAPH_API_ALLOW_REMOTE: "true"
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      OPENROUTER_MODEL: ${OPENROUTER_MODEL:-deepseek/deepseek-v4-flash}
+      GOOGLE_SHEETS_ENABLED: ${GOOGLE_SHEETS_ENABLED:-false}
+      GOOGLE_SHEETS_SPREADSHEET_ID: ${GOOGLE_SHEETS_SPREADSHEET_ID:-}
+      GOOGLE_SHEETS_SHEET_NAME: ${GOOGLE_SHEETS_SHEET_NAME:-news_links}
+      GOOGLE_SHEETS_SERVICE_ACCOUNT_FILE: ${GOOGLE_SHEETS_SERVICE_ACCOUNT_FILE:-}
+      SEARCH_QUERY: ${SEARCH_QUERY:-(oil OR crude OR Brent OR WTI) price spike market futures week}
+      SEARCH_MAX_RECORDS: ${SEARCH_MAX_RECORDS:-10}
+    expose:
+      - "8090"
+    volumes:
+      - api_outputs:/app/outputs
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/health', timeout=3)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    networks:
+      - backend
+      - web
+
+  frontend:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.frontend
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    expose:
+      - "80"
+    networks:
+      - web
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - frontend
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?Set SITE_ADDRESS in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - web
+
+networks:
+  backend:
+    internal: true
+  web:
+
+volumes:
+  orientdb_databases:
+  orientdb_backup:
+  caddy_data:
+  caddy_config:
+  api_outputs:

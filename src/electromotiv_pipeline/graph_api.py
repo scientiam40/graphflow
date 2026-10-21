@@ -183,9 +183,20 @@ class GraphAnnotationRecord:
     revision: int
 
 
-def run_graph_api(*, client: OrientDBClient, host: str, port: int, auth: ApiAuth) -> None:
-    if host not in {"127.0.0.1", "localhost", "::1"}:
+def validate_graph_api_bind(host: str, *, allow_remote: bool) -> None:
+    if host not in {"127.0.0.1", "localhost", "::1"} and not allow_remote:
         raise RuntimeError("Graph API без TLS разрешено запускать только на loopback-адресе.")
+
+
+def run_graph_api(
+    *,
+    client: OrientDBClient,
+    host: str,
+    port: int,
+    auth: ApiAuth,
+    allow_remote: bool = False,
+) -> None:
+    validate_graph_api_bind(host, allow_remote=allow_remote)
     client.ensure_schema(DEFAULT_SCHEMA_PATH)
     server = ThreadingHTTPServer((host, port), handler_for(client, auth=auth))
     LOGGER.warning("Graph API запущен: http://%s:%s", host, port)

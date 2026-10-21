@@ -65,3 +65,8 @@ jobs:
         run: |
           npm run test --prefix frontend
           npm run build --prefix frontend
+
+      - name: Validate Beget deployment
+        run: |
+          docker compose --env-file deploy/env.example -f compose.beget.yml config --quiet
+          docker compose --env-file deploy/env.example -f compose.beget.yml build api frontend

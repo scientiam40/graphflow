@@ -1,0 +1,17 @@
+.git
+.github
+.env
+.env.*
+.runtime
+.venv
+__pycache__
+*.pyc
+*.log
+outputs
+frontend/node_modules
+frontend/dist
+frontend/.vite
+data
+database
+docs
+tests
