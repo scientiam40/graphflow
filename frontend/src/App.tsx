@@ -1,70 +1,48 @@
-import "@fontsource-variable/inter";
-import React, { useEffect, useState } from "react";
+import React, { lazy, Suspense, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { GraphViewer } from "./components/GraphViewer";
-import "./styles.css";
+import { Workspace } from "./ssp/Workspace";
+import "./ssp/workspace.css";
 
-const caseMatch = window.location.pathname.match(
-  /^\/719\/editor\/([0-9a-f-]{36})\/$/,
+const apiBaseUrl =
+  import.meta.env.VITE_GRAPH_API_URL ||
+  (window.location.pathname === "/graphflow" && window.location.port !== "5173"
+    ? "http://127.0.0.1:8090"
+    : "");
+const caseMatch = window.location.pathname.match(/^\/719\/editor\/([0-9a-f-]{36})\/$/);
+const legacy =
+  window.location.pathname === "/graphflow" ||
+  import.meta.env.VITE_GRAPHFLOW_LEGACY === "true";
+const GraphViewer = lazy(() =>
+  import("./components/GraphViewer").then((m) => ({ default: m.GraphViewer })),
 );
-const apiBaseUrl = caseMatch
-  ? "/719/api/cases/" + caseMatch[1] + "/legacy"
-  : import.meta.env.VITE_GRAPH_API_URL || "";
+if (legacy || caseMatch) void import("./styles.css");
 
-if (caseMatch) document.body.classList.add("workspace-mode");
-if (new URLSearchParams(location.search).get("embedded") === "1")
-  document.body.classList.add("workspace-embedded");
-
-function WorkspaceEditor() {
-  const [role, setRole] = useState<string | null>(
-    caseMatch ? null : "coordinator",
-  );
+function CaseEditor() {
+  const [role, setRole] = useState<string | null>(null);
   const [error, setError] = useState("");
   useEffect(() => {
     if (!caseMatch) return;
-    fetch("/719/api/cases/" + caseMatch[1], { credentials: "same-origin" })
-      .then(async (r) => {
-        if (!r.ok)
-          throw Error("Нет доступа к делу. Вернитесь в рабочий кабинет.");
-        const data = await r.json();
-        setRole(data.role);
-      })
-      .catch((e) => setError(e.message));
+    fetch("/719/api/cases/" + caseMatch[1], {credentials:"same-origin"})
+      .then(async response => {
+        if (!response.ok) throw new Error("Нет доступа к делу. Вернитесь в Граффлоу.");
+        setRole((await response.json()).role);
+      }).catch(error => setError(error.message));
   }, []);
-  if (error) return <p role="alert">{error}</p>;
-  if (!role) return <p>Проверяем доступ к редактору…</p>;
-  return (
-    <>
-      {role === "viewer" && (
-        <div className="readonly-notice">
-          Режим просмотра · изменять схему могут исполнитель и координатор.
-        </div>
-      )}
-      <GraphViewer apiBaseUrl={apiBaseUrl} readOnly={role === "viewer"} />
-    </>
-  );
+  if(error) return <p role="alert">{error}</p>;
+  if(!role || !caseMatch) return <div className="boot">Проверяем доступ к делу…</div>;
+  return <Suspense fallback={<div className="boot">Загрузка схемы…</div>}><GraphViewer apiBaseUrl={"/719/api/cases/" + caseMatch[1] + "/legacy"} readOnly={role === "viewer"}/></Suspense>;
 }
 
 createRoot(document.getElementById("root") as HTMLElement).render(
   <React.StrictMode>
-    {caseMatch && (
-      <header className="workspace-brand">
-        <a href="/719/">
-          <img
-            src="/graph-assets/brand/mark.svg"
-            width="32"
-            height="32"
-            alt=""
-          />{" "}
-          <strong>Граффлоу</strong>
-          <span>Редактор связей</span>
-        </a>
-        <a href="/719/">← Вернуться к делам</a>
-      </header>
+    {caseMatch ? (
+      <CaseEditor />
+    ) : legacy ? (
+      <Suspense fallback={<div className="boot">Загрузка GraphFlow…</div>}>
+        <GraphViewer apiBaseUrl={apiBaseUrl} />
+      </Suspense>
+    ) : (
+      <Workspace />
     )}
-    {!caseMatch && <nav className="platform-nav" aria-label="Модули Граффлоу">
-      <strong>Граффлоу</strong><a href="/" aria-current="page">ССП · Графы</a><a href="/719/">ПП №719 · Документы</a>
-    </nav>}
-    <WorkspaceEditor />
   </React.StrictMode>,
 );

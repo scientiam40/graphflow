@@ -2,7 +2,6 @@
 
 import http.cookiejar
 import json
-import os
 import re
 import time
 import urllib.error
@@ -39,17 +38,33 @@ def main():
         for asset in re.findall(r'(?:src|href)="([^" ]+\.(?:js|css))"', html):
             request(asset)
     request("/health")
+    assert json.loads(request("/api/ssp/auth-config"))["local_admin"]
+    request("/719/api/session", status=401)
+    me = json.loads(request("/api/ssp/login", {"login": "Админ"}))
+    assert me["name"] == "Админ"
+    projects = json.loads(request("/api/ssp/projects"))
+    project = projects[0]["id"]
+    request("/api/ssp/projects/" + project)
     session = json.loads(request("/719/api/session"))
-    assert session["authenticated"] is False
-    request("/719/api/cases", status=401)
+    assert session["authenticated"] and session["username"] == "Админ"
+    assert len(session["organizations"]) == 1
     request("/api/search-runs", status=401)
-    request("/719/api/login", {"username": "x", "password": "x"}, status=403, csrf=False)
-    request(
-        "/719/api/login",
-        {"username": "integration-owner", "password": os.environ["GRAPHFLOW_BOOTSTRAP_PASSWORD"]},
-    )
+    request("/719/api/cases", {}, status=403, csrf=False)
     cases = json.loads(request("/719/api/cases"))["items"]
-    assert cases
+    if not cases:
+        cases = [
+            json.loads(
+                request(
+                    "/719/api/cases",
+                    {
+                        "organization_id": session["organizations"][0]["id"],
+                        "title": "Проверка интеграции 719",
+                        "product": "Тестовый продукт",
+                    },
+                    status=201,
+                )
+            )
+        ]
     case = cases[0]["id"]
     request(f"/719/api/cases/{uuid4()}", status=404)
     request(f"/719/api/cases/{case}/graph")
@@ -65,9 +80,16 @@ def main():
     for asset in re.findall(r'(?:src|href)="([^" ]+\.(?:js|css))"', html):
         request(asset)
     request(f"/719/api/cases/{case}/legacy/api/graph/latest-run")
-    request("/719/api/logout", {})
+    other = json.loads(request("/api/ssp/projects", {"name": "Изоляция 719"}, status=201))["id"]
+    request("/api/ssp/projects/" + other)
+    assert not json.loads(request("/719/api/cases"))["items"]
+    request(f"/719/api/cases/{case}", status=404)
+    request("/api/ssp/projects/" + project)
+    request("/api/ssp/logout", {})
     request(f"/719/api/cases/{case}", status=401)
-    print("Unified HTTP smoke passed: modules, assets, login, CSRF, ACL, editor, logout.")
+    print(
+        "Unified HTTP smoke passed: shared login, CSRF, project isolation, editor, logout."
+    )
 
 
 if __name__ == "__main__":

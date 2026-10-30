@@ -16,7 +16,6 @@ modules/pp719/cabinet/dist
 modules/pp719/app/local.sqlite3
 modules/pp719/app/private-files
 modules/pp719/app/static-collected
-data
 database
 docs
 tests

@@ -39,17 +39,15 @@ jobs:
         with:
           node-version: "22"
           cache: npm
-          cache-dependency-path: modules/pp719/cabinet/package-lock.json
-      - run: npm ci --prefix modules/pp719/cabinet
-      - run: npm run build --prefix modules/pp719/cabinet
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --prefix frontend
+      - run: npm run build --prefix frontend
       - run: docker compose --env-file deploy/unified/env.example -f compose.graphflow.yml config --quiet
       - run: docker compose --env-file deploy/unified/env.example -f compose.graphflow.yml -f compose.graphflow.local.yml config --quiet
-      - run: docker compose --env-file deploy/unified/env.example -f compose.graphflow.yml build backend web
+      - run: docker compose --env-file deploy/unified/env.example -f compose.graphflow.yml build backend web ssp
   stack:
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    env:
-      GRAPHFLOW_BOOTSTRAP_PASSWORD: ci-only-integration-password-719
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -61,13 +59,11 @@ jobs:
           python - <<'PY'
           from pathlib import Path
           import secrets
-          keys = ['GRAPHFLOW_SECRET_KEY', 'POSTGRES_PASSWORD', 'ORIENTDB_ROOT_PASSWORD', 'GRAPHFLOW_ORIENT_RUNTIME_PASSWORD', 'GRAPH_API_PASSWORD']
+          keys = ['GRAPHFLOW_SECRET_KEY', 'POSTGRES_PASSWORD', 'ORIENTDB_ROOT_PASSWORD', 'GRAPHFLOW_ORIENT_RUNTIME_PASSWORD', 'GRAPH_API_PASSWORD', 'SSP_ADMIN_PASSWORD', 'SSP_719_BRIDGE_SECRET']
           Path('.runtime/integration.env').write_text('GRAPHFLOW_DOMAIN=localhost\n' + ''.join(k + '=' + secrets.token_urlsafe(48) + '\n' for k in keys))
           PY
       - name: Build and start both modules
         run: docker compose -p graphflow-integration --env-file .runtime/integration.env -f compose.graphflow.yml -f compose.graphflow.local.yml up -d --build --wait --wait-timeout 300
-      - name: Create test workspace
-        run: docker compose -p graphflow-integration --env-file .runtime/integration.env -f compose.graphflow.yml -f compose.graphflow.local.yml exec -T -e GRAPHFLOW_BOOTSTRAP_PASSWORD backend python app/manage.py bootstrap_workspace --username integration-owner --organization Integration --sample
       - name: Test the unified gateway and editor
         run: python scripts/smoke_unified.py
       - if: failure()

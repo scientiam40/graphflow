@@ -27,6 +27,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "workspace.ssp_bridge.SspBridgeMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -105,3 +106,8 @@ SESSION_COOKIE_PATH = "/719/"
 GRAPHFLOW_EDITOR_INDEX = os.environ.get("GRAPHFLOW_EDITOR_INDEX") or str(
     BASE_DIR.parents[2] / "frontend/dist/index.html"
 )
+
+GRAPHFLOW_UNIFIED = os.environ.get("GRAPHFLOW_UNIFIED") == "1"
+SSP_719_BRIDGE_SECRET = os.environ.get("SSP_719_BRIDGE_SECRET", "")
+if GRAPHFLOW_UNIFIED and len(SSP_719_BRIDGE_SECRET) < 32:
+    raise ImproperlyConfigured("Unified Graphflow requires SSP_719_BRIDGE_SECRET (32+ characters).")

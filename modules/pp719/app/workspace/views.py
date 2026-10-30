@@ -147,7 +147,7 @@ def session(request):
     return JsonResponse(
         {
             "authenticated": True,
-            "username": request.user.username,
+            "username": getattr(request, "ssp_context", {}).get("name", request.user.username),
             "system_admin": request.user.is_active
             and request.user.is_staff
             and request.user.is_superuser,
@@ -158,7 +158,14 @@ def session(request):
                     "can_create": m.can_create,
                     "can_manage": m.can_manage,
                 }
-                for m in Membership.objects.select_related("organization").filter(user=request.user)
+                for m in Membership.objects.select_related("organization").filter(
+                    user=request.user,
+                    **(
+                        {"organization_id": request.ssp_organization_id}
+                        if hasattr(request, "ssp_organization_id")
+                        else {}
+                    ),
+                )
             ],
         }
     )
@@ -212,6 +219,8 @@ def cases(request):
             )
             .order_by("-case__updated_at")
         )
+        if hasattr(request, "ssp_organization_id"):
+            grants = grants.filter(case__organization_id=request.ssp_organization_id)
         search = request.GET.get("q", "")[:240]
         if search:
             grants = grants.filter(case__title__icontains=search)
@@ -225,6 +234,10 @@ def cases(request):
             }
         )
     data = body(request)
+    if hasattr(request, "ssp_organization_id") and str(data.get("organization_id")) != str(
+        request.ssp_organization_id
+    ):
+        raise ApiError("Выберите организацию текущего проекта.", 403)
     membership = Membership.objects.filter(
         organization_id=data.get("organization_id"),
         user=request.user,

@@ -5,6 +5,10 @@ x-local: &local
   GRAPHFLOW_CSRF_ORIGINS: "http://127.0.0.1:8100,http://localhost:8100"
   GRAPHFLOW_SESSION_COOKIE: graphflow719_local
 services:
+  ssp:
+    environment:
+      SSP_LOCAL_ADMIN_LOGIN: "1"
+      SSP_SECURE_COOKIES: "0"
   initialize:
     environment: *local
   backend:

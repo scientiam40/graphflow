@@ -4,29 +4,23 @@
     }
     redir /719 /719/ 308
     handle /719/api/* {
-        uri strip_prefix /719
-        reverse_proxy backend:8000
+        reverse_proxy ssp:8091
     }
     handle /719/control-static/* {
-        uri strip_prefix /719
-        reverse_proxy backend:8000
+        respond "Используйте управление доступом в проекте Граффлоу" 404
     }
     handle /719/control/* {
-        uri strip_prefix /719
-        reverse_proxy backend:8000
+        redir /#settings 302
     }
     handle /719/editor/* {
-        uri strip_prefix /719
-        reverse_proxy backend:8000
-    }
-    handle_path /719/* {
-        root * /srv/cabinet
-        try_files {path} /index.html
-        file_server
+        reverse_proxy ssp:8091
     }
     handle_path /graph-assets/* {
         root * /srv/editor
         file_server
+    }
+    handle /api/ssp/* {
+        reverse_proxy ssp:8091
     }
     handle /api/* {
         reverse_proxy api:8090

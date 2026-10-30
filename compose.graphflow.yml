@@ -6,6 +6,8 @@ x-app: &app
   restart: unless-stopped
   environment: &environment
     GRAPHFLOW_SECRET_KEY: ${GRAPHFLOW_SECRET_KEY:?required}
+    GRAPHFLOW_UNIFIED: "1"
+    SSP_719_BRIDGE_SECRET: ${SSP_719_BRIDGE_SECRET:?required}
     GRAPHFLOW_DEV: "0"
     GRAPHFLOW_SQLITE: "0"
     GRAPHFLOW_HOSTS: "${GRAPHFLOW_DOMAIN:?required},backend"
@@ -28,6 +30,23 @@ x-app: &app
   volumes: [files:/app/files]
   networks: [internal]
 services:
+  ssp:
+    build:
+      context: .
+      dockerfile: deploy/unified/Dockerfile.ssp
+    restart: unless-stopped
+    environment:
+      SSP_ADMIN_PASSWORD: ${SSP_ADMIN_PASSWORD:?required}
+      SSP_719_BRIDGE_SECRET: ${SSP_719_BRIDGE_SECRET:?required}
+      SSP_719_URL: http://backend:8000
+      SSP_SECURE_COOKIES: "1"
+    volumes: [ssp_workspace:/app/.runtime]
+    networks: [internal]
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8091/api/ssp/auth-config', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
   postgres:
     image: postgres:17-alpine
     restart: unless-stopped
@@ -141,9 +160,11 @@ services:
     networks: [internal, updates]
     depends_on:
       backend: {condition: service_healthy}
+      ssp: {condition: service_healthy}
       api: {condition: service_healthy}
       module-graph-api: {condition: service_started}
 volumes:
+  ssp_workspace:
   ssp_outputs:
   postgres:
   orientdb:

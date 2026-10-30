@@ -1656,6 +1656,9 @@ export function GraphViewer({ apiBaseUrl, readOnly = false }: GraphViewerProps) 
   }
 
   if (!authToken) {
+    if (apiBaseUrl.startsWith('/719/api/cases/')) {
+      return <p role="alert">Сессия завершена. Вернитесь в Граффлоу и войдите как Админ.</p>;
+    }
     return (
       <LoginView
         error={error}
