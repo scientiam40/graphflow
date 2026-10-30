@@ -1,0 +1,17 @@
+# Private local development only. Use -p graphflow-local.
+x-local: &local
+  GRAPHFLOW_DEV: "1"
+  GRAPHFLOW_HOSTS: "127.0.0.1,localhost,backend,testserver"
+  GRAPHFLOW_CSRF_ORIGINS: "http://127.0.0.1:8100,http://localhost:8100"
+  GRAPHFLOW_SESSION_COOKIE: graphflow719_local
+services:
+  initialize:
+    environment: *local
+  backend:
+    environment: *local
+  worker:
+    environment: *local
+  web:
+    environment:
+      GRAPHFLOW_DOMAIN: ":80"
+    ports: !override ["127.0.0.1:8100:80"]

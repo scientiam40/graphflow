@@ -104,3 +104,11 @@ test('уровни и сворачивание ветви обрабатываю
 test('каноническая подпись не зависит от регистра и пробелов', () => {
   assert.equal(canonicalNodeLabel('  Цель   проекта '), 'цель проекта');
 });
+
+
+test('состояния процесса не используют смысл локализации технологий',()=>{
+  assert.equal(readinessPresentation('workflow:done').label,'Выполнено');
+  assert.equal(readinessPresentation('workflow:blocked').label,'Заблокировано');
+  assert.equal(readinessPresentation('workflow:done').level,'green');
+  assert.equal(readinessPresentation('workflow:unknown'),null);
+});

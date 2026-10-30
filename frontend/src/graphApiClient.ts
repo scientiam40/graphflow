@@ -289,7 +289,12 @@ function deleteJson<T>(url: string, authToken: string): Promise<T> {
 
 async function requestJson<T>(url: string, authToken: string, init: RequestInit): Promise<T> {
   const headers = new Headers(init.headers);
-  headers.set('Authorization', `Basic ${authToken}`);
+  if (authToken === 'workspace-session') {
+    const csrf = document.cookie.split('; ').find(row => row.startsWith('csrftoken='))?.split('=')[1];
+    if (csrf) headers.set('X-CSRFToken', decodeURIComponent(csrf));
+  } else {
+    headers.set('Authorization', `Basic ${authToken}`);
+  }
   const response = await fetch(url, {
     ...init,
     headers,

@@ -111,12 +111,12 @@ function layeredLayout(
       if (!node) {
         return;
       }
-      const crossAxis = (index - (nodeIds.length - 1) / 2) * 160;
-      const mainAxis = (level - maxLevel / 2) * (direction === 'horizontal' ? 320 : 210);
+      const crossAxis = (index - (nodeIds.length - 1) / 2) * 300;
+      const mainAxis = (level - maxLevel / 2) * (direction === 'horizontal' ? 520 : 360);
       positioned.push({
         ...node,
         position: {
-          x: Math.round(direction === 'horizontal' ? mainAxis : crossAxis * 1.45),
+          x: Math.round(direction === 'horizontal' ? mainAxis : crossAxis * 1.6),
           y: Math.round(direction === 'horizontal' ? crossAxis : mainAxis),
         },
       });

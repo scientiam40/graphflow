@@ -52,3 +52,7 @@ orientdb/config/
 Thumbs.db
 .idea/
 .vscode/
+
+# Private runtime of the integrated 719 module
+modules/pp719/app/private-files/
+modules/pp719/app/static-collected/

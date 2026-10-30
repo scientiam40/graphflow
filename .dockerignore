@@ -11,6 +11,11 @@ outputs
 frontend/node_modules
 frontend/dist
 frontend/.vite
+modules/pp719/cabinet/node_modules
+modules/pp719/cabinet/dist
+modules/pp719/app/local.sqlite3
+modules/pp719/app/private-files
+modules/pp719/app/static-collected
 data
 database
 docs

@@ -91,3 +91,12 @@ test('узлы одного уровня получают разные верт�
 
   assert.equal(new Set(['left', 'center', 'right'].map((id) => positions.get(id).y)).size, 3);
 });
+
+test('карточки сложного графа имеют безопасные интервалы по обеим осям', () => {
+  const nodes = Array.from({length: 40}, (_, i) => node(`n${i}`));
+  const edges = nodes.slice(1).map(n => ({source:'n0',target:n.id,type:'contains'}));
+  const positions = [...arrangeGraphNodes(nodes, edges, 'overview').values()];
+  for(let i=0;i<positions.length;i++) for(let j=i+1;j<positions.length;j++) {
+    assert.ok(Math.abs(positions[i].x-positions[j].x)>=500 || Math.abs(positions[i].y-positions[j].y)>=290);
+  }
+});

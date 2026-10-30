@@ -1,0 +1,42 @@
+{$GRAPHFLOW_DOMAIN} {
+    request_body {
+        max_size 12MB
+    }
+    redir /719 /719/ 308
+    handle /719/api/* {
+        uri strip_prefix /719
+        reverse_proxy backend:8000
+    }
+    handle /719/control-static/* {
+        uri strip_prefix /719
+        reverse_proxy backend:8000
+    }
+    handle /719/control/* {
+        uri strip_prefix /719
+        reverse_proxy backend:8000
+    }
+    handle /719/editor/* {
+        uri strip_prefix /719
+        reverse_proxy backend:8000
+    }
+    handle_path /719/* {
+        root * /srv/cabinet
+        try_files {path} /index.html
+        file_server
+    }
+    handle_path /graph-assets/* {
+        root * /srv/editor
+        file_server
+    }
+    handle /api/* {
+        reverse_proxy api:8090
+    }
+    handle /health {
+        reverse_proxy api:8090
+    }
+    handle {
+        root * /srv/ssp
+        try_files {path} /index.html
+        file_server
+    }
+}

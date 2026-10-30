@@ -1335,3 +1335,21 @@ body {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.workspace-mode {font-family: "Inter Variable", Inter, Arial, sans-serif; -webkit-font-smoothing: antialiased;}
+.workspace-brand {height: 56px; padding: 0 22px; border-bottom: 1px solid #e7e8ea; background: #fff; display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 13px;}
+.workspace-brand a {display: flex; align-items: center; gap: 10px; text-decoration: none; color: #252629;}
+.workspace-brand strong {font-size: 17px; letter-spacing: -.5px;}
+.workspace-brand span {border-left: 1px solid #ddd; padding-left: 12px; color: #777;}
+.workspace-mode .graph-page {height: calc(100% - 56px); --accent: #b28c00; --border: #e4e6e9;}
+.workspace-mode button, .workspace-mode input, .workspace-mode select {font-family: inherit;}
+.workspace-mode .unsupported-workspace, .workspace-mode .technical-details {display: none;}
+.workspace-mode .graph-page:not(.theme-dark) .segmented-control button.active {background: #ffda33; border-color: #ffda33; color: #222;}
+
+.inspector-access,.group-access{border:0;margin:0;padding:0;min-width:0}.inspector-access .graph-inspector{height:100%}.readonly-notice{padding:8px 24px;background:#fff4c4;font-size:13px}.workspace-mode [hidden]{display:none!important}
+
+.workspace-embedded .workspace-brand{display:none}.workspace-embedded .graph-page{height:100%}.workspace-embedded .graph-inspector{display:none}.workspace-embedded .graph-layout{grid-template-columns:220px minmax(0,1fr) 0}.workspace-embedded .inspector-access{display:none}
+
+.workspace-embedded .graph-filters{display:none}.workspace-embedded .graph-layout{grid-template-columns:minmax(0,1fr)}
+
+.platform-nav{height:48px;box-sizing:border-box;display:flex;align-items:center;gap:24px;padding:0 20px;background:#17202e;color:white;flex-wrap:wrap}.platform-nav a{color:inherit;text-decoration:none}.platform-nav a[aria-current]{text-decoration:underline;text-underline-offset:5px}.platform-nav + .graph-page{height:calc(100% - 48px)}

@@ -130,6 +130,7 @@ type SearchRunSummary = {
 
 type GraphViewerProps = {
   apiBaseUrl: string;
+  readOnly?: boolean;
 };
 
 type EditableProperty = {
@@ -193,8 +194,8 @@ type SystemBoundaryData = {
 };
 
 const NOTATIONS: Array<{ value: Notation; label: string }> = [
-  { value: 'flow', label: 'Workflow' },
-  { value: 'use_case', label: 'UML Use Case' },
+  { value: 'flow', label: 'Схема связей' },
+  { value: 'use_case', label: 'Сценарии использования' },
   { value: 'component', label: 'Components' },
   { value: 'class', label: 'Classes' },
 ];
@@ -308,14 +309,14 @@ const nodeTypes = {
 };
 const flowEdgeTypes = { readable: ReadableEdge };
 
-export function GraphViewer({ apiBaseUrl }: GraphViewerProps) {
-  const [authToken, setAuthToken] = useState('');
+export function GraphViewer({ apiBaseUrl, readOnly = false }: GraphViewerProps) {
+  const [authToken, setAuthToken] = useState(apiBaseUrl.startsWith('/719/api/cases/') ? 'workspace-session' : '');
   const [authUser, setAuthUser] = useState('');
   const [loginForm, setLoginForm] = useState({ username: '', password: '' });
   const [notation, setNotation] = useState<Notation>('flow');
   const [viewMode, setViewMode] = useState<ViewMode>('2d');
   const [invertedBackground, setInvertedBackground] = useState(
-    () => window.localStorage.getItem('graphflow-background') !== 'light',
+    () => !apiBaseUrl.startsWith('/719/api/cases/') && window.localStorage.getItem('graphflow-background') !== 'light',
   );
   const [runs, setRuns] = useState<SearchRunSummary[]>([]);
   const [selectedRunId, setSelectedRunId] = useState('');
@@ -726,7 +727,7 @@ export function GraphViewer({ apiBaseUrl }: GraphViewerProps) {
 
   useEffect(() => {
     const graph = toReactFlow(payload);
-    setNodes(graph.nodes);
+    setNodes(apiBaseUrl.startsWith("/719/api/cases/") ? arrangeNodes(graph.nodes, graph.edges, "overview") : graph.nodes);
     setEdges(graph.edges);
     setSelected(null);
     setSaveStatus('');
@@ -766,6 +767,7 @@ export function GraphViewer({ apiBaseUrl }: GraphViewerProps) {
 
   const enqueueAnnotation = useCallback(
     (request: AnnotationRequest) => {
+      if (readOnly) return;
       const key = annotationKey(request.elementKind, request.elementId, request.notation);
       const previous = saveQueues.current.get(key) || Promise.resolve();
       pendingSaves.current += 1;
@@ -798,7 +800,7 @@ export function GraphViewer({ apiBaseUrl }: GraphViewerProps) {
         });
       saveQueues.current.set(key, current);
     },
-    [apiBaseUrl, authToken],
+    [apiBaseUrl, authToken, readOnly],
   );
 
   const scheduleAnnotation = useCallback(
@@ -848,12 +850,14 @@ export function GraphViewer({ apiBaseUrl }: GraphViewerProps) {
           notation,
           elementId: node.id,
           elementKind: 'node',
-          payload: nodeAnnotationPayload(node),
+          payload: node.id.startsWith('process-') && apiBaseUrl.includes('/legacy')
+            ? {position:node.position,position3d:node.data.position3d,shape:node.data.shape,imageUrl:node.data.imageUrl}
+            : nodeAnnotationPayload(node),
         },
         immediate,
       );
     },
-    [notation, payload?.graph_id, scheduleAnnotation],
+    [apiBaseUrl, notation, payload?.graph_id, scheduleAnnotation],
   );
 
   const persistEdge = useCallback(
@@ -1272,6 +1276,10 @@ export function GraphViewer({ apiBaseUrl }: GraphViewerProps) {
   }
 
   async function toggleGroup(groupId: string) {
+    if (readOnly) {
+      setGroups(current => current.map(g => g.group_id === groupId ? {...g, collapsed: !g.collapsed} : g));
+      return;
+    }
     const group = groups.find((item) => item.group_id === groupId);
     if (!group) {
       return;
@@ -1588,6 +1596,7 @@ export function GraphViewer({ apiBaseUrl }: GraphViewerProps) {
   }
 
   async function applyLayout(mode: LayoutMode) {
+    if (readOnly) return;
     if (mode === 'follow' && !visibleEdges.some((edge) => edgeData(edge).edgeType === 'follow')) {
       setError('Для раскладки Follow в текущем фильтре нет связей типа follow.');
       return;
@@ -1609,7 +1618,7 @@ export function GraphViewer({ apiBaseUrl }: GraphViewerProps) {
       routeFlowEdges(currentEdges, arranged, mode === 'structure' ? 'vertical' : 'horizontal'),
     );
     window.requestAnimationFrame(() =>
-      flowInstance?.fitView({ padding: 0.12, minZoom: 0.58, duration: 300 }),
+      flowInstance?.fitView({ padding: 0.12, minZoom: window.parent !== window ? 0.45 : 0.58, duration: 300 }),
     );
     if (!payload?.graph_id) {
       return;
@@ -1663,7 +1672,7 @@ export function GraphViewer({ apiBaseUrl }: GraphViewerProps) {
         <header className="graph-toolbar">
           <div>
             <div className="toolbar-title-row">
-              <h1>{payload?.title || 'Последний запуск пайплайна'}</h1>
+              <h1>{payload?.title || 'Схема дела'}</h1>
             </div>
             <p>
               {notationLabel(notation)} / узлы{' '}
@@ -1755,6 +1764,8 @@ export function GraphViewer({ apiBaseUrl }: GraphViewerProps) {
 
         <main className="graph-layout">
           <GraphFilters
+            readOnly={readOnly}
+            workspace={apiBaseUrl.includes("/legacy")}
             nodeTypes={nodeTypeOptions}
             edgeTypes={edgeTypeOptions}
             hiddenNodeTypes={hiddenNodeTypes}
@@ -1813,13 +1824,16 @@ export function GraphViewer({ apiBaseUrl }: GraphViewerProps) {
                 edgeTypes={flowEdgeTypes}
                 onInit={setFlowInstance}
                 fitView
-                fitViewOptions={{ padding: 0.12, minZoom: 0.58 }}
-                minZoom={0.25}
+                fitViewOptions={{ padding: 0.12, minZoom: window.parent !== window ? 0.45 : 0.58 }}
+                minZoom={window.parent !== window ? 0.08 : 0.25}
                 maxZoom={2}
+                nodesDraggable={!readOnly}
+                nodesConnectable={false}
                 onNodesChange={onNodesChange}
                 onEdgesChange={onEdgesChange}
                 onNodeDragStop={(_, node) => completeNodeDrag(node as Node<NotationNodeData>)}
                 onNodeClick={(_, node) => {
+                  if (window.parent !== window) window.parent.postMessage({type:'graphflow.select',nodeId:node.id},window.location.origin);
                   const groupId = groupIdFromNode(node.id);
                   if (groupId) {
                     void toggleGroup(groupId);
@@ -1864,7 +1878,7 @@ export function GraphViewer({ apiBaseUrl }: GraphViewerProps) {
                   onSelectEdge={(id) => setSelected({ kind: 'edge', id })}
                   onClearSelection={() => setSelected(null)}
                   onNodePositionChange={(id, position) =>
-                    updateNodePosition3D(id, position, true)
+                    !readOnly && updateNodePosition3D(id, position, true)
                   }
                 />
               </Suspense>
@@ -1877,6 +1891,7 @@ export function GraphViewer({ apiBaseUrl }: GraphViewerProps) {
             />
           </section>
 
+          <fieldset disabled={readOnly || Boolean(apiBaseUrl.includes("/legacy") && selected?.kind === "node" && selected.id.startsWith("process-"))} className="inspector-access">
           <Inspector
             selectedNode={isLoading ? undefined : selectedNode}
             selectedEdge={isLoading ? undefined : selectedEdge}
@@ -1896,6 +1911,7 @@ export function GraphViewer({ apiBaseUrl }: GraphViewerProps) {
               ? occurrencesByKey.get(canonicalNodeLabel(selectedNode.data.label))?.map_count || 1
               : 1}
           />
+          </fieldset>
         </main>
       </div>
     </ReactFlowProvider>
@@ -1951,6 +1967,8 @@ function LoginView({
 }
 
 function GraphFilters({
+  readOnly,
+  workspace,
   nodeTypes,
   edgeTypes,
   hiddenNodeTypes,
@@ -1992,6 +2010,8 @@ function GraphFilters({
   onExportSvg,
   onExportPresentation,
 }: {
+  readOnly: boolean;
+  workspace: boolean;
   nodeTypes: string[];
   edgeTypes: string[];
   hiddenNodeTypes: string[];
@@ -2088,6 +2108,8 @@ function GraphFilters({
         ))}
       </section>
       <VisualizationTools
+        readOnly={readOnly}
+        canDelete={!workspace}
         attributeOptions={attributeOptions}
         filters={attributeFilters}
         onFilterChange={onAttributeFilterChange}
@@ -2101,7 +2123,7 @@ function GraphFilters({
         onExportSvg={onExportSvg}
         onExportPresentation={onExportPresentation}
       />
-      {showLayouts ? (
+      {showLayouts && !readOnly ? (
         <section className="filter-section">
           <h3>Раскладка</h3>
           <div className="layout-actions">
@@ -2120,6 +2142,7 @@ function GraphFilters({
           </div>
         </section>
       ) : null}
+      <fieldset disabled={readOnly} className="group-access">
       <section className="filter-section workspace-section">
         <h3>Группы</h3>
         <input
@@ -2171,7 +2194,7 @@ function GraphFilters({
                     <button type="button" onClick={() => onToggleGroup(group.group_id)}>
                       {group.collapsed ? 'Развернуть' : 'Свернуть'}
                     </button>
-                    <button type="button" onClick={() => onDeleteGroup(group.group_id)}>
+                    <button hidden={workspace} type="button" onClick={() => onDeleteGroup(group.group_id)}>
                       Удалить
                     </button>
                   </div>
@@ -2181,7 +2204,7 @@ function GraphFilters({
           </>
         ) : null}
       </section>
-      <section className="filter-section workspace-section">
+      <section hidden={workspace} className="filter-section workspace-section">
         <h3>Шаблоны</h3>
         <input
           value={templateName}
@@ -2225,12 +2248,12 @@ function GraphFilters({
           </div>
         ) : null}
       </section>
-      <section className="filter-section">
+      <section hidden={workspace} className="filter-section">
         <h3>Редактирование структуры</h3>
-        <button type="button" onClick={onCreateCopy}>
+        <button hidden={workspace} type="button" onClick={onCreateCopy}>
           Создать редактируемую копию
         </button>
-        {editableGraph ? (
+        {editableGraph && !workspace ? (
           <div className="structure-editor">
             <input value={nodeLabel} onChange={(event) => setNodeLabel(event.target.value)} />
             <select value={nodeType} onChange={(event) => setNodeType(event.target.value)}>
@@ -2264,6 +2287,7 @@ function GraphFilters({
           </div>
         ) : null}
       </section>
+      </fieldset>
     </aside>
   );
 }
@@ -2512,7 +2536,7 @@ function NodeEditor({
         onAdd={() => onAddProperty(node.id)}
         onReset={() => onResetField(node.id, 'properties')}
       />
-      <pre>{JSON.stringify(node.data.raw, null, 2)}</pre>
+      <details className="technical-details"><summary>Технические сведения</summary><pre>{JSON.stringify(node.data.raw, null, 2)}</pre></details>
     </div>
   );
 }
@@ -2538,7 +2562,7 @@ function NodeSummaryCard({
         <span>{nodeType}</span>
       </div>
       <dl>
-        <dt>Статус</dt><dd><span className="status-value">{metadata.status || 'Не указан'}</span></dd>
+        <dt>Статус</dt><dd><span className="status-value">{readinessPresentation(metadata.status)?.label || metadata.status || 'Не указан'}</span></dd>
         <dt>Регион</dt><dd>{metadata.region || 'Не указан'}</dd>
         <dt>Организация</dt><dd>{metadata.organization || 'Не указана'}</dd>
         <dt>Год</dt><dd>{metadata.year || 'Не указан'}</dd>
@@ -2909,8 +2933,11 @@ function NotationNode({ data }: { data: NotationNodeData }) {
     (data.sharedMapCount || 1) > 1 ? ' is-cross-map' : ''
   }`;
   const className = data.shape === 'diamond' ? `${nodeClass} has-rotated-content` : nodeClass;
-  const meta = typeof data.raw.class === 'string' ? data.raw.class : data.nodeType;
-  const validity = validityPeriodLabel(data.createdAt, data.endedAt);
+  const workflow = editablePropertyValue(data.properties, 'workflow_node_id');
+  const state = readinessPresentation(editablePropertyValue(data.properties, 'status'));
+  const meta = workflow ? (data.nodeType === 'process' ? 'Этап' : 'Работа / требование')
+    : ({process: 'Дело', product: 'Продукция', data: 'Документ'} as Record<string,string>)[data.nodeType] || data.nodeType;
+  const validity = workflow ? state?.label : validityPeriodLabel(data.createdAt, data.endedAt);
 
   return (
     <div className={className} style={nodeInlineStyle(effectiveNodeStyle(data))}>
@@ -3131,15 +3158,16 @@ function SystemBoundary({ data }: { data: SystemBoundaryData }) {
 
 function notationLabel(notation: Notation): string {
   const labels: Record<Notation, string> = {
-    flow: 'Workflow',
-    use_case: 'UML Use Case',
-    component: 'Component Diagram',
-    class: 'Class Diagram',
+    flow: 'Схема связей',
+    use_case: 'Сценарии использования',
+    component: 'Компоненты',
+    class: 'Классы',
   };
   return labels[notation];
 }
 
 function runOptionLabel(run: SearchRunSummary): string {
+  if (run.run_id === 'case') return 'Текущее дело';
   const date = run.finished_at ? ` / ${run.finished_at}` : '';
   return `${run.query} / ${run.ranked_count} links${date}`;
 }
@@ -3251,7 +3279,7 @@ function propertiesFromUnknown(value: unknown): EditableProperty[] {
     const property = recordField(item);
     return {
       id: stringField(property.id) || `property-${index}`,
-      key: stringField(property.key),
+      key: stringField(property.key || property.name),
       value: stringField(property.value),
     };
   });
