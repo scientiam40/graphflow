@@ -1,4 +1,5 @@
 import { Administration, InvitationAccept } from "./Administration";
+import { SystemStatus } from "./SystemStatus";
 import { Participants, Processing } from "./CaseAdministration";
 import { Versions } from "./Versions";
 import { Guide } from "./Guide";
@@ -145,18 +146,22 @@ function App({onOpenAccess}: {onOpenAccess: () => void}) {
       setLoading(false);
     }
   };
-  const loadCases = async () => {
+  const caseRequest = useRef(0);
+  const loadCases = async (signal?: AbortSignal) => {
+    const sequence = ++caseRequest.current;
     setLoading(true);
     try {
       const data = await request<Page<Case>>(
         "/719/api/cases?q=" + encodeURIComponent(query) + "&page=" + page,
+        {signal},
       );
+      if (signal?.aborted || sequence !== caseRequest.current) return;
       setItems(data.items);
       setCount(data.count);
     } catch (e) {
-      fail(e);
+      if (!signal?.aborted && sequence === caseRequest.current) fail(e);
     } finally {
-      setLoading(false);
+      if (!signal?.aborted && sequence === caseRequest.current) setLoading(false);
     }
   };
   const loadDetails = async (
@@ -187,7 +192,10 @@ function App({onOpenAccess}: {onOpenAccess: () => void}) {
     void loadSession();
   }, []);
   useEffect(() => {
-    if (session?.authenticated) void loadCases();
+    if (!session?.authenticated) return;
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => void loadCases(controller.signal), query ? 250 : 0);
+    return () => {controller.abort(); window.clearTimeout(timer);};
   }, [session?.authenticated, query, page]);
   useEffect(() => {
     if (selected) void loadDetails(selected);
@@ -317,6 +325,7 @@ function App({onOpenAccess}: {onOpenAccess: () => void}) {
           <Label theme="normal">ПП РФ №719</Label>
         </header>
         <main className="content">
+          <SystemStatus />
           {error && (
             <div className="error" role="alert">
               {error}
@@ -366,7 +375,7 @@ function App({onOpenAccess}: {onOpenAccess: () => void}) {
                   onClick={() => setStartOpen(true)}
                 >
                   <Icon data={Plus} size={16} />
-                  Внести продукцию в реестр по ПП №719
+                  Добавить продукцию
                 </Button>
               </div>
               <section className="existing-products">

@@ -309,6 +309,10 @@ class WorkspaceHandler(BaseHTTPRequestHandler):
         user = self.store.user(token)
         if not user:
             return self.respond({"error": "Войдите в рабочее пространство"}, 401)
+        if path == "/api/ssp/system-status" and method == "GET":
+            from .health import status
+
+            return self.respond(status())
         if path == "/api/ssp/me" and method == "GET":
             return self.respond(user)
         if path == "/api/ssp/logout" and method == "POST":

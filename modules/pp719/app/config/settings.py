@@ -37,7 +37,10 @@ if os.environ.get("GRAPHFLOW_SQLITE") == "1":
     if not DEV:
         raise ImproperlyConfigured("SQLite is for explicit local development only.")
     DATABASES = {
-        "default": {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "local.sqlite3"}
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": os.environ.get("GRAPHFLOW_SQLITE_PATH", BASE_DIR / "local.sqlite3"),
+        }
     }
 else:
     DATABASES = {

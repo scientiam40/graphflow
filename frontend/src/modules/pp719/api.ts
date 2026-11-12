@@ -68,7 +68,8 @@ export async function request<T>(
   let response: Response;
   try {
     response = await fetch(url, {...init, headers, credentials: "same-origin"});
-  } catch {
+  } catch (error) {
+    if (init.signal?.aborted) throw error;
     throw new ApiError("Не удалось связаться с системой. Проверьте соединение и повторите действие. Введённые данные остаются на экране.", 0);
   }
   if (!response.ok) {
