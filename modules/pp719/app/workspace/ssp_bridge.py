@@ -45,6 +45,9 @@ class SspBridgeMiddleware:
                 id=organization_id,
                 defaults={"name": context["company"][:240]},
             )
+            if organization.name != context["company"][:240]:
+                organization.name = context["company"][:240]
+                organization.save(update_fields=["name"])
             user, created = get_user_model().objects.get_or_create(
                 username="ssp_" + context["actor"],
                 defaults={"first_name": context["name"][:150]},
@@ -52,6 +55,9 @@ class SspBridgeMiddleware:
             if created:
                 user.set_unusable_password()
                 user.save(update_fields=["password"])
+            if user.first_name != context["name"][:150]:
+                user.first_name = context["name"][:150]
+                user.save(update_fields=["first_name"])
             if not user.is_active:
                 return JsonResponse({"error": "Доступ отключён"}, status=403)
             role = context["role"]
@@ -61,14 +67,14 @@ class SspBridgeMiddleware:
                 defaults={"can_create": role != "viewer", "can_manage": role == "admin"},
             )
             case_role = {"admin": "coordinator", "viewer": "viewer"}.get(role, "contributor")
-            for case_id in Case.objects.filter(organization=organization).values_list(
-                "id", flat=True
-            ):
-                CaseGrant.objects.update_or_create(
-                    user=user,
-                    case_id=case_id,
-                    defaults={"role": case_role},
-                )
+            cases = Case.objects.filter(organization=organization)
+            grants = CaseGrant.objects.filter(user=user, case__organization=organization)
+            grants.exclude(role=case_role).update(role=case_role)
+            missing = cases.exclude(id__in=grants.values("case_id")).values_list("id", flat=True)
+            CaseGrant.objects.bulk_create(
+                [CaseGrant(user=user, case_id=case_id, role=case_role) for case_id in missing],
+                ignore_conflicts=True,
+            )
         request.user = user
         request.ssp_organization_id = organization_id
         request.ssp_context = context

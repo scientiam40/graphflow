@@ -48,6 +48,23 @@ class PlatformTests(TestCase):
         second = claim()
         self.assertNotEqual(first.lease_token, second.lease_token)
 
+    def test_filtered_worker_leaves_graph_and_scan_jobs_untouched(self):
+        graph = enqueue_graph(self.case)
+        scan = WorkItem.objects.create(case=self.case, kind="scan", payload={})
+        library = WorkItem.objects.create(
+            case=self.case, kind="library", payload={"actor_id": self.user.pk}
+        )
+        self.assertTrue(process_one(["library", "extract"]))
+        library.refresh_from_db()
+        self.assertEqual(library.state, "done")
+        for item in [graph, scan]:
+            item.refresh_from_db()
+            self.assertEqual(item.state, "pending")
+            self.assertEqual(item.attempts, 0)
+        self.assertFalse(process_one(["library", "extract"]))
+        self.assertTrue(self.case.form_templates.exists())
+        self.assertFalse(self.case.documents.exclude(state="quarantine").exists())
+
     def test_failure_preserves_publication_and_schedules_retry(self):
         GraphPublication.objects.create(case=self.case, graph_id="previous", work_id=1)
         enqueue_graph(self.case)

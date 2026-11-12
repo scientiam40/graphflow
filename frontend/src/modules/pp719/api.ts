@@ -6,6 +6,7 @@ export type Organization = {
 };
 export type Session = {
   authenticated: boolean;
+  user_id?: number;
   system_admin?: boolean;
   username?: string;
   organizations?: Organization[];

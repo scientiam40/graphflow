@@ -147,6 +147,7 @@ def session(request):
     return JsonResponse(
         {
             "authenticated": True,
+            "user_id": request.user.pk,
             "username": getattr(request, "ssp_context", {}).get("name", request.user.username),
             "system_admin": request.user.is_active
             and request.user.is_staff
@@ -435,7 +436,7 @@ def history(request, case_id):
                 {
                     "id": e.id,
                     "action": e.action,
-                    "actor": e.actor.username,
+                    "actor": e.actor.get_full_name() or e.actor.username,
                     "details": e.details,
                     "created_at": e.created_at.isoformat(),
                 }

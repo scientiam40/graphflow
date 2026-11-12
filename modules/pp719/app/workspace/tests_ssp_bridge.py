@@ -4,7 +4,9 @@ import hmac
 import json
 import time
 
+from django.db import connection
 from django.test import TestCase, override_settings
+from django.test.utils import CaptureQueriesContext
 
 from .models import Case, CaseGrant, Membership, Organization
 
@@ -13,11 +15,19 @@ SECRET = "test-only-internal-bridge-" + "x" * 40
 
 @override_settings(GRAPHFLOW_UNIFIED=True, SSP_719_BRIDGE_SECRET=SECRET)
 class SspBridgeTests(TestCase):
-    def headers(self, path, method="GET", project="project-a", role="admin", timestamp=None):
+    def headers(
+        self,
+        path,
+        method="GET",
+        project="project-a",
+        role="admin",
+        timestamp=None,
+        company="Компания ССП",
+    ):
         context = dict(
             actor="ssp-actor",
             name="Админ",
-            company="Компания ССП",
+            company=company,
             project=project,
             role=role,
             method=method,
@@ -33,6 +43,38 @@ class SspBridgeTests(TestCase):
                 hashlib.sha256,
             ).hexdigest(),
         }
+
+    def test_company_name_follows_current_project_without_merging_organizations(self):
+        path = "/api/session"
+        self.client.get(path, **self.headers(path))
+        organization = Organization.objects.get()
+        case = Case.objects.create(organization=organization, title="Сохраняем", product="Изделие")
+        self.client.get(path, **self.headers(path, company="Новое название"))
+        organization.refresh_from_db()
+        self.assertEqual(organization.name, "Новое название")
+        self.assertEqual(Case.objects.get(pk=case.pk).organization_id, organization.id)
+        self.client.get(path, **self.headers(path, project="project-b", company="Новое название"))
+        self.assertEqual(Organization.objects.count(), 2)
+
+    def test_grant_queries_do_not_grow_with_number_of_cases_and_downgrade_all(self):
+        path = "/api/session"
+        self.client.get(path, **self.headers(path))
+        organization = Organization.objects.get()
+        with CaptureQueriesContext(connection) as small:
+            self.client.get(path, **self.headers(path))
+        Case.objects.bulk_create(
+            [
+                Case(organization=organization, title=f"Дело {i}", product="Изделие")
+                for i in range(30)
+            ]
+        )
+        with CaptureQueriesContext(connection) as many:
+            response = self.client.get(path, **self.headers(path))
+        self.assertEqual(response.status_code, 200)
+        self.assertLessEqual(len(many), len(small) + 3)
+        self.assertEqual(CaseGrant.objects.count(), 30)
+        self.client.get(path, **self.headers(path, role="viewer"))
+        self.assertEqual(CaseGrant.objects.filter(role="viewer").count(), 30)
 
     def test_requires_valid_assertion_and_expiry(self):
         self.assertEqual(self.client.get("/api/session").status_code, 401)

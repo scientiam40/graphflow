@@ -110,6 +110,9 @@ def serialize(case):
                 "external_reference": n.external_reference,
                 "assignee_id": n.assignee_id,
                 "assignee": n.assignee.username if n.assignee else "",
+                "assignee_name": (n.assignee.get_full_name() or n.assignee.username)
+                if n.assignee
+                else "",
                 "due_date": n.due_date.isoformat() if n.due_date else None,
                 "overdue": bool(
                     n.due_date and n.due_date < timezone.localdate() and states[key] not in SUCCESS

@@ -500,8 +500,15 @@ function App({onOpenAccess}: {onOpenAccess: () => void}) {
                     : "Новое дело"}
                 </Label>
               </div>
-              <CaseReadiness key={selected.id} caseId={selected.id} refreshKey={tab} />
-              <div className="tabs" role="tablist">{([['workflow','Процесс заявки'],['forms','Подготовка документов'],['documents','Документы'],['history','История действий']] as const).map(([key,label])=><button key={key} role="tab" aria-selected={tab===key} className={tab===key?'active':''} onClick={()=>{if(key!==tab && !window.dispatchEvent(new Event("preparation-leave", {cancelable:true}))) return;setTab(key);void loadDetails(selected);}}>{label}</button>)}</div>
+              <CaseReadiness key={selected.id} caseId={selected.id} refreshKey={tab} onNavigate={(target, document) => {
+                if (!window.dispatchEvent(new Event("preparation-leave", {cancelable:true}))) return;
+                setFocusDocument(document || null); setTab(target);
+              }} />
+              <div className="tabs" role="tablist" aria-label="Разделы дела">{([['products','Паспорт продукции'],['workflow','Процесс заявки'],['forms','Подготовка документов'],['documents','Документы'],['sources','Исходные сведения'],['approvals','Согласование'],['history','История действий']] as const).map(([key,label])=><button key={key} role="tab" aria-selected={tab===key} className={tab===key?'active':''} onClick={()=>{if(key!==tab && !window.dispatchEvent(new Event("preparation-leave", {cancelable:true}))) return;setFocusDocument(null);setTab(key);void loadDetails(selected);}}>{label}</button>)}</div>
+              <div className="case-tools" aria-label="Управление делом">{([['participants','Участники'],['processing','Обработка файлов'],['graph','Графовые связи']] as const).map(([key,label]) => <Button key={key} view={tab===key ? "outlined" : "flat"} onClick={() => {
+                if (!window.dispatchEvent(new Event("preparation-leave", {cancelable:true}))) return;
+                setTab(key);
+              }}>{label}</Button>)}</div>
               {tab === "route" ? (
                 <GuidedRoute
                   key={selected.id}
@@ -537,6 +544,7 @@ function App({onOpenAccess}: {onOpenAccess: () => void}) {
                   caseId={selected.id}
                   role={selected.role}
                   username={session.username || ""}
+                  userId={session.user_id}
                   initialNodeId={focusNode}
                   onOpenFile={(id)=>{void request<Page<DocumentFile>>("/719/api/documents/"+id+"/versions").then(result=>{if(result.items[0])setVersionHistory(result.items[0]);}).catch(fail);}}
                   onOpenDocument={(key)=>{setFocusDocument(key);setTab("forms");}}

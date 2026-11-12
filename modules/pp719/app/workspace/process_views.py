@@ -188,7 +188,11 @@ def process(request, case_id):
 
     result["product_items"] = product_data(grant.case)["items"]
     result["participants"] = [
-        {"id": g.user_id, "username": g.user.username}
+        {
+            "id": g.user_id,
+            "username": g.user.username,
+            "name": g.user.get_full_name() or g.user.username,
+        }
         for g in CaseGrant.objects.filter(
             case_id=case_id,
             user__is_active=True,

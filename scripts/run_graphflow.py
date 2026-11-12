@@ -150,6 +150,24 @@ def main():
             child = subprocess.Popen(command, cwd=ROOT, env=env, stdout=log, stderr=log)
             children.append(child)
             wait_ready(child, health)
+        log = (RUNTIME / "demo-worker.log").open("a", encoding="utf-8")
+        logs.append(log)
+        children.append(
+            subprocess.Popen(
+                [
+                    python,
+                    "modules/pp719/app/manage.py",
+                    "run_worker",
+                    "--kinds",
+                    "library",
+                    "extract",
+                ],
+                cwd=ROOT,
+                env=env,
+                stdout=log,
+                stderr=log,
+            )
+        )
         print(f"Граффлоу: {URL}\nВход: Админ, без пароля.\nОстановка: Ctrl+C.", flush=True)
         print(
             "Локальное демо: графовая публикация и обработка файлов требуют полного стенда.",

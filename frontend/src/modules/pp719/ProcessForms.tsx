@@ -15,14 +15,15 @@ const fileLabel = (state: string) => ({clean:"Файл проверен", quaran
 const when = (value: string) => new Date(value).toLocaleString("ru-RU");
 const announce = () => window.dispatchEvent(new Event("preparation-updated"));
 
-export function CaseReadiness({caseId, refreshKey}: {caseId: string; refreshKey: string}) {
+export function CaseReadiness({caseId, refreshKey, onNavigate}: {caseId: string; refreshKey: string; onNavigate?: (tab: "products" | "forms" | "workflow" | "processing", target?: string) => void}) {
   const [data, setData] = useState<Dashboard | null>(null);
+  const [checklist, setChecklist] = useState<Row[]>([]);
   const [error, setError] = useState("");
   useEffect(() => {
     let active = true;
     setData(null);
     const load = async () => {
-      try { const result = await request<Forms>(`/719/api/cases/${caseId}/forms`); if(active) {setData(result.dashboard); setError("");} }
+      try { const result = await request<Forms>(`/719/api/cases/${caseId}/forms`); if(active) {setData(result.dashboard); setChecklist(result.checklist); setError("");} }
       catch { if(active) setError("Не удалось обновить показатели готовности."); }
     };
     void load();
@@ -32,6 +33,7 @@ export function CaseReadiness({caseId, refreshKey}: {caseId: string; refreshKey:
     return () => {active=false; clearInterval(timer); window.removeEventListener("preparation-updated", refresh);};
   }, [caseId, refreshKey]);
   if(!data) return <p role="status" className="muted">{error || "Считаем готовность заявки…"}</p>;
+  const nextDocument = checklist.find(row => row.required && !row.prepared && row.id);
   return <section className="readiness-panel" aria-label="Готовность заявки">
     <div className="readiness-heading"><div><strong>Готовность подготовки заявки</strong><p className="muted">{data.ready ? "Условия подготовки выполнены. Проверьте комплект перед подачей." : "Показатели подготовки по текущему составу работ и документов."}</p></div><strong className="readiness-percent">{data.percent}%</strong></div>
     <progress aria-label="Общая готовность подготовки" max={100} value={data.percent}/>
@@ -42,6 +44,12 @@ export function CaseReadiness({caseId, refreshKey}: {caseId: string; refreshKey:
       <div><b>{data.uploaded}</b><span>исходных документов загружено</span></div>
       <div><b>{data.fields_filled} / {data.fields_total}</b><span>полей заполнено · не хватает {data.fields_missing}</span></div>
     </div>
+    {onNavigate && <div className="next-actions" aria-label="Следующие действия">
+      {!data.route_confirmed && <div><strong>Уточните продукцию и основание маршрута</strong><p>Проверьте код и производственные площадки, затем согласуйте состав работ в процессе заявки.</p><Button onClick={() => onNavigate("products")}>Открыть паспорт продукции</Button><Button view="flat" onClick={() => onNavigate("workflow")}>Проверить маршрут</Button></div>}
+      {nextDocument && <div><strong>Продолжить: {nextDocument.title}</strong><p>{nextDocument.missing.length ? "Не заполнено: " + nextDocument.missing.slice(0, 3).join(", ") + (nextDocument.missing.length > 3 ? " и другие поля" : "") : labels[nextDocument.status] || "Проверьте сведения и подготовьте проект документа."}</p><Button onClick={() => onNavigate("forms", nextDocument.id || undefined)}>Открыть документ</Button></div>}
+      {!nextDocument && !data.documents_total && <div><strong>Подготовка шаблонов</strong><p>Если шаблоны ещё не появились, проверьте очередь обработки.</p><Button onClick={() => onNavigate("processing")}>Проверить обработку</Button></div>}
+      {data.ready && <div><strong>Проверьте и зафиксируйте комплект</strong><p>Показатели подготовки выполнены. Зафиксированный комплект доступен в процессе заявки.</p><Button onClick={() => onNavigate("workflow")}>Перейти к комплекту</Button></div>}
+    </div>}
     <details className="readiness-method"><summary>Как считается готовность</summary><p>Выполнение работ даёт до 50%, формирование проектов — до 40%, заполнение обязательных полей — до 10%. До выполнения условий готовности показатель не превышает 99%. Повторяющееся поле учитывается в каждом документе. Ответ на замечания учитывается отдельно, по необходимости. Загруженные исходники не повышают процент сами по себе. Проверка файла означает безопасность файла, а не проверку его содержания.</p><p>{data.route_confirmed ? "Состав маршрута подтверждён." : "Состав и применимость требований ещё необходимо подтвердить."} Процент не подтверждает соответствие ПП №719 или готовность официальной заявки в ГИСП.</p></details>
     {error && <p role="alert">{error}</p>}
   </section>;

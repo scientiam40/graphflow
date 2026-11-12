@@ -40,6 +40,9 @@ if os.environ.get("GRAPHFLOW_SQLITE") == "1":
         "default": {
             "ENGINE": "django.db.backends.sqlite3",
             "NAME": os.environ.get("GRAPHFLOW_SQLITE_PATH", BASE_DIR / "local.sqlite3"),
+            # Serialize local writers before their first read, avoiding SQLite's
+            # deferred read-to-write upgrade failures under parallel API requests.
+            "OPTIONS": {"timeout": 30, "transaction_mode": "IMMEDIATE"},
         }
     }
 else:

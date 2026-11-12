@@ -8,6 +8,7 @@ import {
   TextInput,
 } from "@gravity-ui/uikit";
 import { request } from "./api";
+import { isAssignedToCurrentUser } from "./identity";
 
 type Evidence = {
   id: string;
@@ -40,6 +41,7 @@ type Node = {
   external_reference: string;
   assignee_id: number | null;
   assignee: string;
+  assignee_name?: string;
   due_date: string | null;
   overdue: boolean;
   prerequisites: string[];
@@ -69,7 +71,7 @@ type Data = {
     review: number;
     ready: boolean;
   };
-  participants: { id: number; username: string }[];
+  participants: { id: number; username: string; name?: string }[];
   documents: { id: string; name: string; number: number }[];
   templates: { id: string; title: string }[];
   packages: { id: string; sha256: string; created_at: string }[];
@@ -128,6 +130,7 @@ export function Workflow({
   caseId,
   role,
   username,
+  userId,
   initialNodeId,
   onOpenDocument,
   onOpenFile,
@@ -135,6 +138,7 @@ export function Workflow({
   caseId: string;
   role: string;
   username: string;
+  userId?: number;
   initialNodeId?: string | null;
   onOpenDocument?: (key:string)=>void;
   onOpenFile?: (key:string)=>void;
@@ -144,7 +148,7 @@ export function Workflow({
     [busy, setBusy] = useState(false),
     [selected, setSelected] = useState<string | null>(initialNodeId || null),
     [filter, setFilter] = useState("all"),
-    [mode, setMode] = useState("graph");
+    [mode, setMode] = useState("list");
   const [itemFilter, setItemFilter] = useState("");
   const [form, setForm] = useState<Partial<Node>>({}),
     [create, setCreate] = useState(false),
@@ -294,7 +298,7 @@ export function Workflow({
   };
   const node = data?.nodes.find((n) => n.id === selected);
   const canWork =
-    role !== "viewer" && (isCoordinator || node?.assignee === username);
+    role !== "viewer" && (isCoordinator || isAssignedToCurrentUser(node, userId, username));
   const fields = (key: keyof Node, value: unknown) =>
     setForm((f) => ({ ...f, [key]: value }));
   if (!data)
@@ -366,7 +370,7 @@ export function Workflow({
     )
     .filter((n) =>
       filter === "mine"
-        ? n.assignee === username
+        ? isAssignedToCurrentUser(n, userId, username)
         : filter === "blocked"
           ? ["blocked", "stale"].includes(n.state)
           : filter === "review"
@@ -552,7 +556,7 @@ export function Workflow({
                 <span>
                   <strong>{n.title}</strong>
                   <small>
-                    {n.assignee || "Ответственный не назначен"}
+                    {n.assignee_name || n.assignee || "Ответственный не назначен"}
                     {n.due_date ? " · " + n.due_date : ""}
                     {n.overdue ? " · Срок прошёл" : ""}
                   </small>
@@ -678,7 +682,7 @@ export function Workflow({
                   { value: "", content: "Не назначен" },
                   ...data.participants.map((p) => ({
                     value: String(p.id),
-                    content: p.username,
+                    content: p.name || p.username,
                   })),
                 ],
                 (v) => fields("assignee_id", v ? Number(v) : null),

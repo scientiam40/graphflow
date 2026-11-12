@@ -35,9 +35,25 @@ export function Products({ caseId, role }: { caseId: string; role: string }) {
   const [form, setForm] = useState<Item>(empty);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [dirty, setDirty] = useState(false);
+  const [notice, setNotice] = useState("");
   const [siteName, setSiteName] = useState("");
   const [address, setAddress] = useState("");
   const canEdit = role === "coordinator";
+  useEffect(() => {
+    if (!dirty) return;
+    const unload = (event: BeforeUnloadEvent) => event.preventDefault();
+    const leave = (event: Event) => {
+      if (!window.confirm("Есть несохранённые изменения паспорта продукции. Перейти без сохранения?")) event.preventDefault();
+    };
+    window.addEventListener("beforeunload", unload);
+    window.addEventListener("preparation-leave", leave);
+    return () => {window.removeEventListener("beforeunload", unload); window.removeEventListener("preparation-leave", leave);};
+  }, [dirty]);
+  const selectItem = (item: Item) => {
+    if (dirty && !window.confirm("Перейти к другой позиции без сохранения изменений?")) return;
+    setForm(item); setDirty(false); setNotice("");
+  };
   const url = "/719/api/cases/" + caseId + "/products";
   useEffect(() => {
     let active = true;
@@ -62,6 +78,13 @@ export function Products({ caseId, role }: { caseId: string; role: string }) {
         body: JSON.stringify({ action, revision: data.revision, ...values }),
       });
       setData(updated);
+      window.dispatchEvent(new Event("preparation-updated"));
+      if (action === "site.create" && dirty) {
+        setNotice("Площадка сохранена. Изменения позиции ещё не сохранены.");
+        setSiteName(""); setAddress(""); return;
+      }
+      setDirty(false);
+      setNotice("Изменения сохранены.");
       if (form.id)
         setForm(updated.items.find((i) => i.id === form.id) || empty());
       else setForm(empty());
@@ -78,8 +101,9 @@ export function Products({ caseId, role }: { caseId: string; role: string }) {
       setBusy(false);
     }
   };
-  const field = (key: keyof Item, value: string | string[]) =>
-    setForm((f) => ({ ...f, [key]: value }));
+  const field = (key: keyof Item, value: string | string[]) => {
+    setDirty(true); setNotice(""); setForm((f) => ({ ...f, [key]: value }));
+  };
   return (
     <>
       <section className="card">
@@ -95,6 +119,8 @@ export function Products({ caseId, role }: { caseId: string; role: string }) {
           </p>
         )}
         {!data && !error && <p>Загружаем паспорт…</p>}
+        {notice && <p role="status">{notice}</p>}
+        {dirty && <p role="status">Есть несохранённые изменения. Сохраните позицию перед подтверждением классификации.</p>}
         <div className="product-items">
           {data?.items.map((item) => (
             <button
@@ -103,7 +129,7 @@ export function Products({ caseId, role }: { caseId: string; role: string }) {
               className={
                 "workflow-node " + (form.id === item.id ? "is-selected" : "")
               }
-              onClick={() => setForm(item)}
+              onClick={() => selectItem(item)}
             >
               <span>
                 <strong>
@@ -126,7 +152,7 @@ export function Products({ caseId, role }: { caseId: string; role: string }) {
           ))}
         </div>
         {canEdit && (
-          <Button onClick={() => setForm(empty())}>Новая позиция</Button>
+          <Button onClick={() => selectItem(empty())}>Новая позиция</Button>
         )}
       </section>
       {data && (
@@ -199,7 +225,7 @@ export function Products({ caseId, role }: { caseId: string; role: string }) {
                 </Button>
                 {form.id && (
                   <Button
-                    disabled={!form.code || !form.classification_basis}
+                    disabled={busy || dirty || !form.code || !form.classification_basis}
                     onClick={() =>
                       void act("classification.confirm", { item_id: form.id })
                     }

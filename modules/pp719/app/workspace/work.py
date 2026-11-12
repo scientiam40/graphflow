@@ -38,17 +38,15 @@ def orient_client():
     )
 
 
-def claim():
+def claim(kinds=None):
     now = timezone.now()
     with transaction.atomic():
-        item = (
-            WorkItem.objects.select_for_update(skip_locked=True)
-            .filter(
-                Q(state="pending", available_at__lte=now) | Q(state="running", lease_until__lt=now)
-            )
-            .order_by("id")
-            .first()
+        pending = WorkItem.objects.select_for_update(skip_locked=True).filter(
+            Q(state="pending", available_at__lte=now) | Q(state="running", lease_until__lt=now)
         )
+        if kinds is not None:
+            pending = pending.filter(kind__in=kinds)
+        item = pending.order_by("id").first()
         if item is None:
             return None
         item.state = "running"
@@ -112,8 +110,8 @@ def write_graph(item):
     return graph_id
 
 
-def process_one():
-    item = claim()
+def process_one(kinds=None):
+    item = claim(kinds)
     if item is None:
         return False
     try:
