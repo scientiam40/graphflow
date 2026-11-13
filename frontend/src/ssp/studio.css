@@ -38,6 +38,21 @@
 .studio-shell .sidebar nav {
   gap: 4px;
 }
+.studio-shell .navigation-group {display:grid;gap:4px;}
+.studio-shell .navigation-group h2 {font-size:11px;font-weight:600;letter-spacing:.3px;color:#737373;margin:16px 12px 4px;}
+.studio-shell .sidebar button:focus-visible {outline:2px solid #927000;outline-offset:2px;}
+.studio-shell .navigation-close,.studio-shell .navigation-backdrop {display:none;}
+@media (max-width:960px) {
+  .studio-shell .sidebar {transform:translateX(-100%);z-index:60;box-shadow:8px 0 40px #0002;}
+  .studio-shell.menu-open .sidebar {transform:translateX(0);}
+  .studio-shell .main-shell {margin-left:0;width:100%;min-width:0;}
+  .studio-shell .mobile-menu {display:inline-flex!important;}
+  .studio-shell .navigation-close {display:block;min-height:36px;margin-bottom:12px;}
+  .studio-shell .navigation-backdrop {display:block;position:fixed;inset:0;border:0;background:#0005;z-index:50;}
+  .studio-shell .main-shell > main {padding:20px 16px;}
+  .studio-shell .topbar {padding:0 16px;}
+  .studio-shell .topbar-right {display:none;}
+}
 .studio-shell .workspace-label {
   margin-top: 26px;
 }

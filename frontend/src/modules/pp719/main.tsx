@@ -81,7 +81,7 @@ const actions: Record<string, string> = {
   "process.external.record": "Зарегистрировано внешнее событие",
 };
 
-function App({onOpenAccess, projectId}: {onOpenAccess: () => void; projectId: string}) {
+function App({onOpenAccess, onOpenCompany, projectId}: {onOpenAccess: () => void; onOpenCompany: () => void; projectId: string}) {
   const initialRoute = useRef(readCaseRoute(window.location.hash));
   const currentHash = useRef(window.location.hash);
   const [routeLoaded, setRouteLoaded] = useState(false);
@@ -122,7 +122,6 @@ function App({onOpenAccess, projectId}: {onOpenAccess: () => void; projectId: st
     [historyCount, setHistoryCount] = useState(0);
   const [guideOpen, setGuideOpen] = useState(false);
   const [adminOpen] = useState(false);
-  const [companyOpen, setCompanyOpen] = useState(false);
   const [startOpen, setStartOpen] = useState(false);
   const [focusDocument, setFocusDocument] = useState<string | null>(null);
   const [focusNode, setFocusNode] = useState<string | null>(null);
@@ -360,8 +359,8 @@ function App({onOpenAccess, projectId}: {onOpenAccess: () => void; projectId: st
 
       <div className="main">
         <nav className="module-tabs" aria-label="Работа с 719">
-          <button className={!companyOpen ? "active" : ""} onClick={() => {if(window.dispatchEvent(new Event("preparation-leave", {cancelable:true}))) setCompanyOpen(false);}}>Продукция и заявки</button>
-          <button className={companyOpen ? "active" : ""} onClick={() => {if(window.dispatchEvent(new Event("preparation-leave", {cancelable:true}))) setCompanyOpen(true);}}>Компания и документы</button>
+          <button className="active" onClick={() => {if(window.dispatchEvent(new Event("preparation-leave", {cancelable:true}))) {setSelected(null);setStartOpen(false);setFocusDocument(null);}}}>Продукция и заявки</button>
+          <button onClick={onOpenCompany}>Реквизиты и документы</button>
           <button onClick={onOpenAccess}>Доступ к проекту</button>
         </nav>
         <header className="topbar">
@@ -401,8 +400,6 @@ function App({onOpenAccess, projectId}: {onOpenAccess: () => void; projectId: st
                 await loadCases();
               }}
             />
-          ) : companyOpen ? (
-            <CompanyWorkspace organizations={session.organizations || []} />
           ) : adminOpen && session.organizations?.some((o) => o.can_manage) ? (
             <Administration
               organizations={session.organizations.filter((o) => o.can_manage)}
@@ -562,7 +559,7 @@ function App({onOpenAccess, projectId}: {onOpenAccess: () => void; projectId: st
                 if (!window.dispatchEvent(new Event("preparation-leave", {cancelable:true}))) return;
                 setTab(key);
               }}>{label}</Button>)}</div>
-              {tab === "overview" ? <section className="card case-overview-note"><h2>Как подготовить заявку</h2><p>Уточните продукцию → проверьте применимые требования → подготовьте документы → согласуйте содержание и зафиксируйте комплект.</p><p className="muted">Реквизиты и общие документы хранятся в разделе «Компания и документы». Здесь готовятся сведения и документы конкретной заявки.</p></section> : tab === "route" ? (
+              {tab === "overview" ? <section className="card case-overview-note"><h2>Как подготовить заявку</h2><p>Уточните продукцию → проверьте применимые требования → подготовьте документы → согласуйте содержание и зафиксируйте комплект.</p><p className="muted">Реквизиты и общие документы хранятся в разделе «Компания → Реквизиты и документы». Здесь готовятся сведения и документы конкретной заявки.</p></section> : tab === "route" ? (
                 <GuidedRoute
                   key={selected.id}
                   caseId={selected.id}
@@ -958,8 +955,8 @@ function Pagination({
     </div>
   );
 }
-export function PP719Workspace({onOpenAccess, projectId}: {onOpenAccess: () => void; projectId: string}) {
+export function PP719Workspace({onOpenAccess, onOpenCompany, projectId}: {onOpenAccess: () => void; onOpenCompany: () => void; projectId: string}) {
   return <section className="pp719-module" aria-label="Подготовка продукции по ПП №719">
-    <ThemeProvider theme="light"><App projectId={projectId} onOpenAccess={onOpenAccess} /></ThemeProvider>
+    <ThemeProvider theme="light"><App projectId={projectId} onOpenCompany={onOpenCompany} onOpenAccess={onOpenAccess} /></ThemeProvider>
   </section>;
 }

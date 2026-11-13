@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@gravity-ui/uikit";
 import { request, type Organization } from "./api";
 
@@ -64,6 +64,18 @@ export function CompanyWorkspace({
 }) {
   const [org, setOrg] = useState(organizationId || organizations[0]?.id || "");
   const [profile, setProfile] = useState<Profile | null>(null);
+  const baseline = useRef("");
+  const dirty = !!profile && baseline.current !== JSON.stringify(profile);
+  useEffect(() => {
+    if (!dirty) return;
+    const unload = (event: BeforeUnloadEvent) => event.preventDefault();
+    const leave = (event: Event) => {
+      if (!window.confirm("В реквизитах компании есть несохранённые изменения. Перейти без сохранения?")) event.preventDefault();
+    };
+    window.addEventListener("beforeunload", unload);
+    window.addEventListener("preparation-leave", leave);
+    return () => {window.removeEventListener("beforeunload", unload); window.removeEventListener("preparation-leave", leave);};
+  }, [dirty]);
   const [vault, setVault] = useState<Vault | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -85,7 +97,10 @@ export function CompanyWorkspace({
         base + "/documents?page=" + page + "&q=" + encodeURIComponent(query),
       ),
     ]);
-    setProfile((current) => (current?.id === p.id ? current : p));
+    setProfile((current) => {
+      if (current?.id === p.id) return current;
+      baseline.current = JSON.stringify(p); return p;
+    });
     setVault(v);
   };
   useEffect(() => {
@@ -124,19 +139,20 @@ export function CompanyWorkspace({
   };
   return (
     <section className="company-workspace">
-      <h1>
+      <h2>
         {caseId ? "Источники для этого дела" : "Компания и общие сведения"}
-      </h1>
+      </h2>
       <p>
         Храните исходные материалы один раз. Подтверждённые сведения
         используются при подготовке документов по продукции.
       </p>
-      {!caseId && (
+      {!caseId && organizations.length > 1 && (
         <label className="guided-form">
           Компания
           <select
             value={org}
             onChange={(e) => {
+              if (!window.dispatchEvent(new Event("preparation-leave", {cancelable:true}))) return;
               setOrg(e.target.value);
               setProduct("");
             }}
@@ -167,12 +183,11 @@ export function CompanyWorkspace({
             onSubmit={(e) => {
               e.preventDefault();
               void act(async () => {
-                setProfile(
-                  await request<Profile>(base + "/profile", {
+                const saved = await request<Profile>(base + "/profile", {
                     method: "POST",
                     body: JSON.stringify(profile),
-                  }),
-                );
+                  });
+                baseline.current = JSON.stringify(saved); setProfile(saved);
               }, "Профиль сохранён.");
             }}
           >
@@ -221,7 +236,7 @@ export function CompanyWorkspace({
               />
             </label>
             {profile.can_manage ? (
-              <Button view="action" type="submit" loading={busy}>
+              <Button view="action" type="submit" loading={busy} disabled={!dirty}>
                 Сохранить профиль
               </Button>
             ) : (
@@ -231,6 +246,14 @@ export function CompanyWorkspace({
               </p>
             )}
           </form>
+          {dirty && <p role="status">Реквизиты изменены. Сохраните профиль, чтобы новые сведения использовались в документах.</p>}
+          <Button disabled={busy} onClick={() => {
+            if (dirty && !window.confirm("Отменить несохранённые изменения и загрузить сохранённый профиль?")) return;
+            void act(async () => {
+              const saved = await request<Profile>(base + "/profile");
+              baseline.current = JSON.stringify(saved); setProfile(saved);
+            }, "Профиль обновлён по сохранённым данным.");
+          }}>Загрузить сохранённый профиль</Button>
         </details>
       )}
       {vault && !caseId && (

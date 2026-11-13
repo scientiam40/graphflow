@@ -1,5 +1,6 @@
 import { KsuModeler } from "./KsuModeler";
 import { readCaseRoute } from "../modules/pp719/routes";
+import { groupNavigation } from "./navigation";
 import { ConfirmProvider, useConfirm } from "./Confirm";
 import {
   lazy,
@@ -40,6 +41,7 @@ import {
 } from "./ProjectAccess";
 import "./studio.css";
 
+const CompanyHub = lazy(() => import("../modules/pp719/CompanyHub").then(m => ({default:m.CompanyHub})));
 const PP719Workspace = lazy(() => import("../modules/pp719/main").then(m => ({default: m.PP719Workspace})));
 
 const NAV = [
@@ -205,6 +207,7 @@ function WorkspaceContent() {
     baseline: Item;
     version: number;
   } | null>(null);
+  const [companyRequisites, setCompanyRequisites] = useState(location.hash.startsWith("#company/requisites"));
   const [companyTab, setCompanyTab] = useState<Collection>("units");
   const [settingsTab, setSettingsTab] = useState("project");
   const data = project?.state;
@@ -266,7 +269,7 @@ function WorkspaceContent() {
   async function navigate(next: string) {
     const key = next.split("/")[0];
     if (!NAV.some((n) => n[0] === key)) return;
-    if (page === "pp719" && key !== page && !window.dispatchEvent(new Event("preparation-leave", {cancelable: true}))) return;
+    if (key !== page && !window.dispatchEvent(new Event("preparation-leave", {cancelable: true}))) return;
     if (
       dirty &&
       !(await ask(
@@ -278,6 +281,7 @@ function WorkspaceContent() {
     if (key === "processes" && page === "processes")
       setProcessNavigation((n) => n + 1);
     setPage(key);
+    if (key === "company") setCompanyRequisites(next.split("/")[1] === "requisites");
     setMenu(false);
     setError("");
     setMessage("");
@@ -289,7 +293,7 @@ function WorkspaceContent() {
   useEffect(() => {
     const followHash = () => {
       const next = window.location.hash.slice(1);
-      if (next.split("/")[0] !== page) void navigate(next);
+      if (next.split("/")[0] !== page || next.startsWith("company/")) void navigate(next);
     };
     window.addEventListener("hashchange", followHash);
     return () => window.removeEventListener("hashchange", followHash);
@@ -561,6 +565,7 @@ function WorkspaceContent() {
       className={`workspace studio-shell ${menu ? "menu-open" : ""} ${page === "processes" ? "process-page" : ""}`}
     >
       <aside className="sidebar">
+        <button className="navigation-close" onClick={() => setMenu(false)}>Закрыть меню</button>
         <Brand />
         <div className="workspace-label">КЛИЕНТСКИЙ ПРОЕКТ</div>
         <div className="company-switch">
@@ -569,6 +574,7 @@ function WorkspaceContent() {
           </span>
           <select
             aria-label="Выбрать проект"
+            title={projects.find(p => p.id === project.id)?.name + " · " + (projects.find(p => p.id === project.id)?.engagement_name || "Проект")}
             value={project.id}
             disabled={dirty}
             onChange={async (e) => {
@@ -591,17 +597,21 @@ function WorkspaceContent() {
             ))}
           </select>
         </div>
-        <nav>
-          {visibleNav.map(([key, label, path]) => (
+        <nav aria-label="Разделы Graphflow">
+          {groupNavigation(visibleNav).map(group => <section className="navigation-group" key={group.title} aria-label={group.title}>
+          <h2>{group.title}</h2>
+          {group.items.map(([key, label, path]) => (
             <button
               key={key}
               className={page === key ? "active" : ""}
+              aria-current={page === key ? "page" : undefined}
               onClick={() => navigate(key)}
             >
               <Icon path={path} />
               <span>{label}</span>
             </button>
           ))}
+          </section>)}
         </nav>
         <div className="sidebar-bottom">
           <div className="local-status">
@@ -624,11 +634,13 @@ function WorkspaceContent() {
           </button>
         </div>
       </aside>
+      {menu && <button className="navigation-backdrop" aria-label="Закрыть меню разделов" onClick={() => setMenu(false)} />}
       <div className="main-shell">
         <header className="topbar">
           <button
             className="mobile-menu icon-button"
             aria-label="Меню"
+            aria-expanded={menu}
             onClick={() => setMenu(!menu)}
           >
             <Icon path="M4 6h16M4 12h16M4 18h16" />
@@ -641,7 +653,7 @@ function WorkspaceContent() {
           <div className="topbar-right">
             <span className="saved">
               <i />
-              {page === "pp719" ? "Изменения сохраняются в карточках" : dirty ? "Есть изменения" : "Данные сохранены"}
+              {page === "pp719" || (page === "company" && companyRequisites) ? "Изменения сохраняются в карточках" : dirty ? "Есть изменения" : "Данные сохранены"}
             </span>
           </div>
         </header>
@@ -658,7 +670,7 @@ function WorkspaceContent() {
               <button onClick={() => setError("")}>Закрыть</button>
             </div>
           )}
-          {page === "pp719" && <Suspense fallback={<p className="studio-empty">Загрузка 719…</p>}><PP719Workspace key={project.id} projectId={project.id} onOpenAccess={() => {void navigate("settings");}} /></Suspense>}
+          {page === "pp719" && <Suspense fallback={<p className="studio-empty">Загрузка 719…</p>}><PP719Workspace key={project.id} projectId={project.id} onOpenCompany={() => {void navigate("company/requisites");}} onOpenAccess={() => {void navigate("settings");}} /></Suspense>}
           {page === "ksu" && (
             <KsuModeler
               key={project.id}
@@ -746,15 +758,19 @@ function WorkspaceContent() {
           )}
           {page === "company" && (
             <>
-              <div className="company-summary">
+              {!companyRequisites && <div className="company-summary">
                 <div>
                   <h2>{data.company.name}</h2>
                   <p>{data.company.industry}</p>
                   <p className="muted">{data.company.description}</p>
                 </div>
-              </div>
+              </div>}
               <div className="section-tools">
                 <div className="tabbar">
+                  <button className={companyRequisites ? "active" : ""} onClick={() => {
+                    if (!window.dispatchEvent(new Event("preparation-leave", {cancelable:true}))) return;
+                    setCompanyRequisites(true); window.history.replaceState(null,"","/#company/requisites");
+                  }}>Реквизиты и документы</button>
                   {(
                     [
                       "units",
@@ -766,8 +782,12 @@ function WorkspaceContent() {
                   ).map((k) => (
                     <button
                       key={k}
-                      className={companyTab === k ? "active" : ""}
-                      onClick={() => setCompanyTab(k)}
+                      className={!companyRequisites && companyTab === k ? "active" : ""}
+                      onClick={() => {
+                        if (!window.dispatchEvent(new Event("preparation-leave", {cancelable:true}))) return;
+                        setCompanyRequisites(false); setCompanyTab(k);
+                        window.history.replaceState(null,"","/#company");
+                      }}
                     >
                       {
                         (
@@ -783,7 +803,7 @@ function WorkspaceContent() {
                     </button>
                   ))}
                 </div>
-                {canEdit && (
+                {canEdit && !companyRequisites && (
                   <button
                     className="primary small"
                     onClick={() => edit(companyTab)}
@@ -792,7 +812,7 @@ function WorkspaceContent() {
                   </button>
                 )}
               </div>
-              <section className="panel simple-register">
+              {companyRequisites ? <Suspense fallback={<p>Открываем сведения компании…</p>}><CompanyHub key={project.id} /></Suspense> : <section className="panel simple-register">
                 {data[companyTab].map((row) => (
                   <button key={row.id} onClick={() => edit(companyTab, row)}>
                     <strong>
@@ -806,7 +826,7 @@ function WorkspaceContent() {
                 {!data[companyTab].length && (
                   <p className="studio-empty">Записей пока нет</p>
                 )}
-              </section>
+              </section>}
             </>
           )}
           {page === "settings" && (
