@@ -1,4 +1,5 @@
 import { KsuModeler } from "./KsuModeler";
+import { readCaseRoute } from "../modules/pp719/routes";
 import { ConfirmProvider, useConfirm } from "./Confirm";
 import {
   lazy,
@@ -222,7 +223,7 @@ function WorkspaceContent() {
     setProjects(list);
     const selected =
       list.find(
-        (p) => p.id === (preferred || localStorage.getItem("ssp-project")),
+        (p) => p.id === (preferred || readCaseRoute(location.hash)?.project || localStorage.getItem("ssp-project")),
       ) || list[0];
     setProject(selected ? await api<Project>(`projects/${selected.id}`) : null);
   }
@@ -285,6 +286,14 @@ function WorkspaceContent() {
   function update(next: Project) {
     setProject((current) => (current?.id === next.id ? next : current));
   }
+  useEffect(() => {
+    const followHash = () => {
+      const next = window.location.hash.slice(1);
+      if (next.split("/")[0] !== page) void navigate(next);
+    };
+    window.addEventListener("hashchange", followHash);
+    return () => window.removeEventListener("hashchange", followHash);
+  }, [page, dirty, formDirty]);
   function edit(kind: Collection, row?: Item, initial: Partial<Item> = {}) {
     setError("");
     const value = row ? structuredClone(row) : newItem(kind, initial);
@@ -566,7 +575,9 @@ function WorkspaceContent() {
               if (!window.dispatchEvent(new Event("preparation-leave", {cancelable: true}))) return;
               setError("");
               try {
-                setProject(await api<Project>(`projects/${e.target.value}`));
+                const nextProject = await api<Project>(`projects/${e.target.value}`);
+                if (page === "pp719") window.history.replaceState(null, "", "/#pp719");
+                setProject(nextProject);
               } catch (e) {
                 setError((e as Error).message);
               }
@@ -630,24 +641,24 @@ function WorkspaceContent() {
           <div className="topbar-right">
             <span className="saved">
               <i />
-              {dirty ? "Есть изменения" : "Данные сохранены"}
+              {page === "pp719" ? "Изменения сохраняются в карточках" : dirty ? "Есть изменения" : "Данные сохранены"}
             </span>
           </div>
         </header>
         <main>
-          <div className="page-heading">
+          {page !== "pp719" && <div className="page-heading">
             <div>
               <h1>{NAV.find((n) => n[0] === page)?.[1]}</h1>
               <p>{DESCRIPTIONS[page]}</p>
             </div>
-          </div>
+          </div>}
           {error && !editing && (
             <div className="error-banner" role="alert">
               <p>{error}</p>
               <button onClick={() => setError("")}>Закрыть</button>
             </div>
           )}
-          {page === "pp719" && <Suspense fallback={<p className="studio-empty">Загрузка 719…</p>}><PP719Workspace key={project.id} onOpenAccess={() => {void navigate("settings");}} /></Suspense>}
+          {page === "pp719" && <Suspense fallback={<p className="studio-empty">Загрузка 719…</p>}><PP719Workspace key={project.id} projectId={project.id} onOpenAccess={() => {void navigate("settings");}} /></Suspense>}
           {page === "ksu" && (
             <KsuModeler
               key={project.id}

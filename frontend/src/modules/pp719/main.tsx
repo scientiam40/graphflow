@@ -1,5 +1,6 @@
 import { Administration, InvitationAccept } from "./Administration";
 import { SystemStatus } from "./SystemStatus";
+import {caseHash, readCaseRoute} from "./routes";
 import { Participants, Processing } from "./CaseAdministration";
 import { Versions } from "./Versions";
 import { Guide } from "./Guide";
@@ -80,7 +81,10 @@ const actions: Record<string, string> = {
   "process.external.record": "Зарегистрировано внешнее событие",
 };
 
-function App({onOpenAccess}: {onOpenAccess: () => void}) {
+function App({onOpenAccess, projectId}: {onOpenAccess: () => void; projectId: string}) {
+  const initialRoute = useRef(readCaseRoute(window.location.hash));
+  const currentHash = useRef(window.location.hash);
+  const [routeLoaded, setRouteLoaded] = useState(false);
   const [session, setSession] = useState<Session | null>(null),
     [items, setItems] = useState<Case[]>([]),
     [count, setCount] = useState(0),
@@ -90,6 +94,7 @@ function App({onOpenAccess}: {onOpenAccess: () => void}) {
     [events, setEvents] = useState<Audit[]>([]);
   const [tab, setTab] = useState<
       | "products"
+      | "overview"
       | "route"
       | "roadmap"
       | "sources"
@@ -101,7 +106,7 @@ function App({onOpenAccess}: {onOpenAccess: () => void}) {
       | "graph"
       | "participants"
       | "processing"
-    >("workflow"),
+    >("overview"),
     [query, setQuery] = useState(""),
     [modal, setModal] = useState(false);
   const [error, setError] = useState(""),
@@ -193,6 +198,52 @@ function App({onOpenAccess}: {onOpenAccess: () => void}) {
   }, []);
   useEffect(() => {
     if (!session?.authenticated) return;
+    let active = true;
+    const route = initialRoute.current;
+    if (!route) {setRouteLoaded(true); return;}
+    if (route.project && route.project !== projectId) {
+      setError("Заявка относится к другому проекту. Выберите проект по ссылке заново.");
+      setRouteLoaded(true);
+      return;
+    }
+    void request<Case>("/719/api/cases/" + route.caseId).then(async item => {
+      if (!active) return;
+      setSelected(item); setTab(route.tab); setFocusDocument(route.document || null);
+      await loadDetails(item, 1, 1);
+    }).catch(e => {if(active) fail(e);}).finally(() => {if(active) setRouteLoaded(true);});
+    return () => {active = false;};
+  }, [session?.authenticated, projectId]);
+  useEffect(() => {
+    if (!routeLoaded) return;
+    const hash = selected ? caseHash({caseId:selected.id, tab, project:projectId,
+      document: tab === "forms" ? focusDocument || undefined : undefined}) : "#pp719";
+    if (window.location.hash.startsWith("#pp719") && window.location.hash !== hash)
+      window.history.replaceState(null, "", hash);
+    currentHash.current = window.location.hash;
+  }, [routeLoaded, selected?.id, tab, projectId, focusDocument]);
+  useEffect(() => {
+    if (!session?.authenticated) return;
+    let active = true;
+    const followLink = async () => {
+      if (!window.location.hash.startsWith("#pp719")) return;
+      if (!window.dispatchEvent(new Event("preparation-leave", {cancelable:true}))) {
+        window.history.replaceState(null, "", currentHash.current); return;
+      }
+      const route = readCaseRoute(window.location.hash);
+      if (!route) {setSelected(null); setFocusDocument(null); return;}
+      if (route.project && route.project !== projectId) {window.location.reload(); return;}
+      try {
+        const item = await request<Case>("/719/api/cases/" + route.caseId);
+        if (!active) return;
+        setTab(route.tab); setFocusDocument(route.document || null);
+        await loadDetails(item, 1, 1);
+      } catch(e) {if(active) fail(e);}
+    };
+    window.addEventListener("hashchange", followLink);
+    return () => {active = false; window.removeEventListener("hashchange", followLink);};
+  }, [session?.authenticated, projectId]);
+  useEffect(() => {
+    if (!session?.authenticated) return;
     const controller = new AbortController();
     const timer = window.setTimeout(() => void loadCases(controller.signal), query ? 250 : 0);
     return () => {controller.abort(); window.clearTimeout(timer);};
@@ -224,7 +275,7 @@ function App({onOpenAccess}: {onOpenAccess: () => void}) {
       setCode("");
       setDocPage(1);
       setHistoryPage(1);
-      setTab("workflow");
+      setTab("overview");
       await loadDetails(c, 1, 1);
       await loadCases();
     } catch (e) {
@@ -277,7 +328,7 @@ function App({onOpenAccess}: {onOpenAccess: () => void}) {
     setError("");
     setDocPage(1);
     setHistoryPage(1);
-    setTab("workflow");
+    setTab("overview");
     setFocusNode(null);
     await loadDetails(c, 1, 1);
   };
@@ -289,6 +340,8 @@ function App({onOpenAccess}: {onOpenAccess: () => void}) {
         {error && <Button onClick={() => void loadSession()}>Повторить</Button>}
       </div>
     );
+  if (session.authenticated && !routeLoaded && initialRoute.current)
+    return <p role="status" className="initial">Открываем заявку по ссылке…</p>;
   if (inviteToken)
     return (
       <InvitationAccept
@@ -303,7 +356,7 @@ function App({onOpenAccess}: {onOpenAccess: () => void}) {
     );
   if (!session.authenticated) return <div className="initial" role="alert">Сессия завершена. Войдите в Граффлоу.</div>;
   return (
-    <div className="shell simple-shell">
+    <div className={"shell simple-shell" + (selected ? " is-case" : "")}>
 
       <div className="main">
         <nav className="module-tabs" aria-label="Работа с 719">
@@ -325,7 +378,7 @@ function App({onOpenAccess}: {onOpenAccess: () => void}) {
           <Label theme="normal">ПП РФ №719</Label>
         </header>
         <main className="content">
-          <SystemStatus />
+          <SystemStatus compact={!!selected} />
           {error && (
             <div className="error" role="alert">
               {error}
@@ -343,7 +396,7 @@ function App({onOpenAccess}: {onOpenAccess: () => void}) {
               onCancel={() => setStartOpen(false)}
               onCreated={async (c) => {
                 setStartOpen(false);
-                setTab("workflow");
+                setTab("overview");
                 await loadDetails(c, 1, 1);
                 await loadCases();
               }}
@@ -500,16 +553,16 @@ function App({onOpenAccess}: {onOpenAccess: () => void}) {
                     : "Новое дело"}
                 </Label>
               </div>
-              <CaseReadiness key={selected.id} caseId={selected.id} refreshKey={tab} onNavigate={(target, document) => {
+              <CaseReadiness key={selected.id} caseId={selected.id} refreshKey={tab} compact={tab !== "overview"} role={selected.role} onNavigate={(target, document) => {
                 if (!window.dispatchEvent(new Event("preparation-leave", {cancelable:true}))) return;
                 setFocusDocument(document || null); setTab(target);
               }} />
-              <div className="tabs" role="tablist" aria-label="Разделы дела">{([['products','Паспорт продукции'],['workflow','Процесс заявки'],['forms','Подготовка документов'],['documents','Документы'],['sources','Исходные сведения'],['approvals','Согласование'],['history','История действий']] as const).map(([key,label])=><button key={key} role="tab" aria-selected={tab===key} className={tab===key?'active':''} onClick={()=>{if(key!==tab && !window.dispatchEvent(new Event("preparation-leave", {cancelable:true}))) return;setFocusDocument(null);setTab(key);void loadDetails(selected);}}>{label}</button>)}</div>
+              <div className="tabs" role="tablist" aria-label="Разделы дела">{([['overview','Обзор'],['products','Продукция'],['workflow','Требования и работы'],['forms','Подготовка документов'],['documents','Файлы дела'],['sources','Сведения из источников'],['approvals','Согласование'],['history','История действий']] as const).map(([key,label])=><button key={key} role="tab" aria-selected={tab===key} className={tab===key?'active':''} onClick={()=>{if(key!==tab && !window.dispatchEvent(new Event("preparation-leave", {cancelable:true}))) return;setFocusDocument(null);setTab(key);void loadDetails(selected);}}>{label}</button>)}</div>
               <div className="case-tools" aria-label="Управление делом">{([['participants','Участники'],['processing','Обработка файлов'],['graph','Графовые связи']] as const).map(([key,label]) => <Button key={key} view={tab===key ? "outlined" : "flat"} onClick={() => {
                 if (!window.dispatchEvent(new Event("preparation-leave", {cancelable:true}))) return;
                 setTab(key);
               }}>{label}</Button>)}</div>
-              {tab === "route" ? (
+              {tab === "overview" ? <section className="card case-overview-note"><h2>Как подготовить заявку</h2><p>Уточните продукцию → проверьте применимые требования → подготовьте документы → согласуйте содержание и зафиксируйте комплект.</p><p className="muted">Реквизиты и общие документы хранятся в разделе «Компания и документы». Здесь готовятся сведения и документы конкретной заявки.</p></section> : tab === "route" ? (
                 <GuidedRoute
                   key={selected.id}
                   caseId={selected.id}
@@ -556,6 +609,7 @@ function App({onOpenAccess}: {onOpenAccess: () => void}) {
                   role={selected.role}
                   documents={docs}
                   initialDocument={focusDocument}
+                  onDocumentChange={setFocusDocument}
                   onOpenNode={(id) => {setFocusNode(id);setTab("workflow");}}
                 />
               ) : tab === "participants" ? (
@@ -904,8 +958,8 @@ function Pagination({
     </div>
   );
 }
-export function PP719Workspace({onOpenAccess}: {onOpenAccess: () => void}) {
+export function PP719Workspace({onOpenAccess, projectId}: {onOpenAccess: () => void; projectId: string}) {
   return <section className="pp719-module" aria-label="Подготовка продукции по ПП №719">
-    <ThemeProvider theme="light"><App onOpenAccess={onOpenAccess} /></ThemeProvider>
+    <ThemeProvider theme="light"><App projectId={projectId} onOpenAccess={onOpenAccess} /></ThemeProvider>
   </section>;
 }

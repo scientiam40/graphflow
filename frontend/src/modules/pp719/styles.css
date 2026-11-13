@@ -1703,6 +1703,19 @@
 .pp719-module .next-actions > div {border:1px solid #e3e6e9;border-radius:10px;padding:16px;background:#fff;min-width:0;}
 .pp719-module .next-actions p {font-size:13px;line-height:1.5;color:#666;margin:8px 0 12px;}
 .pp719-module .case-tools {display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;}
+.pp719-module .is-case .system-status {padding:8px 12px;margin-bottom:12px;font-size:13px;}
+.pp719-module .system-status details {width:100%;}
+.pp719-module .system-status summary {cursor:pointer;font-weight:600;}
+.pp719-module .case-progress-compact {padding:10px 14px;margin:10px 0 14px;border:1px solid #e6e6e6;border-radius:8px;font-size:13px;color:#555;}
+.pp719-module .case-progress-compact summary {cursor:pointer;}
+.pp719-module .is-case .detail-heading {padding:12px 16px;margin-bottom:10px;}
+.pp719-module .is-case .detail-heading h1 {font-size:20px;}
+.pp719-module .is-case .detail-heading .eyebrow {display:none;}
+.pp719-module .is-case .tabs {flex-wrap:wrap;gap:4px;}
+.pp719-module .document-state-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:16px 0;}
+.pp719-module .document-state-grid > div {padding:12px;background:#f7f8fa;border-radius:8px;}
+.pp719-module .document-state-grid dt {font-size:12px;color:#666;margin-bottom:6px;}
+.pp719-module .document-state-grid dd {margin:0;font-size:14px;line-height:1.4;}
 .pp719-module .page-heading > div {flex:1 1 240px;min-width:0;}
 .pp719-module .page-heading > button {max-width:100%;}
 .pp719-module .card, .pp719-module .table-scroll {min-width:0;max-width:100%;}

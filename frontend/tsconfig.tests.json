@@ -13,6 +13,7 @@
     "src/graphSemantics.ts",
     "src/graphWorkspace.ts",
     "src/ssp/diagramDraft.ts",
-    "src/modules/pp719/identity.ts"
+    "src/modules/pp719/identity.ts",
+    "src/modules/pp719/routes.ts"
   ]
 }

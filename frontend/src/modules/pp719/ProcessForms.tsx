@@ -11,17 +11,16 @@ type Forms = { drafts: Draft[]; materials: Material[]; optional_fields: string[]
 type Edit = { number: number; values: Record<string, string>; created_at: string; author: string };
 type Workspace = { template_text: string; revision: number; values: Record<string, string>; edit_number: number; edits: Edit[]; drafts: Draft[]; templates: {version_id: string; name: string; state: string; current: boolean; created_at: string; author: string; download_url: string}[] };
 const labels: Record<string, string> = { prepared: "Проект сформирован", outdated: "Нужно сформировать заново", blocked: "Файл заблокирован", scanning: "Проверяется файл", editing: "В работе", missing: "Не подготовлен", no_template: "Нет шаблона" };
-const fileLabel = (state: string) => ({clean:"Файл проверен", quarantine:"Проверяется файл", infected:"Файл заблокирован"})[state] || "Проверка не завершена";
+const fileLabel = (state: string) => ({clean:"Проверка безопасности пройдена", quarantine:"Ожидает проверки безопасности", infected:"Файл заблокирован"})[state] || "Проверка безопасности не завершена";
 const when = (value: string) => new Date(value).toLocaleString("ru-RU");
 const announce = () => window.dispatchEvent(new Event("preparation-updated"));
 
-export function CaseReadiness({caseId, refreshKey, onNavigate}: {caseId: string; refreshKey: string; onNavigate?: (tab: "products" | "forms" | "workflow" | "processing", target?: string) => void}) {
+export function CaseReadiness({caseId, refreshKey, onNavigate, compact = false, role}: {caseId: string; refreshKey: string; compact?: boolean; role?: string; onNavigate?: (tab: "products" | "forms" | "workflow" | "processing", target?: string) => void}) {
   const [data, setData] = useState<Dashboard | null>(null);
   const [checklist, setChecklist] = useState<Row[]>([]);
   const [error, setError] = useState("");
   useEffect(() => {
     let active = true;
-    setData(null);
     const load = async () => {
       try { const result = await request<Forms>(`/719/api/cases/${caseId}/forms`); if(active) {setData(result.dashboard); setChecklist(result.checklist); setError("");} }
       catch { if(active) setError("Не удалось обновить показатели готовности."); }
@@ -34,9 +33,9 @@ export function CaseReadiness({caseId, refreshKey, onNavigate}: {caseId: string;
   }, [caseId, refreshKey]);
   if(!data) return <p role="status" className="muted">{error || "Считаем готовность заявки…"}</p>;
   const nextDocument = checklist.find(row => row.required && !row.prepared && row.id);
-  return <section className="readiness-panel" aria-label="Готовность заявки">
-    <div className="readiness-heading"><div><strong>Готовность подготовки заявки</strong><p className="muted">{data.ready ? "Условия подготовки выполнены. Проверьте комплект перед подачей." : "Показатели подготовки по текущему составу работ и документов."}</p></div><strong className="readiness-percent">{data.percent}%</strong></div>
-    <progress aria-label="Общая готовность подготовки" max={100} value={data.percent}/>
+  if (compact) return <details className="case-progress-compact"><summary>Состояние подготовки · {data.documents_done} из {data.documents_total} документов · {data.route_confirmed ? "маршрут подтверждён" : "маршрут требует проверки"}</summary><p>Работ выполнено: {data.tasks_done} из {data.tasks_total}. Не заполнено полей: {data.fields_missing}. Это показатели подготовки, а не заключение о соответствии.</p>{error && <p role="alert">{error}</p>}</details>;
+  return <section className="readiness-panel" aria-label="Состояние подготовки">
+    <div className="readiness-heading"><div><strong>Состояние подготовки</strong><p className="muted">{data.ready ? "Условия внутренней подготовки выполнены. Проверьте комплект перед подачей." : "Подготовка, проверка содержания и безопасность файлов учитываются отдельно."}</p></div></div>
     <div className="readiness-metrics">
       <div><b>{data.documents_done} / {data.documents_total}</b><span>проектов документов</span></div>
       <div><b>{data.stages_done} / {data.stages_total}</b><span>этапов подготовки</span></div>
@@ -45,17 +44,17 @@ export function CaseReadiness({caseId, refreshKey, onNavigate}: {caseId: string;
       <div><b>{data.fields_filled} / {data.fields_total}</b><span>полей заполнено · не хватает {data.fields_missing}</span></div>
     </div>
     {onNavigate && <div className="next-actions" aria-label="Следующие действия">
-      {!data.route_confirmed && <div><strong>Уточните продукцию и основание маршрута</strong><p>Проверьте код и производственные площадки, затем согласуйте состав работ в процессе заявки.</p><Button onClick={() => onNavigate("products")}>Открыть паспорт продукции</Button><Button view="flat" onClick={() => onNavigate("workflow")}>Проверить маршрут</Button></div>}
-      {nextDocument && <div><strong>Продолжить: {nextDocument.title}</strong><p>{nextDocument.missing.length ? "Не заполнено: " + nextDocument.missing.slice(0, 3).join(", ") + (nextDocument.missing.length > 3 ? " и другие поля" : "") : labels[nextDocument.status] || "Проверьте сведения и подготовьте проект документа."}</p><Button onClick={() => onNavigate("forms", nextDocument.id || undefined)}>Открыть документ</Button></div>}
-      {!nextDocument && !data.documents_total && <div><strong>Подготовка шаблонов</strong><p>Если шаблоны ещё не появились, проверьте очередь обработки.</p><Button onClick={() => onNavigate("processing")}>Проверить обработку</Button></div>}
+      {!data.route_confirmed ? <div><strong>Следующий шаг: уточнить исходные сведения</strong><p>{role === "coordinator" ? "Проверьте паспорт продукции, затем согласуйте основание и состав работ в разделе «Требования и работы»." : "Координатор должен подтвердить основание и состав работ. Пока можно изучить паспорт продукции."}</p><Button view="action" onClick={() => onNavigate("products")}>Открыть паспорт продукции</Button></div>
+      : nextDocument ? <div><strong>Следующий шаг: {nextDocument.title}</strong><p>{nextDocument.missing.length ? "Не заполнено: " + nextDocument.missing.slice(0, 3).join(", ") + (nextDocument.missing.length > 3 ? " и другие поля" : "") : labels[nextDocument.status] || "Проверьте сведения и подготовьте проект документа."}</p><Button view="action" onClick={() => onNavigate("forms", nextDocument.id || undefined)}>Открыть документ</Button></div>
+      : !data.documents_total ? <div><strong>Подготовка шаблонов</strong><p>Если шаблоны ещё не появились, проверьте очередь обработки.</p><Button onClick={() => onNavigate("processing")}>Проверить обработку</Button></div> : !data.ready ? <div><strong>Следующий шаг: завершить работы</strong><p>Проекты документов подготовлены. Проверьте незавершённые работы и подтверждения.</p><Button view="action" onClick={() => onNavigate("workflow")}>Открыть работы</Button></div> : null}
       {data.ready && <div><strong>Проверьте и зафиксируйте комплект</strong><p>Показатели подготовки выполнены. Зафиксированный комплект доступен в процессе заявки.</p><Button onClick={() => onNavigate("workflow")}>Перейти к комплекту</Button></div>}
     </div>}
-    <details className="readiness-method"><summary>Как считается готовность</summary><p>Выполнение работ даёт до 50%, формирование проектов — до 40%, заполнение обязательных полей — до 10%. До выполнения условий готовности показатель не превышает 99%. Повторяющееся поле учитывается в каждом документе. Ответ на замечания учитывается отдельно, по необходимости. Загруженные исходники не повышают процент сами по себе. Проверка файла означает безопасность файла, а не проверку его содержания.</p><p>{data.route_confirmed ? "Состав маршрута подтверждён." : "Состав и применимость требований ещё необходимо подтвердить."} Процент не подтверждает соответствие ПП №719 или готовность официальной заявки в ГИСП.</p></details>
+    <details className="readiness-method"><summary>Основание и смысл показателей</summary><p>{data.route_confirmed ? "Состав маршрута подтверждён." : "Состав и применимость требований необходимо подтвердить."} Сформированный проект документа не означает согласование его содержания. Проверка безопасности файла не подтверждает соответствие продукции. Эти показатели не являются заключением о соответствии или статусом заявки в ГИСП.</p></details>
     {error && <p role="alert">{error}</p>}
   </section>;
 }
 
-export function ProcessForms({caseId, role, onOpenNode, initialDocument}: {caseId: string; role: string; onOpenNode?: (id:string)=>void; initialDocument?: string | null; documents?: {id: string; name: string; number: number; state?: string}[]}) {
+export function ProcessForms({caseId, role, onOpenNode, initialDocument, onDocumentChange}: {caseId: string; role: string; onOpenNode?: (id:string)=>void; initialDocument?: string | null; onDocumentChange?: (id:string | null)=>void; documents?: {id: string; name: string; number: number; state?: string}[]}) {
   const base = `/719/api/cases/${caseId}/forms`;
   const [data, setData] = useState<Forms | null>(null);
   const [selected, setSelected] = useState("");
@@ -83,14 +82,16 @@ export function ProcessForms({caseId, role, onOpenNode, initialDocument}: {caseI
   const open = async (id: string) => {
     if(dirty && !window.confirm("Есть несохранённые изменения. Перейти без сохранения?")) return;
     setBusy(true); setError("");
-    try { const result = await readWorkspace(id); setWorkspace(result); setValues(result.values); setSelected(id); setDirty(false); setNotice(""); requestAnimationFrame(()=>sectionRef.current?.scrollIntoView({block:"start"})); }
+    try { const result = await readWorkspace(id); setWorkspace(result); setValues(result.values); setSelected(id); onDocumentChange?.(id); setDirty(false); setNotice(""); requestAnimationFrame(()=>sectionRef.current?.scrollIntoView({block:"start"})); }
     catch(e) {setError(e instanceof Error ? e.message : "Не удалось открыть документ.");}
     finally {setBusy(false);}
   };
   useEffect(()=>{
-    if(!initialDocument || !data || selected) return;
+    if(!initialDocument || !data) return;
     const target=data.items.find(t=>t.id===initialDocument || t.builtin_key===initialDocument);
-    if(target) void open(target.id);
+    if(target && target.id !== selected) void open(target.id);
+    else if(target) return;
+    else setError("Документ по ссылке не найден в этой заявке. Выберите документ из перечня.");
   },[initialDocument,!!data]);
   const act = async (action: ()=>Promise<unknown>, message: string) => {
     setBusy(true); setError(""); setNotice("");
@@ -179,7 +180,7 @@ export function ProcessForms({caseId, role, onOpenNode, initialDocument}: {caseI
   const field=(key:string)=><label key={key}>{data?.field_labels[key] || key}{data?.optional_fields.includes(key) ? " (необязательно)" : " *"}<textarea rows={key==="document.content" ? 10 : 2} maxLength={key==="document.content" ? 120000 : 6000} aria-required={!data?.optional_fields.includes(key)} value={values[key] || ""} disabled={readonly || busy} onChange={event=>{setValues(old=>({...old,[key]:event.target.value}));setDirty(true);}}/></label>;
   return <section ref={sectionRef} className="card document-preparation">
     <input type="file" accept=".docx" ref={uploadRef} hidden onChange={event=>{const file=event.target.files?.[0];event.target.value="";if(file) void upload(file);}}/>
-    <div className="card-toolbar"><div><h2>{template ? template.title : "Подготовка документов"}</h2><p className="muted">{template ? "Заполните сведения, сохраните изменения и сформируйте Word." : "Перечень рабочих документов текущего процесса. Откройте документ, чтобы заполнить его и получить файл."}</p></div>{selected && <Button disabled={busy} onClick={()=>{if(!dirty || window.confirm("Есть несохранённые изменения. Вернуться без сохранения?")){setSelected("");setWorkspace(null);setDirty(false);}}}>К перечню документов</Button>}</div>
+    <div className="card-toolbar"><div><h2>{template ? template.title : "Подготовка документов"}</h2><p className="muted">{template ? "Заполните сведения, сохраните изменения и сформируйте Word." : "Перечень рабочих документов текущего процесса. Откройте документ, чтобы заполнить его и получить файл."}</p></div>{selected && <Button disabled={busy} onClick={()=>{if(!dirty || window.confirm("Есть несохранённые изменения. Вернуться без сохранения?")){setSelected("");onDocumentChange?.(null);setWorkspace(null);setDirty(false);}}}>К перечню документов</Button>}</div>
     {error && <div className="error" role="alert">{error}</div>}
     {notice && <p role="status">{notice}</p>}
     {pending && <p role="status">Проверяется файл шаблона. Не закрывайте этот раздел до завершения регистрации.</p>}
@@ -195,7 +196,8 @@ export function ProcessForms({caseId, role, onOpenNode, initialDocument}: {caseI
 
     </> : <>
       <div className="document-editor-summary"><span className={`document-status ${row?.status || "missing"}`}>{labels[row?.status || "missing"]}</span><span>Поля заполнены: {fieldPercent}%</span><span>{dirty ? "Есть несохранённые изменения" : `Редакция полей: ${workspace?.edit_number || 0}`}</span>{template.state==="clean" && <a href={`/719/api/documents/${template.version_id}/download`}>Скачать текущий шаблон Word</a>}</div>
-      {template.state!=="clean" && <p role="status">{fileLabel(template.state)}. Формирование доступно после успешной проверки.</p>}
+      <dl className="document-state-grid" aria-label="Содержание, файл и безопасность"><div><dt>Содержание</dt><dd>{dirty ? "Есть несохранённые изменения" : workspace?.edit_number ? "Редакция полей сохранена" : "Поля ещё не сохранены"}</dd></div><div><dt>Файл Word</dt><dd>{versions.length ? `Сформировано версий: ${versions.length}` : "Не сформирован"}</dd></div><div><dt>Безопасность шаблона</dt><dd>{fileLabel(template.state)}</dd></div></dl>
+      {template.state!=="clean" && <p role="status">Формирование Word недоступно: {fileLabel(template.state).toLowerCase()}. Поля можно заполнять и сохранять. Проверка безопасности не подтверждает правильность содержания.</p>}
       <p className="muted">Поля со звёздочкой нужны для формирования Word. Незавершённую работу можно сохранить в любой момент.</p>
       <div className="document-fields">{ordered.filter(key=>!data.optional_fields.includes(key)).map(field)}</div>
       {ordered.some(key=>data.optional_fields.includes(key)) && <details className="optional-fields"><summary>Дополнительные сведения · необязательно</summary><div className="document-fields">{ordered.filter(key=>data.optional_fields.includes(key)).map(field)}</div></details>}
