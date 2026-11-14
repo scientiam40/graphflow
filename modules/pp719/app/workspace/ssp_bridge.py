@@ -39,7 +39,7 @@ class SspBridgeMiddleware:
             return JsonResponse(
                 {"error": "Используйте общий вход и доступ проекта Граффлоу"}, status=403
             )
-        organization_id = uuid5(NAMESPACE_URL, "graphflow:ssp:" + context["project"])
+        organization_id = UUID(context["company_id"])
         with transaction.atomic():
             organization, _ = Organization.objects.get_or_create(
                 id=organization_id,
@@ -115,6 +115,14 @@ class SspBridgeMiddleware:
         for key in ("company", "name"):
             if not isinstance(data[key], str):
                 raise ValueError("invalid_label")
+        # Older gateways remain compatible during a rolling update.
+        identity = data.get("company_id")
+        if identity is not None and not isinstance(identity, str):
+            raise ValueError("invalid_company_identity")
+        data["company_id"] = str(
+            UUID(identity) if identity is not None
+            else uuid5(NAMESPACE_URL, "graphflow:ssp:" + data["project"])
+        )
         return data
 
     @staticmethod

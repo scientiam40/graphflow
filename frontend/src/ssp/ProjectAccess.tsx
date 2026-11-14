@@ -17,6 +17,7 @@ export const projectStages: Record<string, string> = {
 export type ProjectAccessInfo = {
   project_id: string;
   client_id: string;
+  company_id: string;
   name: string;
   stage: string;
   version: number;

@@ -3,6 +3,7 @@ import hashlib
 import hmac
 import json
 import time
+from uuid import NAMESPACE_URL, uuid5
 
 from django.db import connection
 from django.test import TestCase, override_settings
@@ -23,6 +24,7 @@ class SspBridgeTests(TestCase):
         role="admin",
         timestamp=None,
         company="Компания ССП",
+        company_id=None,
     ):
         context = dict(
             actor="ssp-actor",
@@ -34,6 +36,8 @@ class SspBridgeTests(TestCase):
             path=path,
             timestamp=timestamp or int(time.time()),
         )
+        if company_id is not None:
+            context["company_id"] = company_id
         encoded = base64.urlsafe_b64encode(json.dumps(context).encode()).decode()
         return {
             "HTTP_X_GRAPHFLOW_CONTEXT": encoded,
@@ -55,6 +59,20 @@ class SspBridgeTests(TestCase):
         self.assertEqual(Case.objects.get(pk=case.pk).organization_id, organization.id)
         self.client.get(path, **self.headers(path, project="project-b", company="Новое название"))
         self.assertEqual(Organization.objects.count(), 2)
+
+    def test_explicit_company_identity_preserves_existing_cases(self):
+        path = "/api/session"
+        self.client.get(path, **self.headers(path))
+        organization = Organization.objects.get()
+        case = Case.objects.create(organization=organization, title="Сохраняем", product="Изделие")
+        identity = str(uuid5(NAMESPACE_URL, "graphflow:ssp:project-a"))
+        response = self.client.get(path, **self.headers(path, company_id=identity))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(Organization.objects.count(), 1)
+        self.assertEqual(Case.objects.get(pk=case.pk).organization_id, organization.id)
+        for invalid in ("bad-uuid", 1, {}):
+            response = self.client.get(path, **self.headers(path, company_id=invalid))
+            self.assertEqual(response.status_code, 401)
 
     def test_grant_queries_do_not_grow_with_number_of_cases_and_downgrade_all(self):
         path = "/api/session"

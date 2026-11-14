@@ -352,6 +352,15 @@ class WorkspaceHandler(BaseHTTPRequestHandler):
         user = AccessService(self.store).scope(project_id, user, write=method != "GET")
         if len(parts) == 3 and parts[2] in ("access", "members", "access-history"):
             return self.route_access(parts[2], project_id, user, method)
+        if len(parts) == 3 and parts[2] == "consulting":
+            from .consulting import ConsultingService
+
+            service = ConsultingService(self.store)
+            if method == "PUT":
+                service.command(project_id, user, self.data())
+            elif method != "GET":
+                raise KeyError("Маршрут не найден")
+            return self.respond(service.describe(project_id, user))
         project = self.project_view(project_id, user)
         if len(parts) == 2:
             if method == "PUT":

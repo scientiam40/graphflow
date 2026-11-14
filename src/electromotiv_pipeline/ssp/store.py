@@ -29,6 +29,7 @@ class Store:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self._backup_legacy()
         self._backup_access()
+        self._backup_consulting()
         with self.connect() as db:
             db.executescript("""
             PRAGMA journal_mode=WAL;
@@ -60,6 +61,22 @@ class Store:
             from .access import initialize
 
             initialize(db)
+            from .consulting import initialize as initialize_consulting
+
+            initialize_consulting(db)
+
+    def _backup_consulting(self):
+        if not self.path.is_file():
+            return
+        with sqlite3.connect(self.path) as source:
+            if source.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='companies'"
+            ).fetchone():
+                return
+            backup = self.path.with_name(self.path.stem + ".before-consulting.sqlite3")
+            if not backup.exists():
+                with sqlite3.connect(backup) as destination:
+                    source.backup(destination)
 
     def connect(self):
         db = sqlite3.connect(self.path, timeout=20)
@@ -244,6 +261,9 @@ class Store:
                 custodian["id"] if custodian else None,
                 str(engagement_name).strip(),
             )
+            from .consulting import attach
+
+            attach(db, project_id)
             return project_id
 
     def get(self, project_id):

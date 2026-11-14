@@ -33,6 +33,8 @@ import { ScorecardMap, PERSPECTIVES, perspectiveKey } from "./ScorecardMap";
 import { AnalysisBoard, ANALYSIS_CATEGORIES } from "./AnalysisBoard";
 import { RelationsGraph } from "./RelationsGraph";
 import { EnterpriseModel } from "./EnterpriseModel";
+import { CompanyProfile } from "./CompanyProfile";
+import { ConsultingWorkspace } from "./ConsultingWorkspace";
 import {
   Accounts,
   NewProjectForm,
@@ -45,6 +47,7 @@ const CompanyHub = lazy(() => import("../modules/pp719/CompanyHub").then(m => ({
 const PP719Workspace = lazy(() => import("../modules/pp719/main").then(m => ({default: m.PP719Workspace})));
 
 const NAV = [
+  ["consulting", "Консалтинговый проект", "M5 3h14v18H5zM8 8h8M8 12h8M8 16h5"],
   [
     "ksu",
     "Моделирование 1С-КСУ",
@@ -78,6 +81,7 @@ const NAV = [
   ],
 ];
 const DESCRIPTIONS: Record<string, string> = {
+  consulting: "Задача клиента, ожидаемый результат и согласование границ проекта.",
   pp719: "Продукция, документы и процесс подготовки заявки по ПП №719 в текущем проекте.",
   ksu: "Отдельный модуль моделирования бизнес-процессов из приложения 1С-КСУ.",
   processes: "Все процессы компании и их схемы.",
@@ -653,7 +657,7 @@ function WorkspaceContent() {
           <div className="topbar-right">
             <span className="saved">
               <i />
-              {page === "pp719" || (page === "company" && companyRequisites) ? "Изменения сохраняются в карточках" : dirty ? "Есть изменения" : "Данные сохранены"}
+              {page === "pp719" || page === "consulting" || (page === "company" && companyRequisites) ? "Изменения сохраняются в карточках" : dirty ? "Есть изменения" : "Данные сохранены"}
             </span>
           </div>
         </header>
@@ -671,6 +675,7 @@ function WorkspaceContent() {
             </div>
           )}
           {page === "pp719" && <Suspense fallback={<p className="studio-empty">Загрузка 719…</p>}><PP719Workspace key={project.id} projectId={project.id} onOpenCompany={() => {void navigate("company/requisites");}} onOpenAccess={() => {void navigate("settings");}} /></Suspense>}
+          {page === "consulting" && <ConsultingWorkspace key={project.id} projectId={project.id} onOpen={next => {void navigate(next);}} />}
           {page === "ksu" && (
             <KsuModeler
               key={project.id}
@@ -765,6 +770,7 @@ function WorkspaceContent() {
                   <p className="muted">{data.company.description}</p>
                 </div>
               </div>}
+              {!companyRequisites && <CompanyProfile data={data} onOpen={next => {void navigate(next);}} />}
               <div className="section-tools">
                 <div className="tabbar">
                   <button className={companyRequisites ? "active" : ""} onClick={() => {
