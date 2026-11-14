@@ -6,6 +6,9 @@ COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
 
 COPY frontend/ ./
+# Preserve the existing Graph API deployment. The SSP prototype has its own local server.
+ARG VITE_GRAPHFLOW_LEGACY=true
+ENV VITE_GRAPHFLOW_LEGACY=${VITE_GRAPHFLOW_LEGACY}
 RUN npm run build
 
 FROM nginx:1.27-alpine

@@ -1,0 +1,761 @@
+{
+  "catalog_version": "3.2",
+  "status": "target_design",
+  "runtime_unchanged": false,
+  "as_of": "2026-10-29",
+  "stages": [
+    {
+      "id": 1,
+      "name": "Стратегия и анализ"
+    },
+    {
+      "id": 2,
+      "name": "ССП и каскадирование KPI"
+    },
+    {
+      "id": 3,
+      "name": "Данные и интеграции"
+    },
+    {
+      "id": 4,
+      "name": "Мониторинг и корректировка"
+    }
+  ],
+  "modules": [
+    {
+      "id": "identity",
+      "name": "Клиенты и доступ",
+      "first_package": "F0",
+      "target_status": "planned"
+    },
+    {
+      "id": "engagements",
+      "name": "Консалтинговые проекты",
+      "first_package": "F0",
+      "target_status": "planned"
+    },
+    {
+      "id": "evidence",
+      "name": "Документы и доказательства",
+      "first_package": "F1",
+      "target_status": "planned"
+    },
+    {
+      "id": "analysis",
+      "name": "PEST и SWOT",
+      "first_package": "F1",
+      "target_status": "planned"
+    },
+    {
+      "id": "strategy",
+      "name": "Стратегия и ССП",
+      "first_package": "F2",
+      "target_status": "planned"
+    },
+    {
+      "id": "kpi",
+      "name": "Показатели и каскадирование",
+      "first_package": "F2",
+      "target_status": "planned"
+    },
+    {
+      "id": "initiatives",
+      "name": "Инициативы и задачи",
+      "first_package": "F2",
+      "target_status": "planned"
+    },
+    {
+      "id": "processes",
+      "name": "Процессная архитектура",
+      "first_package": "F3",
+      "target_status": "planned"
+    },
+    {
+      "id": "integrations",
+      "name": "Источники данных",
+      "first_package": "F4",
+      "target_status": "planned"
+    },
+    {
+      "id": "analytics",
+      "name": "Дашборды и отчёты",
+      "first_package": "F5",
+      "target_status": "planned"
+    },
+    {
+      "id": "reviews",
+      "name": "Обзоры и корректировка",
+      "first_package": "F5",
+      "target_status": "planned"
+    },
+    {
+      "id": "compliance",
+      "name": "Нормативная проверка",
+      "first_package": "F1",
+      "target_status": "planned"
+    },
+    {
+      "id": "governance",
+      "name": "Версии и согласования",
+      "first_package": "F0",
+      "target_status": "planned"
+    }
+  ],
+  "delivery_packages": [
+    {
+      "id": "F0",
+      "status": "planned"
+    },
+    {
+      "id": "F1",
+      "status": "planned"
+    },
+    {
+      "id": "F2",
+      "status": "planned"
+    },
+    {
+      "id": "F3",
+      "status": "planned"
+    },
+    {
+      "id": "F4",
+      "status": "planned"
+    },
+    {
+      "id": "F5",
+      "status": "planned"
+    },
+    {
+      "id": "F6",
+      "status": "planned"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "R01",
+      "name": "Клиенты, компании и несколько проектов",
+      "module": "engagements",
+      "prototype_status": "partial",
+      "stages": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "packages": [
+        "F0"
+      ],
+      "target_status": "planned"
+    },
+    {
+      "id": "R02",
+      "name": "Проектные роли и изоляция данных",
+      "module": "identity",
+      "prototype_status": "partial",
+      "stages": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "packages": [
+        "F0"
+      ],
+      "target_status": "planned"
+    },
+    {
+      "id": "R03",
+      "name": "Документы, извлечение и проверка утверждений",
+      "module": "evidence",
+      "prototype_status": "partial",
+      "stages": [
+        1
+      ],
+      "packages": [
+        "F1"
+      ],
+      "target_status": "planned"
+    },
+    {
+      "id": "R04",
+      "name": "PEST с источниками и оценками",
+      "module": "analysis",
+      "prototype_status": "partial",
+      "stages": [
+        1
+      ],
+      "packages": [
+        "F1"
+      ],
+      "target_status": "planned"
+    },
+    {
+      "id": "R05",
+      "name": "SWOT, TOWS и прослеживаемость решений",
+      "module": "analysis",
+      "prototype_status": "partial",
+      "stages": [
+        1
+      ],
+      "packages": [
+        "F1"
+      ],
+      "target_status": "planned"
+    },
+    {
+      "id": "R06",
+      "name": "Миссия, видение и сценарии стратегии",
+      "module": "strategy",
+      "prototype_status": "partial",
+      "stages": [
+        1
+      ],
+      "packages": [
+        "F1",
+        "F2"
+      ],
+      "target_status": "planned"
+    },
+    {
+      "id": "R07",
+      "name": "Стратегические цели",
+      "module": "strategy",
+      "prototype_status": "partial",
+      "stages": [
+        2
+      ],
+      "packages": [
+        "F2"
+      ],
+      "target_status": "planned"
+    },
+    {
+      "id": "R08",
+      "name": "Перспективы ССП",
+      "module": "strategy",
+      "prototype_status": "partial",
+      "stages": [
+        2
+      ],
+      "packages": [
+        "F2"
+      ],
+      "target_status": "planned"
+    },
+    {
+      "id": "R09",
+      "name": "Паспорта показателей",
+      "module": "kpi",
+      "prototype_status": "partial",
+      "stages": [
+        2
+      ],
+      "packages": [
+        "F2"
+      ],
+      "target_status": "planned"
+    },
+    {
+      "id": "R10",
+      "name": "Целевые значения по периодам и уровням",
+      "module": "kpi",
+      "prototype_status": "partial",
+      "stages": [
+        2,
+        3
+      ],
+      "packages": [
+        "F2"
+      ],
+      "target_status": "planned"
+    },
+    {
+      "id": "R11",
+      "name": "Причинно-следственные связи",
+      "module": "strategy",
+      "prototype_status": "partial",
+      "stages": [
+        2,
+        4
+      ],
+      "packages": [
+        "F2"
+      ],
+      "target_status": "planned"
+    },
+    {
+      "id": "R12",
+      "name": "Стратегические инициативы как проекты",
+      "module": "initiatives",
+      "prototype_status": "absent",
+      "stages": [
+        2,
+        4
+      ],
+      "packages": [
+        "F2"
+      ],
+      "target_status": "planned"
+    },
+    {
+      "id": "R13",
+      "name": "Каскадирование KPI и консолидация",
+      "module": "kpi",
+      "prototype_status": "absent",
+      "stages": [
+        2
+      ],
+      "packages": [
+        "F2"
+      ],
+      "target_status": "planned"
+    },
+    {
+      "id": "R14",
+      "name": "Исполняемые безопасные формулы и версии",
+      "module": "kpi",
+      "prototype_status": "absent",
+      "stages": [
+        2,
+        3
+      ],
+      "packages": [
+        "F2",
+        "F4"
+      ],
+      "target_status": "planned"
+    },
+    {
+      "id": "R15",
+      "name": "Представление KPI сотруднику и ознакомление",
+      "module": "kpi",
+      "prototype_status": "absent",
+      "stages": [
+        2
+      ],
+      "packages": [
+        "F2"
+      ],
+      "target_status": "planned"
+    },
+    {
+      "id": "R16",
+      "name": "Все пять нотаций с нативными правилами",
+      "module": "processes",
+      "prototype_status": "partial",
+      "stages": [
+        1,
+        2
+      ],
+      "packages": [
+        "F3"
+      ],
+      "target_status": "planned"
+    },
+    {
+      "id": "R17",
+      "name": "RACI и регламенты",
+      "module": "processes",
+      "prototype_status": "partial",
+      "stages": [
+        1,
+        2,
+        4
+      ],
+      "packages": [
+        "F3"
+      ],
+      "target_status": "planned"
+    },
+    {
+      "id": "R18",
+      "name": "Автоматический сбор и интеграции",
+      "module": "integrations",
+      "prototype_status": "absent",
+      "stages": [
+        3
+      ],
+      "packages": [
+        "F4"
+      ],
+      "target_status": "planned"
+    },
+    {
+      "id": "R19",
+      "name": "Качество, свежесть и происхождение данных",
+      "module": "integrations",
+      "prototype_status": "partial",
+      "stages": [
+        3,
+        4
+      ],
+      "packages": [
+        "F4"
+      ],
+      "target_status": "planned"
+    },
+    {
+      "id": "R20",
+      "name": "Единый период и пересмотр фактов",
+      "module": "kpi",
+      "prototype_status": "partial",
+      "stages": [
+        3,
+        4
+      ],
+      "packages": [
+        "F2",
+        "F4"
+      ],
+      "target_status": "planned"
+    },
+    {
+      "id": "R21",
+      "name": "Дашборды с областью доступа",
+      "module": "analytics",
+      "prototype_status": "partial",
+      "stages": [
+        4
+      ],
+      "packages": [
+        "F5"
+      ],
+      "target_status": "planned"
+    },
+    {
+      "id": "R22",
+      "name": "Воспроизводимые результаты руководству",
+      "module": "analytics",
+      "prototype_status": "partial",
+      "stages": [
+        1,
+        2,
+        4
+      ],
+      "packages": [
+        "F5"
+      ],
+      "target_status": "planned"
+    },
+    {
+      "id": "R23",
+      "name": "Управленческий обзор и корректировка",
+      "module": "reviews",
+      "prototype_status": "absent",
+      "stages": [
+        4
+      ],
+      "packages": [
+        "F5"
+      ],
+      "target_status": "planned"
+    },
+    {
+      "id": "R24",
+      "name": "Маршруты согласования и публикации",
+      "module": "governance",
+      "prototype_status": "partial",
+      "stages": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "packages": [
+        "F0",
+        "F2"
+      ],
+      "target_status": "planned"
+    },
+    {
+      "id": "R25",
+      "name": "Обмен с Business Studio",
+      "module": "integrations",
+      "prototype_status": "partial",
+      "stages": [
+        1,
+        2,
+        3
+      ],
+      "packages": [
+        "F3",
+        "F4"
+      ],
+      "target_status": "planned"
+    },
+    {
+      "id": "R26",
+      "name": "Эксплуатация и проверенное восстановление",
+      "module": "governance",
+      "prototype_status": "partial",
+      "stages": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "packages": [
+        "F6"
+      ],
+      "target_status": "planned"
+    },
+    {
+      "id": "R27",
+      "name": "Нормативный контур по методике клиента",
+      "module": "compliance",
+      "prototype_status": "partial",
+      "stages": [
+        1,
+        2,
+        4
+      ],
+      "packages": [
+        "F1",
+        "F3"
+      ],
+      "target_status": "planned"
+    },
+    {
+      "id": "R28",
+      "name": "Принятие целевого процесса с контролем версий",
+      "module": "processes",
+      "prototype_status": "partial",
+      "stages": [
+        2,
+        4
+      ],
+      "packages": [
+        "F3"
+      ],
+      "target_status": "planned"
+    },
+    {
+      "id": "R29",
+      "name": "Изолированный поиск и политика ИИ",
+      "module": "evidence",
+      "prototype_status": "absent",
+      "stages": [
+        1,
+        2,
+        4
+      ],
+      "packages": [
+        "F0",
+        "F1"
+      ],
+      "target_status": "planned"
+    },
+    {
+      "id": "R30",
+      "name": "Проверенная миграция без повышения достоверности",
+      "module": "governance",
+      "prototype_status": "absent",
+      "stages": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "packages": [
+        "F0",
+        "F6"
+      ],
+      "target_status": "planned"
+    }
+  ],
+  "bsc_core": {
+    "objectives": "R07",
+    "measures": "R09",
+    "perspectives": "R08",
+    "targets": "R10",
+    "cause_effect_linkages": "R11",
+    "strategic_initiatives": "R12"
+  },
+  "notations": [
+    {
+      "id": "idef0",
+      "name": "IDEF0",
+      "requirement": "R16",
+      "target_status": "planned"
+    },
+    {
+      "id": "flowchart",
+      "name": "Basic Flowchart",
+      "requirement": "R16",
+      "target_status": "planned"
+    },
+    {
+      "id": "cross_functional",
+      "name": "Cross-functional Flowchart",
+      "requirement": "R16",
+      "target_status": "planned"
+    },
+    {
+      "id": "epc",
+      "name": "EPC",
+      "requirement": "R16",
+      "target_status": "planned"
+    },
+    {
+      "id": "bpmn",
+      "name": "BPMN 2.0",
+      "requirement": "R16",
+      "target_status": "planned"
+    }
+  ],
+  "dependencies": {
+    "F0": [],
+    "F1": [
+      "F0"
+    ],
+    "F2": [
+      "F0",
+      "F1"
+    ],
+    "F3": [
+      "F0",
+      "F1"
+    ],
+    "F4": [
+      "F0",
+      "F2"
+    ],
+    "F5": [
+      "F2",
+      "F4"
+    ],
+    "F6": [
+      "F0",
+      "F1",
+      "F2",
+      "F3",
+      "F4",
+      "F5"
+    ]
+  },
+  "documents": [
+    "../ARCHITECTURE.md",
+    "DOMAIN.md",
+    "ACCESS_AND_UX.md",
+    "PROCESSES.md",
+    "PLATFORM.md",
+    "DELIVERY.md"
+  ],
+  "roles": [
+    {
+      "id": "platform_admin",
+      "name": "Администратор платформы",
+      "scope_required": true,
+      "status": "planned"
+    },
+    {
+      "id": "provider_lead",
+      "name": "Руководитель консалтинга",
+      "scope_required": true,
+      "status": "planned"
+    },
+    {
+      "id": "engagement_lead",
+      "name": "Руководитель проекта",
+      "scope_required": true,
+      "status": "planned"
+    },
+    {
+      "id": "consultant",
+      "name": "Консультант",
+      "scope_required": true,
+      "status": "planned"
+    },
+    {
+      "id": "business_analyst",
+      "name": "Бизнес-аналитик",
+      "scope_required": true,
+      "status": "planned"
+    },
+    {
+      "id": "client_sponsor",
+      "name": "Руководитель клиента",
+      "scope_required": true,
+      "status": "planned"
+    },
+    {
+      "id": "unit_manager",
+      "name": "Руководитель подразделения",
+      "scope_required": true,
+      "status": "planned"
+    },
+    {
+      "id": "process_owner",
+      "name": "Владелец процесса",
+      "scope_required": true,
+      "status": "planned"
+    },
+    {
+      "id": "kpi_owner",
+      "name": "Владелец KPI",
+      "scope_required": true,
+      "status": "planned"
+    },
+    {
+      "id": "data_steward",
+      "name": "Координатор данных",
+      "scope_required": true,
+      "status": "planned"
+    },
+    {
+      "id": "integrator",
+      "name": "Интегратор клиента",
+      "scope_required": true,
+      "status": "planned"
+    },
+    {
+      "id": "executor",
+      "name": "Исполнитель",
+      "scope_required": true,
+      "status": "planned"
+    },
+    {
+      "id": "auditor",
+      "name": "Аудитор",
+      "scope_required": true,
+      "status": "planned"
+    },
+    {
+      "id": "service_account",
+      "name": "Сервисная учётная запись",
+      "scope_required": true,
+      "status": "planned"
+    }
+  ],
+  "implementation_progress": {
+    "F0": "partial_local",
+    "details": "../CLIENT_PROJECTS.md",
+    "remaining": [
+      "PostgreSQL RLS",
+      "Tenant and ProviderOrg",
+      "multiple engagements per company",
+      "org and document scopes",
+      "membership expiration",
+      "isolated background jobs"
+    ],
+    "workspace_studio": {
+      "status": "partial_local",
+      "details": "../WORKSPACE_STUDIO.md",
+      "implemented": [
+        "BPMN modeler and XML persistence",
+        "four basic notation profiles",
+        "four-perspective BSC map",
+        "SWOT and PEST factor boards",
+        "period metric summary",
+        "model relation graph"
+      ],
+      "remaining": [
+        "full notation conformance validators",
+        "general natural language process generation",
+        "audio recognition independent of browser",
+        "TOWS and approved strategy releases"
+      ]
+    }
+  }
+}

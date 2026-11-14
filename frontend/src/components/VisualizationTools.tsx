@@ -11,6 +11,8 @@ const FILTER_LABELS: Record<keyof AttributeFilters, string> = {
 };
 
 export function VisualizationTools({
+  readOnly = false,
+  canDelete = true,
   attributeOptions,
   filters,
   onFilterChange,
@@ -24,6 +26,8 @@ export function VisualizationTools({
   onExportSvg,
   onExportPresentation,
 }: {
+  readOnly?: boolean;
+  canDelete?: boolean;
   attributeOptions: AttributeOptions;
   filters: AttributeFilters;
   onFilterChange: (field: keyof AttributeFilters, value: string) => void;
@@ -77,10 +81,11 @@ export function VisualizationTools({
         <h3>Представления</h3>
         <input
           value={viewName}
+          hidden={readOnly}
           aria-label="Название представления"
           onChange={(event) => setViewName(event.target.value)}
         />
-        <button type="button" onClick={() => onSaveView(viewName.trim() || 'Представление')}>
+        <button hidden={readOnly} type="button" onClick={() => onSaveView(viewName.trim() || 'Представление')}>
           Сохранить текущее
         </button>
         {views.length > 0 ? (
@@ -93,7 +98,7 @@ export function VisualizationTools({
                 </div>
                 <div className="workspace-item-actions">
                   <button type="button" onClick={() => onApplyView(view)}>Открыть</button>
-                  <button type="button" onClick={() => onDeleteView(view.view_id)}>Удалить</button>
+                  <button hidden={!canDelete||readOnly} type="button" onClick={() => onDeleteView(view.view_id)}>Удалить</button>
                 </div>
               </div>
             ))}

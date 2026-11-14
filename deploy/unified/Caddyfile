@@ -1,0 +1,36 @@
+{$GRAPHFLOW_DOMAIN} {
+    request_body {
+        max_size 12MB
+    }
+    redir /719 /719/ 308
+    handle /719/api/* {
+        reverse_proxy ssp:8091
+    }
+    handle /719/control-static/* {
+        respond "Используйте управление доступом в проекте Граффлоу" 404
+    }
+    handle /719/control/* {
+        redir /#settings 302
+    }
+    handle /719/editor/* {
+        reverse_proxy ssp:8091
+    }
+    handle_path /graph-assets/* {
+        root * /srv/editor
+        file_server
+    }
+    handle /api/ssp/* {
+        reverse_proxy ssp:8091
+    }
+    handle /api/* {
+        reverse_proxy api:8090
+    }
+    handle /health {
+        reverse_proxy api:8090
+    }
+    handle {
+        root * /srv/ssp
+        try_files {path} /index.html
+        file_server
+    }
+}

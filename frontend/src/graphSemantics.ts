@@ -190,6 +190,13 @@ const READINESS_PRESENTATIONS: ReadinessPresentation[] = [
 
 export function readinessPresentation(status: string): ReadinessPresentation | null {
   const normalized = status.toLocaleLowerCase().replaceAll('ё', 'е');
+  if (normalized.startsWith('workflow:')) {
+    const state=normalized.slice(9);
+    const labels:Record<string,string>={done:'Выполнено',skipped:'Не требуется',blocked:'Заблокировано',stale:'Требует пересмотра',refused:'Получен отказ',review:'Ожидает проверки',waiting:'Ожидает внешнего результата',active:'В работе',available:'Можно выполнять',todo:'Не начато'};
+    if(!labels[state])return null;
+    const index=['done','skipped'].includes(state)?0:['blocked','stale','refused'].includes(state)?2:1;
+    return {...READINESS_PRESENTATIONS[index], ...(['available','todo'].includes(state)?{background:'#f3f4f6',borderColor:'#9ca3af'}:{}), label:labels[state]};
+  }
   if (normalized.includes('красн') || /\bred\b/.test(normalized)) {
     return READINESS_PRESENTATIONS[2];
   }

@@ -1,0 +1,72 @@
+name: Integrated module 719
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  module:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: graphflow719
+          POSTGRES_USER: graphflow
+          POSTGRES_PASSWORD: ci-only-test-password
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U graphflow -d graphflow719"
+          --health-interval 5s --health-timeout 3s --health-retries 12
+    env:
+      GRAPHFLOW_SECRET_KEY: ci-only-test-key-not-for-deployment
+      GRAPHFLOW_DEV: "1"
+      GRAPHFLOW_SQLITE: "0"
+      POSTGRES_DB: graphflow719
+      POSTGRES_USER: graphflow
+      POSTGRES_PASSWORD: ci-only-test-password
+      POSTGRES_HOST: 127.0.0.1
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r modules/pp719/app/requirements.txt ruff==0.15.5
+      - run: python -m ruff check modules/pp719/app
+      - run: python modules/pp719/app/manage.py check
+      - run: python modules/pp719/app/manage.py makemigrations --check --dry-run
+      - run: python modules/pp719/app/manage.py test workspace --noinput
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --prefix frontend
+      - run: npm run build --prefix frontend
+      - run: docker compose --env-file deploy/unified/env.example -f compose.graphflow.yml config --quiet
+      - run: docker compose --env-file deploy/unified/env.example -f compose.graphflow.yml -f compose.graphflow.local.yml config --quiet
+      - run: docker compose --env-file deploy/unified/env.example -f compose.graphflow.yml build backend web ssp
+  stack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Create isolated test configuration
+        run: |
+          mkdir -p .runtime
+          python - <<'PY'
+          from pathlib import Path
+          import secrets
+          keys = ['GRAPHFLOW_SECRET_KEY', 'POSTGRES_PASSWORD', 'ORIENTDB_ROOT_PASSWORD', 'GRAPHFLOW_ORIENT_RUNTIME_PASSWORD', 'GRAPH_API_PASSWORD', 'SSP_ADMIN_PASSWORD', 'SSP_719_BRIDGE_SECRET']
+          Path('.runtime/integration.env').write_text('GRAPHFLOW_DOMAIN=localhost\n' + ''.join(k + '=' + secrets.token_urlsafe(48) + '\n' for k in keys))
+          PY
+      - name: Build and start both modules
+        run: docker compose -p graphflow-integration --env-file .runtime/integration.env -f compose.graphflow.yml -f compose.graphflow.local.yml up -d --build --wait --wait-timeout 300
+      - name: Test the unified gateway and editor
+        run: python scripts/smoke_unified.py
+      - if: failure()
+        run: docker compose -p graphflow-integration --env-file .runtime/integration.env -f compose.graphflow.yml -f compose.graphflow.local.yml logs --tail=60 initialize backend worker module-graph-api web
+      - if: always()
+        run: docker compose -p graphflow-integration --env-file .runtime/integration.env -f compose.graphflow.yml -f compose.graphflow.local.yml down

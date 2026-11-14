@@ -6,6 +6,7 @@ import hmac
 import json
 import logging
 import math
+import os
 import re
 import threading
 import unicodedata
@@ -197,7 +198,11 @@ def run_graph_api(
     allow_remote: bool = False,
 ) -> None:
     validate_graph_api_bind(host, allow_remote=allow_remote)
-    client.ensure_schema(DEFAULT_SCHEMA_PATH)
+    if os.environ.get("GRAPH_API_SCHEMA_READY") == "1":
+        # Schema initialization belongs to the privileged one-shot container.
+        client.command("SELECT FROM GraphDocument LIMIT 1")
+    else:
+        client.ensure_schema(DEFAULT_SCHEMA_PATH)
     server = ThreadingHTTPServer((host, port), handler_for(client, auth=auth))
     LOGGER.warning("Graph API запущен: http://%s:%s", host, port)
     server.serve_forever()

@@ -1,0 +1,46 @@
+<div class="prc" id="prc" hidden>
+  <header class="kb-top"><img id="prLogo" alt="1С-КСУ" title="1С-КСУ Сервисы"><h2>Процессы</h2>
+    <input class="prc-title" id="prTitle" placeholder="Название процесса" spellcheck="false" disabled><span class="prc-saved" id="prSaved"></span>
+    <span class="kb-sp"></span>
+    <button class="kb-chip pr-chk ok" id="prChk" type="button" title="Проверка схемы по правилам BPMN"><i></i>Схема в порядке</button>
+    <button class="kb-chip pr-play" id="prPlayB" type="button" title="Пошагово пройти процесс — для встречи с заказчиком">▶ Проиграть</button>
+    <details class="dc-exp prc-exp" id="prMore"><summary class="kb-chip">Анализ ▾</summary>
+      <div class="prc-expm" id="prMoreM"><button type="button" data-prmore="cmp"><b>Как есть → как будет</b><small>сравнить варианты: отличия, время, деньги</small></button><button type="button" data-prmore="tobe" class="ed"><b>Создать вариант «как будет»</b><small>копия для нового процесса после автоматизации</small></button><button type="button" data-prmore="raci"><b>Матрица ответственности</b><small>кто исполняет, отвечает, консультирует, информируется</small></button><button type="button" data-prmore="obj"><b>Объекты 1С</b><small>что из 1С и конструктора форм участвует в процессах, каркас ТЗ</small></button><button type="button" data-prmore="reg" class="ed"><b>Регламент в «Документацию»</b><small>шаги, исполнители, условия, схема — на согласование</small></button></div></details>
+    <button class="kb-chip" id="prNum" type="button" title="Нумерация шагов">№</button>
+    <button class="kb-chip ed" id="prLay" type="button" title="Разложить схему слева направо по дорожкам"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="6" width="4" height="4" rx="1"/><rect x="10.5" y="2" width="4" height="4" rx="1"/><rect x="10.5" y="10" width="4" height="4" rx="1"/><path d="M5.5 8h2.5M8 4v8M8 4h2.5M8 12h2.5"/></svg>Выровнять</button>
+    <button class="kb-chip" id="prHelpB" type="button" title="Инструкция: как проектировать процессы"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 3.2c1.8-.6 3.7-.4 5.5.8v9c-1.8-1.2-3.7-1.4-5.5-.8zM13.5 3.2c-1.8-.6-3.7-.4-5.5.8v9c1.8-1.2 3.7-1.4 5.5-.8z"/></svg></button>
+    <details class="dc-exp prc-exp" id="prExp"><summary class="kb-chip"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 1.5h6.5l3.5 3.5v9.5H3z"/><path d="M9.5 1.5V5H13"/></svg>Файл ▾</summary>
+      <div class="prc-expm" id="prExpM"><button type="button" id="prImp" class="ed"><b>Загрузить .bpmn</b><small>из Camunda, Bizagi, Stormbpmn, bpmn.io</small></button><button type="button" data-prexp="bpmn"><b>Выгрузить BPMN 2.0</b><small>.bpmn — открывается в других редакторах</small></button><button type="button" data-prexp="png"><b>Картинка PNG</b><small>для письма, презентации, Word</small></button><button type="button" data-prexp="svg"><b>Картинка SVG</b><small>векторная, без потери качества</small></button></div></details>
+  </header>
+  <div class="prc-body">
+    <nav class="prc-list" id="prcList"></nav>
+    <main class="prc-stage" id="prStage">
+      <div class="prc-pal" id="prPal">
+        <button type="button" data-prtool="start" title="Начальное событие"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="#EAF6EF" stroke="#2E9E5B" stroke-width="2"/></svg></button>
+        <button type="button" data-prtool="inter" title="Промежуточное событие"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="#FFF6E6" stroke="#C77700" stroke-width="1.4"/><circle cx="12" cy="12" r="6" fill="none" stroke="#C77700" stroke-width="1.4"/></svg></button>
+        <button type="button" data-prtool="end" title="Конечное событие"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5" fill="#FDECEC" stroke="#C8141B" stroke-width="3.2"/></svg></button>
+        <i></i>
+        <button type="button" data-prtool="task" title="Задача"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="3.5" fill="#fff" stroke="#3A3733" stroke-width="1.6"/></svg></button>
+        <button type="button" data-prtool="sub" title="Подпроцесс"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3.5" fill="#fff" stroke="#3A3733" stroke-width="1.8"/><rect x="9.5" y="12.5" width="5" height="5" rx="1" fill="none" stroke="#3A3733" stroke-width="1.1"/><path d="M12 13.5v3M10.5 15h3" stroke="#3A3733" stroke-width="1.1"/></svg></button>
+        <i></i>
+        <button type="button" data-prtool="xor" title="Исключающий шлюз: или — или"><svg viewBox="0 0 24 24"><path d="M12 3l9 9-9 9-9-9z" fill="#FFF8E8" stroke="#B97A00" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 9l6 6M15 9l-6 6" stroke="#B97A00" stroke-width="2"/></svg></button>
+        <button type="button" data-prtool="and" title="Параллельный шлюз: и — и"><svg viewBox="0 0 24 24"><path d="M12 3l9 9-9 9-9-9z" fill="#FFF8E8" stroke="#B97A00" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 7.5v9M7.5 12h9" stroke="#B97A00" stroke-width="2"/></svg></button>
+        <button type="button" data-prtool="or" title="Включающий шлюз"><svg viewBox="0 0 24 24"><path d="M12 3l9 9-9 9-9-9z" fill="#FFF8E8" stroke="#B97A00" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="4" fill="none" stroke="#B97A00" stroke-width="1.8"/></svg></button>
+        <i></i>
+        <button type="button" data-prtool="data" title="Объект данных (документ)"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z" fill="#fff" stroke="#5B6472" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 3v4h4" fill="none" stroke="#5B6472" stroke-width="1.3"/></svg></button>
+        <button type="button" data-prtool="store" title="Хранилище данных (база)"><svg viewBox="0 0 24 24"><path d="M4.5 7v10c0 3 15 3 15 0V7" fill="#fff" stroke="#5B6472" stroke-width="1.5"/><ellipse cx="12" cy="7" rx="7.5" ry="2.8" fill="#fff" stroke="#5B6472" stroke-width="1.5"/></svg></button>
+        <button type="button" data-prtool="note" title="Комментарий"><svg viewBox="0 0 24 24"><path d="M8 4H4v16h4M10 9h9M10 12h9M10 15h6" fill="none" stroke="#8D8784" stroke-width="1.6"/></svg></button>
+        <button type="button" data-prtool="pool" title="Пул с дорожками: кто выполняет"><svg viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="1.5" fill="#FBFAF8" stroke="#8D8784" stroke-width="1.4"/><path d="M6.5 4v16M6.5 12h15" stroke="#8D8784" stroke-width="1.2"/></svg></button>
+      </div>
+      <svg id="prSvg" tabindex="0" font-family="Golos Text, Arial, sans-serif"><defs id="prDefs"></defs><g id="prVp"><g id="prDraw"></g><g id="prOver"></g></g></svg>
+      <div class="prc-pad" id="prPad" hidden></div>
+      <textarea class="prc-edit" id="prEdit" hidden spellcheck="true"></textarea>
+      <div class="prc-menu" id="prMenu" hidden></div>
+      <div class="prc-zoom"><button type="button" id="prZoomOut" title="Мельче (−)">−</button><span id="prZoomV">100%</span><button type="button" id="prZoomIn" title="Крупнее (+)">+</button><button type="button" id="prFitB" title="Показать всю схему (0)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button></div>
+      <div class="prc-hint" id="prHint"></div>
+      <div class="prc-play" id="prPlay" hidden></div>
+      <div class="prc-empty" id="prEmpty" hidden></div>
+    </main>
+    <aside class="prc-side" id="prSide"></aside>
+  </div>
+</div>

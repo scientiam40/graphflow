@@ -97,14 +97,17 @@ def build_config(
 
     auth_header = os.environ.get("ORIENTDB_AUTH_HEADER", "").strip()
     if not auth_header and require_orientdb:
-        password = os.environ.get("ORIENTDB_ROOT_PASSWORD", "").strip()
+        password = os.environ.get(
+            "ORIENTDB_PASSWORD", os.environ.get("ORIENTDB_ROOT_PASSWORD", "")
+        ).strip()
         if not password:
             raise RuntimeError(
                 "Не задан ORIENTDB_AUTH_HEADER или ORIENTDB_ROOT_PASSWORD для доступа к OrientDB."
             )
         import base64
 
-        token = base64.b64encode(f"root:{password}".encode()).decode("ascii")
+        username = os.environ.get("ORIENTDB_USERNAME", "root")
+        token = base64.b64encode(f"{username}:{password}".encode()).decode("ascii")
         auth_header = f"Basic {token}"
 
     resolved_max_records = (
