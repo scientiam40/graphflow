@@ -361,6 +361,8 @@ class WorkspaceHandler(BaseHTTPRequestHandler):
             elif method != "GET":
                 raise KeyError("Маршрут не найден")
             return self.respond(service.describe(project_id, user))
+        if len(parts) >= 3 and parts[2] == "diagnosis":
+            return self.route_diagnosis(parts, project_id, user, method)
         project = self.project_view(project_id, user)
         if len(parts) == 2:
             if method == "PUT":
@@ -384,6 +386,20 @@ class WorkspaceHandler(BaseHTTPRequestHandler):
                 )
             )
         return self.route_action(parts, user, method, project)
+
+    def route_diagnosis(self, parts, project_id, user, method):
+        from .diagnosis import DiagnosisService
+
+        service = DiagnosisService(self.store)
+        if len(parts) == 5 and parts[3] == "history" and method == "GET":
+            return self.respond(service.history(project_id, user, int(parts[4])))
+        if len(parts) != 3:
+            raise KeyError("Маршрут не найден")
+        if method == "PUT":
+            service.command(project_id, user, self.data())
+        elif method != "GET":
+            raise KeyError("Маршрут не найден")
+        return self.respond(service.describe(project_id, user))
 
     def route_access(self, resource, project_id, user, method):
         service = AccessService(self.store)

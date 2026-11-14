@@ -30,6 +30,7 @@ class Store:
         self._backup_legacy()
         self._backup_access()
         self._backup_consulting()
+        self._backup_diagnosis()
         with self.connect() as db:
             db.executescript("""
             PRAGMA journal_mode=WAL;
@@ -64,6 +65,22 @@ class Store:
             from .consulting import initialize as initialize_consulting
 
             initialize_consulting(db)
+            from .diagnosis import initialize as initialize_diagnosis
+
+            initialize_diagnosis(db)
+
+    def _backup_diagnosis(self):
+        if not self.path.is_file():
+            return
+        with sqlite3.connect(self.path) as source:
+            if source.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='consulting_diagnoses'"
+            ).fetchone():
+                return
+            backup = self.path.with_name(self.path.stem + ".before-diagnosis.sqlite3")
+            if not backup.exists():
+                with sqlite3.connect(backup) as destination:
+                    source.backup(destination)
 
     def _backup_consulting(self):
         if not self.path.is_file():

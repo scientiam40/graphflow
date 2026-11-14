@@ -35,6 +35,7 @@ import { RelationsGraph } from "./RelationsGraph";
 import { EnterpriseModel } from "./EnterpriseModel";
 import { CompanyProfile } from "./CompanyProfile";
 import { ConsultingWorkspace } from "./ConsultingWorkspace";
+import { DiagnosisWorkspace } from "./DiagnosisWorkspace";
 import {
   Accounts,
   NewProjectForm,
@@ -48,6 +49,7 @@ const PP719Workspace = lazy(() => import("../modules/pp719/main").then(m => ({de
 
 const NAV = [
   ["consulting", "Консалтинговый проект", "M5 3h14v18H5zM8 8h8M8 12h8M8 16h5"],
+  ["diagnosis", "Диагностика организации", "M10 3a7 7 0 1 0 0 14a7 7 0 1 0 0-14M15 15l6 6"],
   [
     "ksu",
     "Моделирование 1С-КСУ",
@@ -82,6 +84,7 @@ const NAV = [
 ];
 const DESCRIPTIONS: Record<string, string> = {
   consulting: "Задача клиента, ожидаемый результат и согласование границ проекта.",
+  diagnosis: "Проблемы, выводы и источники для разработки стратегии.",
   pp719: "Продукция, документы и процесс подготовки заявки по ПП №719 в текущем проекте.",
   ksu: "Отдельный модуль моделирования бизнес-процессов из приложения 1С-КСУ.",
   processes: "Все процессы компании и их схемы.",
@@ -657,7 +660,7 @@ function WorkspaceContent() {
           <div className="topbar-right">
             <span className="saved">
               <i />
-              {page === "pp719" || page === "consulting" || (page === "company" && companyRequisites) ? "Изменения сохраняются в карточках" : dirty ? "Есть изменения" : "Данные сохранены"}
+              {page === "pp719" || page === "consulting" || page === "diagnosis" || (page === "company" && companyRequisites) ? "Изменения сохраняются в карточках" : dirty ? "Есть изменения" : "Данные сохранены"}
             </span>
           </div>
         </header>
@@ -676,6 +679,7 @@ function WorkspaceContent() {
           )}
           {page === "pp719" && <Suspense fallback={<p className="studio-empty">Загрузка 719…</p>}><PP719Workspace key={project.id} projectId={project.id} onOpenCompany={() => {void navigate("company/requisites");}} onOpenAccess={() => {void navigate("settings");}} /></Suspense>}
           {page === "consulting" && <ConsultingWorkspace key={project.id} projectId={project.id} onOpen={next => {void navigate(next);}} />}
+          {page === "diagnosis" && <DiagnosisWorkspace key={project.id} projectId={project.id} onOpen={next => {void navigate(next);}} />}
           {page === "ksu" && (
             <KsuModeler
               key={project.id}

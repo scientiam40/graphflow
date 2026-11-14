@@ -150,6 +150,27 @@ def test_http_charter_roundtrip_and_cross_project_isolation(consulting, tmp_path
         assert request(path)["version"] == 1
         assert request(path, dict(action="save", version=1, fields=values()), "PUT")["version"] == 2
         assert request(path, dict(action="approve", version=2), "PUT")["approved_at"]
+        diagnosis = f"projects/{project}/diagnosis"
+        assert request(diagnosis)["version"] == 0
+        result = request(
+            diagnosis,
+            dict(
+                action="save",
+                version=0,
+                payload=dict(sources=[], findings=[], summary="Начата диагностика"),
+            ),
+            "PUT",
+        )
+        assert result["version"] == 1
+        assert not result["approval_current"]
+        history = request(diagnosis + "/history/1")
+        assert history["snapshot"]["payload"]["summary"] == "Начата диагностика"
+        with pytest.raises(urllib.error.HTTPError) as exc:
+            request(f"projects/{private}/diagnosis")
+        assert exc.value.code == 404
+        with pytest.raises(urllib.error.HTTPError) as exc:
+            request(f"projects/{private}/diagnosis/history/1")
+        assert exc.value.code == 404
         with pytest.raises(urllib.error.HTTPError) as exc:
             request(f"projects/{private}/consulting")
         assert exc.value.code == 404

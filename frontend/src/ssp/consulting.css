@@ -5,6 +5,21 @@
 .consulting-fields textarea:focus-visible { outline: 2px solid #2864d7; outline-offset: 2px; }
 .consulting-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0; }
 .consulting-state { padding: 12px 16px; border-radius: 8px; background: #f0f4fa; }
+.diagnosis-record { margin: 16px 0; border: 1px solid #dce1e8; border-radius: 10px; overflow: hidden; }
+.diagnosis-record-title { display: grid; gap: 6px; padding: 16px; width: 100%; text-align: left; background: #f7f9fc; border: 0; color: inherit; font: inherit; cursor: pointer; overflow-wrap: anywhere; }
+.diagnosis-record-title span { color: #566171; font-size: 13px; }
+.diagnosis-editor { border: 0; padding: 16px; margin: 0; min-width: 0; display: grid; gap: 16px; }
+.diagnosis-editor > legend { padding: 12px 16px 0; font-weight: 600; }
+.diagnosis-editor > label, .diagnosis-summary { display: grid; gap: 8px; }
+.diagnosis-editor input:not([type=checkbox]), .diagnosis-editor select, .diagnosis-editor textarea, .diagnosis-summary textarea { width: 100%; min-width: 0; box-sizing: border-box; font: inherit; line-height: 1.5; color: #20242a; background: #fff; border: 1px solid #c9cdd3; border-radius: 8px; padding: 10px 12px; }
+.diagnosis-editor textarea, .diagnosis-summary textarea { resize: vertical; }
+.diagnosis-evidence { min-width: 0; margin: 0; border: 1px solid #dce1e8; border-radius: 8px; padding: 12px; max-height: 300px; overflow: auto; }
+.diagnosis-evidence label { display: flex; gap: 10px; align-items: flex-start; margin: 12px 0; overflow-wrap: anywhere; }
+.diagnosis-evidence input { margin-top: 4px; flex-shrink: 0; }
+.diagnosis-evidence small { display: block; color: #566171; margin-top: 3px; }
+.diagnosis-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.diagnosis-issues { padding: 16px; background: #fff8e8; border-radius: 8px; margin: 16px 0; }
+.diagnosis-history-finding { border-left: 3px solid #dce1e8; padding-left: 14px; margin: 18px 0; }
 .consulting-stages { padding-left: 24px; }
 .consulting-stages li { padding: 12px 0; border-bottom: 1px solid #e5e7eb; }
 .consulting-stages li p { margin: 6px 0; }
