@@ -36,10 +36,12 @@ def proxy(handler, method):
     if size < 0 or size > 12 * 1024 * 1024:
         raise ValidationError("Размер запроса превышает 12 МБ")
     project = handler.store.get(project_id)
+    identity = AccessService(handler.store).describe(project_id, user)["company_id"]
     context = dict(
         actor=user["id"],
         name=user["name"],
         project=project_id,
+        company_id=identity,
         company=project["state"]["company"]["name"],
         role=scoped["role"],
         method=method,

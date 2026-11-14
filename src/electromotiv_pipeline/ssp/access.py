@@ -114,12 +114,14 @@ class AccessService:
             return authorize(db, project_id, user, write=write)
 
     def describe(self, project_id, user):
+        from .consulting import company_identity
+
         with self.store.connect() as db:
             scoped = authorize(db, project_id, user)
             row = db.execute(
                 "SELECT * FROM project_workspaces WHERE project_id=?", (project_id,)
             ).fetchone()
-            return dict(row, role=scoped["role"])
+            return dict(row, role=scoped["role"], company_id=company_identity(db, project_id))
 
     def list_projects(self, user):
         with self.store.connect() as db:
