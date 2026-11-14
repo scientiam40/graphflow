@@ -49,7 +49,7 @@
 
 ### A2. Отдельная серверная конфигурация
 
-Файлы: compose.719.yml; новый compose.719.production.yml или самостоятельный эквивалент; deploy/719/Caddyfile; Dockerfile.backend; app/config/settings.py; app/config/urls.py; scripts/; docs/719/DEPLOYMENT.md.
+Файлы: compose.719.yml; новый compose.719.production.yml или самостоятельный эквивалент; deploy/719/Caddyfile; Dockerfile.backend; app/config/settings.py; app/config/urls.py; scripts/; docs/pp719/DEPLOYMENT.md.
 
 - Разделить локальное и серверное окружения, уникальные имена volumes и проектов. Проверить итоговый compose config: переменные базового профиля не должны случайно сохранять режим разработки.
 - DEBUG выключен, точные hosts/CSRF origins, HTTPS и защищённые cookies. Заголовки схемы и клиентского IP принимаются только от доверенного прокси; подмена извне проверяется отрицательным сценарием.

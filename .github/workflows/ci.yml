@@ -40,7 +40,7 @@ jobs:
 
       - name: Check Python
         run: |
-          uv run --frozen ruff check src tests
+          uv run --frozen ruff check src tests scripts/run_graphflow.py scripts/backup_graphflow.py scripts/check_demo.py
           uv run --frozen python -m compileall -q src tests
           uv run --frozen python -m pytest -q
 

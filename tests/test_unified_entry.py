@@ -31,12 +31,18 @@ def test_local_admin_entry_is_explicit_and_session_is_revoked(tmp_path, monkeypa
     try:
         monkeypatch.delenv("SSP_LOCAL_ADMIN_LOGIN", raising=False)
         assert not request("auth-config")["local_admin"]
+        with pytest.raises(urllib.error.HTTPError) as status_error:
+            request("system-status")
+        assert status_error.value.code == 401
         with pytest.raises(urllib.error.HTTPError) as error:
             request("login", {"login": "Админ"})
         assert error.value.code == 401
         monkeypatch.setenv("SSP_LOCAL_ADMIN_LOGIN", "1")
         assert request("auth-config")["local_admin"]
         assert request("login", {"login": "Админ"})["name"] == "Админ"
+        assert request("me")["name"] == "Админ"
+        monkeypatch.setattr("electromotiv_pipeline.ssp.health.status", lambda: {"mode": "test"})
+        assert request("system-status") == {"mode": "test"}
         assert request("projects")
         request("logout", {})
         with pytest.raises(urllib.error.HTTPError) as error:
