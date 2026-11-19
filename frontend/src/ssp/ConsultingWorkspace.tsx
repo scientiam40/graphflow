@@ -115,13 +115,14 @@ export function ConsultingWorkspace({projectId, onOpen}: {
     </section>
     <section className="panel access-panel">
       <h2>Маршрут проекта</h2>
-      <p className="muted">Постановка задачи и диагностика поддерживают отдельное согласование. Приёмка последующих этапов пока не подключена.</p>
+      <p className="muted">Постановка задачи, диагностика и стратегический выбор поддерживают отдельное согласование. Приёмка последующих этапов пока не подключена.</p>
       <ol className="consulting-stages">{stages.map(([title, description], i) => <li key={title}>
         <div><strong>{title}</strong><p>{description}</p></div>
-        <span>{i === 0 ? (saved.approved_at && !dirty ? "Согласовано" : "Текущий этап") : i === 1 ? "Откройте диагностику для проверки состояния" : "Предстоит"}</span>
+        <span>{i === 0 ? (saved.approved_at && !dirty ? "Согласовано" : "Текущий этап") : i === 1 ? "Откройте диагностику для проверки состояния" : i === 2 ? "Откройте стратегический выбор для проверки состояния" : "Предстоит"}</span>
       </li>)}</ol>
       <div className="consulting-actions">
         <button className="primary" onClick={() => onOpen("diagnosis")}>Перейти к диагностике</button>
+        <button className="secondary" onClick={() => onOpen("choice")}>Стратегический выбор</button>
         <button className="secondary" onClick={() => onOpen("company")}>Цифровой профиль организации</button>
         <button className="secondary" onClick={() => onOpen("swot")}>Материалы анализа</button>
       </div>

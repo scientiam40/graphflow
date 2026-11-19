@@ -23,6 +23,21 @@ npm run test --prefix frontend
 npm run build --prefix frontend
 ```
 
+Проверка нового стратегического выбора в настоящем Chromium:
+
+```powershell
+npm exec --prefix frontend -- playwright install --only-shell chromium
+npm run test:e2e --prefix frontend
+```
+
+Перед ней выполните сборку frontend. Playwright сам поднимает сервер на 127.0.0.1:8112
+с новой учебной базой в `.runtime/ui-tests/`. Рабочие базы и секреты демо не используются;
+занятый порт вызывает ошибку, подключение к произвольному работающему серверу запрещено.
+Проверяются сохранение, согласование, история, уход с черновиком и узкий экран.
+Следы ошибок и снимки находятся в `.runtime/ui-test-results/`.
+Это покрытие стратегического выбора, а не автоматическая приёмка всех экранов.
+Настройка запуска сервера: [Playwright webServer](https://playwright.dev/docs/test-webserver).
+
 Для Django-тестов в отдельном терминале задайте локальную тестовую конфигурацию:
 
 ```powershell

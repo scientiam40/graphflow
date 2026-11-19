@@ -1,5 +1,5 @@
 const groups = [
-  {title:"Консалтинг", keys:["consulting", "diagnosis"]},
+  {title:"Консалтинг", keys:["consulting", "diagnosis", "choice"]},
   {title:"Стратегия и показатели", keys:["strategy", "swot", "pest", "dashboard"]},
   {title:"Процессы и продукция", keys:["processes", "pp719"]},
   {title:"Компания и проект", keys:["company", "settings"]},
