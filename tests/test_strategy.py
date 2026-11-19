@@ -15,6 +15,10 @@ from electromotiv_pipeline.ssp.strategy import StrategyService
 
 @pytest.fixture
 def strategy(tmp_path):
+    return strategy_model(tmp_path)
+
+
+def strategy_model(tmp_path):
     store = Store(tmp_path / "strategy.sqlite3")
     admin = store.user(store.login("demo@graphflow.local", "Graphflow2026!"))
     project = store.list()[0]["id"]

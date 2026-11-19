@@ -77,7 +77,7 @@ export function StrategicChoice({projectId, onOpen}: {projectId: string; onOpen:
       <p className="muted">Оцените каждый вариант от 0 до 5: больше — предпочтительнее по критерию. Вес показывает важность. Итог помогает сравнению; выбор делает руководитель и объясняет причины, включая отказ от альтернатив.</p>
       <p className="muted">В проекте ведётся один пакет выбора стратегии. Предыдущие версии и отклонённые варианты сохраняются в истории.</p>
       <p className="consulting-state" role="status">{dirty ? "Есть несохранённые изменения" : saved.approval_current ? `Согласовано: ${saved.approved_by} · ${new Date(saved.approved_at).toLocaleString("ru-RU")}` : saved.approved_at ? "Основания изменились — требуется пересмотр решения" : "Черновик стратегического решения"}</p>
-      <div className="consulting-actions"><button className="secondary" onClick={() => onOpen("diagnosis")}>Открыть диагностику</button><button className="secondary" onClick={() => onOpen("strategy")}>Цели и показатели</button><button className="secondary" disabled={busy} onClick={() => void reload()}>Обновить данные</button></div>
+      <div className="consulting-actions"><button className="secondary" onClick={() => onOpen("diagnosis")}>Открыть диагностику</button><button className="secondary" onClick={() => onOpen("strategy")}>Цели и показатели</button><button className="secondary" onClick={() => onOpen("execution")}>Перейти к исполнению</button><button className="secondary" disabled={busy} onClick={() => void reload()}>Обновить данные</button></div>
       {error && <p role="alert" className="form-error">{error}</p>}
     </section>
     <form onSubmit={submit} className="consulting-workspace">
