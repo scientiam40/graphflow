@@ -342,25 +342,34 @@ class WorkspaceHandler(BaseHTTPRequestHandler):
             if method == "POST":
                 data = self.data()
                 project_id = self.store.create(
-                    data.get("name", ""), user["name"], user, data.get("engagement_name", "")
+                    data.get("name", ""),
+                    user["name"],
+                    user,
+                    data.get("engagement_name", ""),
+                    data.get("organization_project", ""),
                 )
                 return self.respond(self.project_view(project_id, user), 201)
             return self.respond(AccessService(self.store).list_projects(user))
         if len(parts) < 2 or parts[0] != "projects":
             raise KeyError("Маршрут не найден")
         project_id = parts[1]
-        user = AccessService(self.store).scope(project_id, user, write=method != "GET")
+        # Assigned client representatives may accept results with an observer membership.
+        user = AccessService(self.store).scope(
+            project_id,
+            user,
+            write=method != "GET" and not self.customer_route(parts),
+        )
+        if len(parts) == 3 and parts[2] in (
+            "consulting",
+            "acceptance",
+            "organization",
+            "implementation",
+            "governance",
+            "shared719",
+        ):
+            return self.route_lifecycle(parts[2], project_id, user, method)
         if len(parts) == 3 and parts[2] in ("access", "members", "access-history"):
             return self.route_access(parts[2], project_id, user, method)
-        if len(parts) == 3 and parts[2] == "consulting":
-            from .consulting import ConsultingService
-
-            service = ConsultingService(self.store)
-            if method == "PUT":
-                service.command(project_id, user, self.data())
-            elif method != "GET":
-                raise KeyError("Маршрут не найден")
-            return self.respond(service.describe(project_id, user))
         if len(parts) >= 3 and parts[2] == "diagnosis":
             return self.route_diagnosis(parts, project_id, user, method)
         if len(parts) >= 3 and parts[2] == "strategic-choice":
@@ -390,6 +399,32 @@ class WorkspaceHandler(BaseHTTPRequestHandler):
                 )
             )
         return self.route_action(parts, user, method, project)
+
+    @staticmethod
+    def customer_route(parts):
+        return len(parts) == 3 and parts[2] in ("acceptance", "governance")
+
+    def route_lifecycle(self, resource, project_id, user, method):
+        from .acceptance import AcceptanceService
+        from .consulting import ConsultingService
+        from .governance import GovernanceService
+        from .implementation import ImplementationService
+        from .organization import OrganizationService
+        from .shared719 import Shared719Service
+
+        service = {
+            "consulting": ConsultingService,
+            "acceptance": AcceptanceService,
+            "organization": OrganizationService,
+            "implementation": ImplementationService,
+            "governance": GovernanceService,
+            "shared719": Shared719Service,
+        }[resource](self.store)
+        if method not in ("GET", "PUT"):
+            raise KeyError("Маршрут не найден")
+        if method == "PUT":
+            service.command(project_id, user, self.data())
+        return self.respond(service.describe(project_id, user))
 
     def route_diagnosis(self, parts, project_id, user, method):
         from .diagnosis import DiagnosisService
@@ -560,6 +595,8 @@ class WorkspaceHandler(BaseHTTPRequestHandler):
     def dispatch(self, method):
         try:
             self.route(method)
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+            logging.info("Client disconnected before receiving the response")
         except ConflictError as exc:
             self.respond({"error": str(exc)}, 409)
         except PermissionError as exc:

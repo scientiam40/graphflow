@@ -14,8 +14,10 @@ def main():
     cookies = http.cookiejar.CookieJar()
     client = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cookies))
 
-    def request(path, data=None, status=200, csrf=True):
+    def request(path, data=None, status=200, csrf=True, method=None, project_header=None):
         headers = {}
+        if project_header:
+            headers["X-Graphflow-Project"] = project_header
         if csrf:
             token = next((cookie.value for cookie in cookies if cookie.name == "csrftoken"), "")
             headers["X-CSRFToken"] = token
@@ -25,6 +27,7 @@ def main():
             base + path,
             data=json.dumps(data).encode() if data is not None else None,
             headers=headers,
+            method=method,
         )
         try:
             response = client.open(req, timeout=20)
@@ -66,6 +69,27 @@ def main():
             )
         ]
     case = cases[0]["id"]
+    link = json.loads(
+        request(
+            f"/api/ssp/projects/{project}/shared719",
+            dict(action="link", case_id=case, object_kind="processes", object_id="pr1"),
+            method="PUT",
+        )
+    )
+    assert link["items"][0]["case_id"] == case
+    same = json.loads(
+        request(
+            "/api/ssp/projects",
+            dict(name="", engagement_name="Второй проект компании", organization_project=project),
+            status=201,
+        )
+    )["id"]
+    request("/api/ssp/projects/" + same)
+    shared_session = json.loads(request("/719/api/session"))
+    assert shared_session["organizations"][0]["id"] == session["organizations"][0]["id"]
+    assert shared_session["user_id"] == session["user_id"]
+    assert case in {c["id"] for c in json.loads(request("/719/api/cases"))["items"]}
+    request("/api/ssp/projects/" + project)
     request(f"/719/api/cases/{uuid4()}", status=404)
     request(f"/719/api/cases/{case}/graph")
     request(f"/719/api/cases/{case}/history")
@@ -83,12 +107,17 @@ def main():
     other = json.loads(request("/api/ssp/projects", {"name": "Изоляция 719"}, status=201))["id"]
     request("/api/ssp/projects/" + other)
     assert not json.loads(request("/719/api/cases"))["items"]
+    # A second tab keeps its own explicit project even after another tab changed the cookie.
+    assert case in {
+        c["id"] for c in json.loads(request("/719/api/cases", project_header=project))["items"]
+    }
     request(f"/719/api/cases/{case}", status=404)
     request("/api/ssp/projects/" + project)
     request("/api/ssp/logout", {})
     request(f"/719/api/cases/{case}", status=401)
     print(
-        "Unified HTTP smoke passed: shared login, CSRF, project isolation, editor, logout."
+        "Unified HTTP smoke passed: shared login, same-company projects, verified links, "
+        "tab context, CSRF, company isolation, editor, logout."
     )
 
 

@@ -16,6 +16,10 @@ from electromotiv_pipeline.ssp.strategy import StrategyService
 
 @pytest.fixture
 def execution(tmp_path):
+    return execution_model(tmp_path)
+
+
+def execution_model(tmp_path):
     store, strategy, admin, project = strategy_model(tmp_path)
     strategy.command(project, admin, dict(action="save", version=0, payload=choice_payload()))
     current = strategy.describe(project, admin)
