@@ -56,18 +56,6 @@ def profile(db, company):
     return dict(row, payload=json.loads(row["payload"]))
 
 
-def attach_existing(db, project, source, user):
-    # Only new, empty projects can be attached. Never silently merge existing 719 organizations.
-    authorize(db, source, user, manage=True)
-    company = company_identity(db, source)
-    db.execute("UPDATE company_projects SET company_id=? WHERE project_id=?", (company, project))
-    db.execute(
-        "UPDATE project_workspaces SET client_id=(SELECT client_id FROM project_workspaces "
-        "WHERE project_id=?) WHERE project_id=?",
-        (source, project),
-    )
-
-
 class OrganizationService:
     def __init__(self, store):
         self.store = store

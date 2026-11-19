@@ -314,6 +314,8 @@ class Store:
 
         if user is not None and user["role"] != "admin":
             raise PermissionError("Создавать клиентские проекты может администратор пользователей")
+        if not isinstance(organization_project, str) or len(organization_project) > 64:
+            raise ValidationError("Выберите проект существующей организации")
         name = str(name).strip()
         if not name and organization_project:
             name = "Организация"
@@ -325,6 +327,7 @@ class Store:
         state["perspectives"] = copy.deepcopy(demo()["perspectives"])
         with self.connect() as db:
             db.execute("BEGIN IMMEDIATE")
+            shared_company, shared_client = None, None
             if organization_project:
                 from .access import authorize
                 from .consulting import company_identity
@@ -333,9 +336,12 @@ class Store:
                 if user is None:
                     raise PermissionError("Выберите учётную запись руководителя")
                 authorize(db, organization_project, user, manage=True)
-                state["company"].update(
-                    profile(db, company_identity(db, organization_project))["payload"]
-                )
+                shared_company = company_identity(db, organization_project)
+                shared_client = db.execute(
+                    "SELECT client_id FROM project_workspaces WHERE project_id=?",
+                    (organization_project,),
+                ).fetchone()[0]
+                state["company"].update(profile(db, shared_company)["payload"])
             project_id = self._insert(db, state, actor, "Создан проект компании")
             custodian = (
                 user
@@ -349,14 +355,11 @@ class Store:
                 name,
                 custodian["id"] if custodian else None,
                 str(engagement_name).strip(),
+                client_id=shared_client,
             )
             from .consulting import attach
 
-            attach(db, project_id)
-            if organization_project:
-                from .organization import attach_existing
-
-                attach_existing(db, project_id, organization_project, user)
+            attach(db, project_id, company_id=shared_company)
             # Initialize only the newly created profile; avoid executescript inside this transactio
             # n.
             from .consulting import company_identity

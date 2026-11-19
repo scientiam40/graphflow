@@ -63,9 +63,12 @@ def event(db, project_id, actor_id, subject_id, action, before=None, after=None)
     )
 
 
-def create_workspace(db, project_id, company_name, actor_id, name="", migration=False):
-    client_id = uid()
-    db.execute("INSERT INTO client_accounts VALUES(?,?)", (client_id, company_name))
+def create_workspace(
+    db, project_id, company_name, actor_id, name="", migration=False, client_id=None
+):
+    if client_id is None:
+        client_id = uid()
+        db.execute("INSERT INTO client_accounts VALUES(?,?)", (client_id, company_name))
     db.execute(
         "INSERT INTO project_workspaces VALUES(?,?,?,?,?)",
         (project_id, client_id, name or "Внедрение ССП", "strategy", 1),

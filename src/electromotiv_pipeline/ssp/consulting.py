@@ -29,13 +29,13 @@ def initialize(db):
         attach(db, row["id"])
 
 
-def attach(db, project_id):
+def attach(db, project_id, company_id=None):
     # Preserve the exact organization UUID already used by 719. Never merge by name.
     existing = db.execute(
         "SELECT company_id FROM company_projects WHERE project_id=?", (project_id,)
     ).fetchone()
     if not existing:
-        company_id = str(uuid5(NAMESPACE_URL, "graphflow:ssp:" + project_id))
+        company_id = company_id or str(uuid5(NAMESPACE_URL, "graphflow:ssp:" + project_id))
         db.execute("INSERT OR IGNORE INTO companies VALUES(?,?)", (company_id, now()))
         db.execute("INSERT INTO company_projects VALUES(?,?)", (project_id, company_id))
     db.execute(

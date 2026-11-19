@@ -111,6 +111,9 @@ def test_shared_profile_two_projects_and_company_isolation(basic):
     store, admin, project = basic
     other = store.create("Другая компания", admin["name"], admin)
     second = store.create("", admin["name"], admin, "Второй проект", organization_project=project)
+    with store.connect() as db:
+        assert db.execute("SELECT count(*) FROM companies").fetchone()[0] == 2
+        assert db.execute("SELECT count(*) FROM client_accounts").fetchone()[0] == 2
     service = OrganizationService(store)
     first = service.describe(project, admin)
     assert service.describe(second, admin)["company_id"] == first["company_id"]
