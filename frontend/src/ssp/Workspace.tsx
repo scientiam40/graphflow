@@ -36,6 +36,7 @@ import { EnterpriseModel } from "./EnterpriseModel";
 import { CompanyProfile } from "./CompanyProfile";
 import { ConsultingWorkspace } from "./ConsultingWorkspace";
 import { DiagnosisWorkspace } from "./DiagnosisWorkspace";
+const StrategicChoice = lazy(() => import("./StrategicChoice").then(m => ({default: m.StrategicChoice})));
 import {
   Accounts,
   NewProjectForm,
@@ -50,6 +51,7 @@ const PP719Workspace = lazy(() => import("../modules/pp719/main").then(m => ({de
 const NAV = [
   ["consulting", "Консалтинговый проект", "M5 3h14v18H5zM8 8h8M8 12h8M8 16h5"],
   ["diagnosis", "Диагностика организации", "M10 3a7 7 0 1 0 0 14a7 7 0 1 0 0-14M15 15l6 6"],
+  ["choice", "Стратегический выбор", "M4 4h6v6H4zM14 4h6v6h-6zM9 20h6v-6H9zM7 10v3h5M17 10v3h-5v1"],
   [
     "ksu",
     "Моделирование 1С-КСУ",
@@ -83,6 +85,7 @@ const NAV = [
   ],
 ];
 const DESCRIPTIONS: Record<string, string> = {
+  choice: "Альтернативы, критерии сравнения и обоснование стратегического решения.",
   consulting: "Задача клиента, ожидаемый результат и согласование границ проекта.",
   diagnosis: "Проблемы, выводы и источники для разработки стратегии.",
   pp719: "Продукция, документы и процесс подготовки заявки по ПП №719 в текущем проекте.",
@@ -660,7 +663,7 @@ function WorkspaceContent() {
           <div className="topbar-right">
             <span className="saved">
               <i />
-              {page === "pp719" || page === "consulting" || page === "diagnosis" || (page === "company" && companyRequisites) ? "Изменения сохраняются в карточках" : dirty ? "Есть изменения" : "Данные сохранены"}
+              {page === "pp719" || page === "consulting" || page === "diagnosis" || page === "choice" || (page === "company" && companyRequisites) ? "Изменения сохраняются в карточках" : dirty ? "Есть изменения" : "Данные сохранены"}
             </span>
           </div>
         </header>
@@ -680,6 +683,7 @@ function WorkspaceContent() {
           {page === "pp719" && <Suspense fallback={<p className="studio-empty">Загрузка 719…</p>}><PP719Workspace key={project.id} projectId={project.id} onOpenCompany={() => {void navigate("company/requisites");}} onOpenAccess={() => {void navigate("settings");}} /></Suspense>}
           {page === "consulting" && <ConsultingWorkspace key={project.id} projectId={project.id} onOpen={next => {void navigate(next);}} />}
           {page === "diagnosis" && <DiagnosisWorkspace key={project.id} projectId={project.id} onOpen={next => {void navigate(next);}} />}
+          {page === "choice" && <Suspense fallback={<p role="status">Загружаем стратегический выбор…</p>}><StrategicChoice key={project.id} projectId={project.id} onOpen={next => {void navigate(next);}} /></Suspense>}
           {page === "ksu" && (
             <KsuModeler
               key={project.id}
@@ -705,6 +709,7 @@ function WorkspaceContent() {
           )}
           {page === "strategy" && (
             <>
+            <button className="secondary" onClick={() => {void navigate("choice");}}>Основания стратегии и связанные цели</button>
               <ScorecardMap
                 key={project.id}
                 project={project}
