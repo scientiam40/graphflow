@@ -50,6 +50,8 @@ def test_restore_verifies_both_databases_and_originals_without_replacing_live_da
             db.execute("INSERT INTO example VALUES('saved','Сохранённый результат')")
     (source / "files").mkdir()
     (source / "files" / "document.txt").write_bytes(b"original document")
+    (source / "files" / "manifest.json").write_bytes(b"original user document")
+    assert "files/manifest.json" in checksums(source)
     (source / "manifest.json").write_text(
         json.dumps(dict(format=2, completed=True, sha256=checksums(source)))
     )

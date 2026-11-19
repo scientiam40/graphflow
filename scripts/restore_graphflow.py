@@ -13,11 +13,12 @@ from backup_graphflow import copy_database
 
 
 def checksums(root):
+    root = Path(root)
     result = {}
-    for path in sorted(Path(root).rglob("*")):
+    for path in sorted(root.rglob("*")):
         if path.is_symlink():
             raise ValueError("Символические ссылки в резервной копии не поддерживаются")
-        if path.is_file() and path.name != "manifest.json":
+        if path.is_file() and path != root / "manifest.json":
             with path.open("rb") as stream:
                 result[path.relative_to(root).as_posix()] = hashlib.file_digest(
                     stream, "sha256"
