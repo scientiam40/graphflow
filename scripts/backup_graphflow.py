@@ -45,10 +45,13 @@ def main():
             copy_database(source, target / name)
         if files.exists():
             shutil.copytree(files, target / "files")
+        from restore_graphflow import checksums
+
         (target / "manifest.json").write_text(
             json.dumps(
                 {
-                    "format": 1,
+                    "format": 2,
+                    "sha256": checksums(target),
                     "mode": "local-demo",
                     "completed": True,
                     "ssp_database": str(runtime / "demo-ssp.sqlite3"),

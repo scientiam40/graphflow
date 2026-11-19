@@ -74,6 +74,31 @@ class SspBridgeTests(TestCase):
             response = self.client.get(path, **self.headers(path, company_id=invalid))
             self.assertEqual(response.status_code, 401)
 
+    def test_two_projects_of_one_company_reuse_user_organization_and_cases(self):
+        from django.contrib.auth import get_user_model
+
+        path = "/api/session"
+        self.client.get(path, **self.headers(path))
+        organization = Organization.objects.get()
+        case = Case.objects.create(organization=organization, title="Общее дело", product="Изделие")
+        response = self.client.get(
+            path, **self.headers(path, project="second-project", company_id=str(organization.id))
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(get_user_model().objects.count(), 1)
+        self.assertEqual(Organization.objects.count(), 1)
+        path = f"/api/cases/{case.id}"
+        self.assertEqual(
+            self.client.get(
+                path,
+                **self.headers(path, project="second-project", company_id=str(organization.id)),
+            ).status_code,
+            200,
+        )
+        self.assertEqual(
+            self.client.get(path, **self.headers(path, project="foreign-company")).status_code, 404
+        )
+
     def test_grant_queries_do_not_grow_with_number_of_cases_and_downgrade_all(self):
         path = "/api/session"
         self.client.get(path, **self.headers(path))

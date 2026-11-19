@@ -24,7 +24,9 @@ def proxy(handler, method):
     user = handler.store.user(token)
     if not user:
         return handler.respond({"error": "Войдите в Граффлоу"}, 401)
-    project_id = cookies["ssp_project"].value if "ssp_project" in cookies else ""
+    project_id = handler.headers.get("X-Graphflow-Project") or (
+        cookies["ssp_project"].value if "ssp_project" in cookies else ""
+    )
     scoped = AccessService(handler.store).scope(project_id, user, write=method != "GET")
     path = handler.path.removeprefix("/719")
     if not urlparse(path).path.startswith(("/api/", "/editor/")):

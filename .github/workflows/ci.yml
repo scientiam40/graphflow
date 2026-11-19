@@ -6,6 +6,10 @@ on:
   pull_request:
     branches: ["main"]
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -40,7 +44,7 @@ jobs:
 
       - name: Check Python
         run: |
-          uv run --frozen ruff check src tests scripts/run_graphflow.py scripts/backup_graphflow.py scripts/check_demo.py scripts/ui_test_server.py
+          uv run --frozen ruff check src tests scripts/run_graphflow.py scripts/backup_graphflow.py scripts/restore_graphflow.py scripts/check_demo.py scripts/ui_test_server.py
           uv run --frozen python -m compileall -q src tests
           uv run --frozen python -m pytest -q
 

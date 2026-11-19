@@ -43,6 +43,8 @@ def test_identity_migrates_without_changing_719_or_model(consulting):
     assert service.describe(project, admin)["company_id"] == expected
     with store.connect() as db:
         db.executescript(
+            "DROP TABLE organization_references; DROP TABLE organization_records; "
+            "DROP TABLE organization_profiles; DROP TABLE organization_events; "
             "DROP TABLE company_projects; DROP TABLE companies; "
             "DROP TABLE consulting_events; DROP TABLE consulting_charters;"
         )

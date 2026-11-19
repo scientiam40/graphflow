@@ -33,6 +33,7 @@ class Store:
         self._backup_diagnosis()
         self._backup_strategy()
         self._backup_delivery()
+        self._backup_lifecycle()
         with self.connect() as db:
             db.executescript("""
             PRAGMA journal_mode=WAL;
@@ -76,6 +77,30 @@ class Store:
             from .execution import initialize as initialize_delivery
 
             initialize_delivery(db)
+            from .acceptance import initialize as initialize_acceptance
+            from .governance import initialize as initialize_governance
+            from .implementation import initialize as initialize_implementation
+            from .organization import initialize as initialize_organization
+            from .shared719 import initialize as initialize_links
+
+            initialize_organization(db)
+            initialize_acceptance(db)
+            initialize_implementation(db)
+            initialize_governance(db)
+            initialize_links(db)
+
+    def _backup_lifecycle(self):
+        if not self.path.is_file():
+            return
+        with sqlite3.connect(self.path) as source:
+            if source.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='organization_profiles'"
+            ).fetchone():
+                return
+            backup = self.path.with_name(self.path.stem + ".before-lifecycle.sqlite3")
+            if not backup.exists():
+                with sqlite3.connect(backup) as destination:
+                    source.backup(destination)
 
     def _backup_delivery(self):
         if not self.path.is_file():
@@ -284,12 +309,16 @@ class Store:
                 for r in db.execute("SELECT * FROM projects")
             ]
 
-    def create(self, name, actor, user=None, engagement_name=""):
+    def create(self, name, actor, user=None, engagement_name="", organization_project=""):
         from .access import create_workspace
 
         if user is not None and user["role"] != "admin":
             raise PermissionError("Создавать клиентские проекты может администратор пользователей")
+        if not isinstance(organization_project, str) or len(organization_project) > 64:
+            raise ValidationError("Выберите проект существующей организации")
         name = str(name).strip()
+        if not name and organization_project:
+            name = "Организация"
         if not name or len(name) > 180:
             raise ValidationError("Укажите название компании до 180 символов")
         if len(str(engagement_name)) > 180:
@@ -298,6 +327,21 @@ class Store:
         state["perspectives"] = copy.deepcopy(demo()["perspectives"])
         with self.connect() as db:
             db.execute("BEGIN IMMEDIATE")
+            shared_company, shared_client = None, None
+            if organization_project:
+                from .access import authorize
+                from .consulting import company_identity
+                from .organization import profile
+
+                if user is None:
+                    raise PermissionError("Выберите учётную запись руководителя")
+                authorize(db, organization_project, user, manage=True)
+                shared_company = company_identity(db, organization_project)
+                shared_client = db.execute(
+                    "SELECT client_id FROM project_workspaces WHERE project_id=?",
+                    (organization_project,),
+                ).fetchone()[0]
+                state["company"].update(profile(db, shared_company)["payload"])
             project_id = self._insert(db, state, actor, "Создан проект компании")
             custodian = (
                 user
@@ -311,10 +355,28 @@ class Store:
                 name,
                 custodian["id"] if custodian else None,
                 str(engagement_name).strip(),
+                client_id=shared_client,
             )
             from .consulting import attach
 
-            attach(db, project_id)
+            attach(db, project_id, company_id=shared_company)
+            # Initialize only the newly created profile; avoid executescript inside this transactio
+            # n.
+            from .consulting import company_identity
+
+            db.execute(
+                "INSERT OR IGNORE INTO organization_profiles VALUES(?,1,?)",
+                (
+                    company_identity(db, project_id),
+                    json.dumps(
+                        {
+                            k: state["company"].get(k, "")
+                            for k in ("name", "industry", "description")
+                        },
+                        ensure_ascii=False,
+                    ),
+                ),
+            )
             return project_id
 
     def get(self, project_id):
@@ -323,6 +385,11 @@ class Store:
             if not row:
                 raise KeyError("Проект не найден")
             state = enrich(repository.load(db, project_id, json.loads(row["state"])))
+            from .consulting import company_identity
+            from .organization import profile
+
+            common = profile(db, company_identity(db, project_id))
+            state["company"].update(common["payload"], profile_version=common["version"])
             state["object_meta"] = repository.metadata(db, project_id)
             return dict(id=project_id, revision=row["revision"], state=state)
 
@@ -354,6 +421,7 @@ class Store:
                     "Данные изменены другим пользователем. Обновите страницу перед сохранением."
                 )
             old = repository.load(db, project_id, json.loads(row["state"]))
+            self._sync_company(db, project_id, state, user)
             self._validate_change(state, old, user)
             if approve and user["role"] != "admin":
                 raise PermissionError("Согласование доступно администратору")
@@ -366,6 +434,40 @@ class Store:
             self._stamp_assessments(state, old, user)
             self._write(db, project_id, revision + 1, state, user["name"], summary)
         return self.get(project_id)
+
+    @staticmethod
+    def _sync_company(db, project_id, state, user):
+        from .consulting import company_identity
+        from .organization import profile
+
+        company = company_identity(db, project_id)
+        common = profile(db, company)
+        card = {key: state["company"].get(key, "") for key in ("name", "industry", "description")}
+        version = state["company"].pop("profile_version", None)
+        if card == common["payload"]:
+            return
+        if version != common["version"]:
+            raise ConflictError("Общий профиль организации изменился. Обновите модель проекта.")
+        if user["role"] != "admin":
+            raise PermissionError("Общий профиль организации изменяет руководитель проекта")
+        if any(not isinstance(v, str) or len(v) > 5000 for v in card.values()):
+            raise ValidationError("Некорректные сведения организации")
+        db.execute(
+            "UPDATE organization_profiles SET version=version+1,payload=? WHERE company_id=?",
+            (json.dumps(card, ensure_ascii=False), company),
+        )
+        db.execute(
+            "INSERT INTO organization_events(company_id,project_id,at,actor,action,snapshot) "
+            "VALUES(?,?,?,?,?,?)",
+            (
+                company,
+                project_id,
+                now(),
+                user["name"],
+                "profile",
+                json.dumps(card, ensure_ascii=False),
+            ),
+        )
 
     def _clean(self, state):
         state = upgrade(state)
@@ -563,6 +665,18 @@ class Store:
             if not row:
                 raise KeyError("Версия не найдена")
             state = json.loads(row["state"])
+            from .consulting import company_identity
+            from .organization import profile
+
+            company = company_identity(db, project_id)
+            shared = profile(db, company)
+            count = db.execute(
+                "SELECT count(*) FROM company_projects WHERE company_id=?", (company,)
+            ).fetchone()[0]
+            if count > 1:
+                # Restoring one project must not roll back another project's common company card.
+                state["company"].update(shared["payload"])
+            state["company"]["profile_version"] = shared["version"]
         # Uploaded originals remain immutable and available after restoration.
         current = self.get(project_id)["state"]
         state["documents"] = current["documents"]

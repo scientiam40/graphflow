@@ -1,5 +1,12 @@
 name: Integrated module 719
-on: [push, pull_request]
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+concurrency:
+  group: integrated719-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -35,6 +42,8 @@ jobs:
       - run: python modules/pp719/app/manage.py check
       - run: python modules/pp719/app/manage.py makemigrations --check --dry-run
       - run: python modules/pp719/app/manage.py test workspace --noinput
+      - name: Test isolated backup restoration
+        run: python scripts/smoke_restore.py
       - uses: actions/setup-node@v7
         with:
           node-version: "22"

@@ -54,11 +54,14 @@ export class ApiError extends Error {
     super(message);
   }
 }
+let projectContext = "";
+export function setProjectContext(projectId: string) {projectContext = projectId;}
 export async function request<T>(
   url: string,
   init: RequestInit = {},
 ): Promise<T> {
   const headers = new Headers(init.headers);
+  if (projectContext && !headers.has("X-Graphflow-Project")) headers.set("X-Graphflow-Project", projectContext);
   const csrf = document.cookie
     .split("; ")
     .find((x) => x.startsWith("csrftoken="))
@@ -90,7 +93,7 @@ export async function downloadInventory(caseId: string) {
       ?.split("=")[1] || "";
   const response = await fetch("/719/api/cases/" + caseId + "/inventory", {
     method: "POST",
-    headers: { "X-CSRFToken": decodeURIComponent(csrf) },
+    headers: { "X-CSRFToken": decodeURIComponent(csrf), "X-Graphflow-Project": projectContext },
   });
   if (!response.ok) throw new Error("Не удалось сформировать опись.");
   const url = URL.createObjectURL(await response.blob());

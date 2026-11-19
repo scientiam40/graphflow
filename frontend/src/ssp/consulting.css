@@ -34,6 +34,18 @@
 .consulting-stages li > span { color: #566171; font-size: 13px; }
 .consulting-workspace details { padding: 12px 0; border-bottom: 1px solid #e5e7eb; }
 .consulting-workspace summary { cursor: pointer; line-height: 1.6; }
+.consulting-workspace .work-form { margin: 16px 0; }
+.consulting-workspace .work-form > fieldset { border: 0; padding: 0; margin: 0 0 8px; min-width: 0; }
+.consulting-workspace .work-form label { display: grid; gap: 6px; margin: 10px 0; overflow-wrap: anywhere; }
+.consulting-workspace .work-form input, .consulting-workspace .work-form select, .consulting-workspace .work-form textarea { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; }
+.consulting-workspace .work-form label.work-check { display: flex; align-items: center; gap: 8px; }
+.consulting-workspace .work-form .work-check input { width: auto; }
+.consulting-workspace .work-card { margin: 20px 0; padding: 18px; border: 1px solid #dce2ea; border-radius: 10px; overflow-wrap: anywhere; }
+.consulting-workspace .work-card h3 { margin-top: 0; }
+.consulting-workspace .work-card button { margin: 4px 8px 4px 0; }
+.consulting-workspace .work-history { border-left: 3px solid #dce2ea; padding-left: 14px; margin: 16px 0; }
+.consulting-workspace .preserve-lines { white-space: pre-wrap; }
+.consulting-workspace .work-conflicts { color: #8a371b; }
 .consulting-workspace dt { font-weight: 600; }
 .consulting-workspace dd { margin: 6px 0 18px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .company-profile-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 20px 0; }

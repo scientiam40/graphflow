@@ -34,6 +34,12 @@ import { AnalysisBoard, ANALYSIS_CATEGORIES } from "./AnalysisBoard";
 import { RelationsGraph } from "./RelationsGraph";
 import { EnterpriseModel } from "./EnterpriseModel";
 import { CompanyProfile } from "./CompanyProfile";
+import {setProjectContext} from "../modules/pp719/api";
+const AcceptanceWorkspace = lazy(() => import("./LifecycleWorkspace").then(m => ({default:m.AcceptanceWorkspace})));
+const ImplementationWorkspace = lazy(() => import("./LifecycleWorkspace").then(m => ({default:m.ImplementationWorkspace})));
+const Shared719Workspace = lazy(() => import("./LifecycleWorkspace").then(m => ({default:m.Shared719Workspace})));
+const OrganizationWorkspace = lazy(() => import("./OrganizationWorkspace").then(m => ({default:m.OrganizationWorkspace})));
+const GovernanceWorkspace = lazy(() => import("./GovernanceWorkspace").then(m => ({default:m.GovernanceWorkspace})));
 import { ConsultingWorkspace } from "./ConsultingWorkspace";
 import { DiagnosisWorkspace } from "./DiagnosisWorkspace";
 const StrategicChoice = lazy(() => import("./StrategicChoice").then(m => ({default: m.StrategicChoice})));
@@ -50,6 +56,11 @@ const CompanyHub = lazy(() => import("../modules/pp719/CompanyHub").then(m => ({
 const PP719Workspace = lazy(() => import("../modules/pp719/main").then(m => ({default: m.PP719Workspace})));
 
 const NAV = [
+  ["acceptance", "Приёмка результатов", "M4 4h16v16H4zM7 12l3 3 7-7"],
+  ["organization", "Профиль организации", "M4 21V5h10v16M14 10h6v11M7 8h4"],
+  ["implementation", "Внедрение процессов", "M4 4h6v6H4zM14 14h6v6h-6zM10 7h7v7"],
+  ["governance", "Контроль исполнения", "M4 4h16v16H4zM8 16V9M12 16V6M16 16v-4"],
+  ["shared719", "Связи с 719", "M8 12h8M4 8h5v8H4zM15 8h5v8h-5z"],
   ["consulting", "Консалтинговый проект", "M5 3h14v18H5zM8 8h8M8 12h8M8 16h5"],
   ["diagnosis", "Диагностика организации", "M10 3a7 7 0 1 0 0 14a7 7 0 1 0 0-14M15 15l6 6"],
   ["choice", "Стратегический выбор", "M4 4h6v6H4zM14 4h6v6h-6zM9 20h6v-6H9zM7 10v3h5M17 10v3h-5v1"],
@@ -87,6 +98,11 @@ const NAV = [
   ],
 ];
 const DESCRIPTIONS: Record<string, string> = {
+  acceptance: "Передача результатов заказчику, замечания, доработка и принятие версий.",
+  organization: "Общие сведения организации и ссылки на них из проектов.",
+  implementation: "Приёмка изменений и публикация целевой модели процесса.",
+  governance: "Ресурсы, согласование портфеля, просроченные решения и корректировки протоколов.",
+  shared719: "Связи существующих дел 719 с процессами и инициативами стратегии.",
   execution: "Инициативы, задачи, отклонения и управленческие обзоры.",
   choice: "Альтернативы, критерии сравнения и обоснование стратегического решения.",
   consulting: "Задача клиента, ожидаемый результат и согласование границ проекта.",
@@ -224,6 +240,8 @@ function WorkspaceContent() {
   const [companyTab, setCompanyTab] = useState<Collection>("units");
   const [settingsTab, setSettingsTab] = useState("project");
   const data = project?.state;
+  // Window-local context is captured in every 719 request, independent of other tabs' cookies.
+  setProjectContext(project?.id || "");
   const user = account
     ? { ...account, role: project?.access?.role || "viewer" }
     : null;
@@ -666,7 +684,7 @@ function WorkspaceContent() {
           <div className="topbar-right">
             <span className="saved">
               <i />
-              {page === "pp719" || page === "consulting" || page === "diagnosis" || page === "choice" || page === "execution" || (page === "company" && companyRequisites) ? "Изменения сохраняются в карточках" : dirty ? "Есть изменения" : "Данные сохранены"}
+              {page === "pp719" || page === "consulting" || page === "diagnosis" || page === "choice" || ["execution", "acceptance", "organization", "implementation", "governance", "shared719"].includes(page) || (page === "company" && companyRequisites) ? "Изменения сохраняются в карточках" : dirty ? "Есть изменения" : "Данные сохранены"}
             </span>
           </div>
         </header>
@@ -683,7 +701,14 @@ function WorkspaceContent() {
               <button onClick={() => setError("")}>Закрыть</button>
             </div>
           )}
-          {page === "pp719" && <Suspense fallback={<p className="studio-empty">Загрузка 719…</p>}><PP719Workspace key={project.id} projectId={project.id} onOpenCompany={() => {void navigate("company/requisites");}} onOpenAccess={() => {void navigate("settings");}} /></Suspense>}
+            <Suspense fallback={<p role="status">Открываем раздел…</p>}>
+              {page === "acceptance" && <AcceptanceWorkspace key={project.id} projectId={project.id}/>}
+              {page === "organization" && <OrganizationWorkspace key={project.id} projectId={project.id} data={{units:data.units,people:data.people,processes:data.processes,metrics:data.metrics}} onOpen={next => {void navigate(next);}}/>}
+              {page === "implementation" && <ImplementationWorkspace key={project.id} projectId={project.id} onProject={update} onOpen={next => {void navigate(next);}}/>}
+              {page === "governance" && <GovernanceWorkspace key={project.id} projectId={project.id} onOpen={next => {void navigate(next);}}/>}
+              {page === "shared719" && <Shared719Workspace key={project.id} projectId={project.id} onOpen={next => {void navigate(next);}}/>}
+            </Suspense>
+          {page === "pp719" && <Suspense fallback={<p className="studio-empty">Загрузка 719…</p>}><PP719Workspace key={project.id} projectId={project.id} onOpenRelations={caseId => {void navigate(caseId ? `shared719/${caseId}` : "shared719");}} onOpenCompany={() => {void navigate("company/requisites");}} onOpenAccess={() => {void navigate("settings");}} /></Suspense>}
           {page === "consulting" && <ConsultingWorkspace key={project.id} projectId={project.id} onOpen={next => {void navigate(next);}} />}
           {page === "diagnosis" && <DiagnosisWorkspace key={project.id} projectId={project.id} onOpen={next => {void navigate(next);}} />}
           {page === "choice" && <Suspense fallback={<p role="status">Загружаем стратегический выбор…</p>}><StrategicChoice key={project.id} projectId={project.id} onOpen={next => {void navigate(next);}} /></Suspense>}

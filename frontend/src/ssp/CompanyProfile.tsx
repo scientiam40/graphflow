@@ -19,5 +19,6 @@ export function CompanyProfile({data, onOpen}: {data: Data; onOpen: (page: strin
     </article>)}</div>
     <p className="muted">Подтверждённых фактов: {data.facts.filter(f => f.confirmed).length}. Сводка относится к выбранному проекту компании.</p>
     <button className="secondary" onClick={() => onOpen("consulting")}>Перейти к задаче консалтингового проекта</button>
+    <button className="secondary" onClick={() => onOpen("organization")}>Открыть общий профиль организации</button>
   </section>;
 }

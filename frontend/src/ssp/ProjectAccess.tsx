@@ -42,6 +42,9 @@ export function NewProjectForm({
 }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [organizations, setOrganizations] = useState<{id:string; name:string; engagement_name?:string; role:string}[]>([]);
+  const [organization, setOrganization] = useState("");
+  useEffect(() => {api<typeof organizations>("projects").then(setOrganizations).catch(e=>setError(e.message));}, []);
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
@@ -69,9 +72,10 @@ export function NewProjectForm({
       </p>
       <form onSubmit={submit}>
         <div className="fields">
+          <label>Организация проекта<select name="organization_project" value={organization} onChange={e=>setOrganization(e.target.value)}><option value="">Новая отдельная организация</option>{organizations.filter(p=>p.role==="admin").map(p=><option key={p.id} value={p.id}>{p.name} · {p.engagement_name}</option>)}</select></label>
           <label>
             Компания
-            <input name="name" required maxLength={180} />
+            <input name="name" required={!organization} maxLength={180} disabled={!!organization} />
           </label>
           <label>
             Название проекта

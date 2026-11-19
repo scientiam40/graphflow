@@ -63,9 +63,12 @@ def event(db, project_id, actor_id, subject_id, action, before=None, after=None)
     )
 
 
-def create_workspace(db, project_id, company_name, actor_id, name="", migration=False):
-    client_id = uid()
-    db.execute("INSERT INTO client_accounts VALUES(?,?)", (client_id, company_name))
+def create_workspace(
+    db, project_id, company_name, actor_id, name="", migration=False, client_id=None
+):
+    if client_id is None:
+        client_id = uid()
+        db.execute("INSERT INTO client_accounts VALUES(?,?)", (client_id, company_name))
     db.execute(
         "INSERT INTO project_workspaces VALUES(?,?,?,?,?)",
         (project_id, client_id, name or "Внедрение ССП", "strategy", 1),
@@ -129,15 +132,20 @@ class AccessService:
                 dict(
                     id=r["id"],
                     revision=r["revision"],
-                    name=json.loads(r["state"])["company"]["name"],
+                    name=json.loads(r["profile"])["name"]
+                    if r["profile"]
+                    else json.loads(r["state"])["company"]["name"],
                     engagement_name=r["name"],
                     stage=r["stage"],
                     role=r["role"],
                 )
                 for r in db.execute(
-                    "SELECT p.id,p.revision,p.state,w.name,w.stage,m.role FROM projects p "
+                    "SELECT p.id,p.revision,p.state,w.name,w.stage,m.role,o.payload AS "
+                    "profile FROM projects p "
                     "JOIN project_memberships m ON m.project_id=p.id "
                     "JOIN project_workspaces w ON w.project_id=p.id "
+                    "LEFT JOIN company_projects c ON c.project_id=p.id "
+                    "LEFT JOIN organization_profiles o ON o.company_id=c.company_id "
                     "WHERE m.user_id=? ORDER BY p.rowid",
                     (user["id"],),
                 )

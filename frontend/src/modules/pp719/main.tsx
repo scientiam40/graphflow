@@ -81,7 +81,7 @@ const actions: Record<string, string> = {
   "process.external.record": "Зарегистрировано внешнее событие",
 };
 
-function App({onOpenAccess, onOpenCompany, projectId}: {onOpenAccess: () => void; onOpenCompany: () => void; projectId: string}) {
+function App({onOpenAccess, onOpenCompany, onOpenRelations, projectId}: {onOpenAccess: () => void; onOpenCompany: () => void; onOpenRelations: (caseId?:string) => void; projectId: string}) {
   const initialRoute = useRef(readCaseRoute(window.location.hash));
   const currentHash = useRef(window.location.hash);
   const [routeLoaded, setRouteLoaded] = useState(false);
@@ -361,6 +361,7 @@ function App({onOpenAccess, onOpenCompany, projectId}: {onOpenAccess: () => void
         <nav className="module-tabs" aria-label="Работа с 719">
           <button className="active" onClick={() => {if(window.dispatchEvent(new Event("preparation-leave", {cancelable:true}))) {setSelected(null);setStartOpen(false);setFocusDocument(null);}}}>Продукция и заявки</button>
           <button onClick={onOpenCompany}>Реквизиты и документы</button>
+          <button onClick={()=>onOpenRelations(selected?.id)}>Связанные процессы и инициативы</button>
           <button onClick={onOpenAccess}>Доступ к проекту</button>
         </nav>
         <header className="topbar">
@@ -955,8 +956,8 @@ function Pagination({
     </div>
   );
 }
-export function PP719Workspace({onOpenAccess, onOpenCompany, projectId}: {onOpenAccess: () => void; onOpenCompany: () => void; projectId: string}) {
+export function PP719Workspace({onOpenAccess, onOpenCompany, onOpenRelations, projectId}: {onOpenAccess: () => void; onOpenCompany: () => void; onOpenRelations: (caseId?:string) => void; projectId: string}) {
   return <section className="pp719-module" aria-label="Подготовка продукции по ПП №719">
-    <ThemeProvider theme="light"><App projectId={projectId} onOpenCompany={onOpenCompany} onOpenAccess={onOpenAccess} /></ThemeProvider>
+    <ThemeProvider theme="light"><App projectId={projectId} onOpenRelations={onOpenRelations} onOpenCompany={onOpenCompany} onOpenAccess={onOpenAccess} /></ThemeProvider>
   </section>;
 }
