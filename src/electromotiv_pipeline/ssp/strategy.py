@@ -52,9 +52,9 @@ def number(value, minimum, maximum):
     return type(value) in (int, float) and math.isfinite(value) and minimum <= value <= maximum
 
 
-def rows(value, fields):
-    if not isinstance(value, list) or len(value) > 50:
-        raise ValidationError("Допускается до 50 критериев или вариантов")
+def rows(value, fields, limit=50):
+    if not isinstance(value, list) or len(value) > limit:
+        raise ValidationError(f"Допускается до {limit} записей")
     ids = set()
     for row in value:
         if not isinstance(row, dict) or set(row) != set(fields):

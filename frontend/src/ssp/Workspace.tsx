@@ -37,6 +37,7 @@ import { CompanyProfile } from "./CompanyProfile";
 import { ConsultingWorkspace } from "./ConsultingWorkspace";
 import { DiagnosisWorkspace } from "./DiagnosisWorkspace";
 const StrategicChoice = lazy(() => import("./StrategicChoice").then(m => ({default: m.StrategicChoice})));
+const StrategyDelivery = lazy(() => import("./StrategyDelivery").then(m => ({default: m.StrategyDelivery})));
 import {
   Accounts,
   NewProjectForm,
@@ -66,6 +67,7 @@ const NAV = [
   ["swot", "SWOT анализ", "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"],
   ["pest", "PEST анализ", "M4 20V8M10 20V3M16 20v-9M22 20H2"],
   ["dashboard", "Сводка показателей", "M4 3v18h17M8 16v-5M13 16V7M18 16V4"],
+  ["execution", "Исполнение стратегии", "M4 4h16v16H4zM7 9l2 2 4-4M7 16h10"],
   ["pp719", "719", "M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h5"],
   ["model", "Справочники и связи", "M4 4h16v16H4zM4 10h16M10 4v16"],
   [
@@ -85,6 +87,7 @@ const NAV = [
   ],
 ];
 const DESCRIPTIONS: Record<string, string> = {
+  execution: "Инициативы, задачи, отклонения и управленческие обзоры.",
   choice: "Альтернативы, критерии сравнения и обоснование стратегического решения.",
   consulting: "Задача клиента, ожидаемый результат и согласование границ проекта.",
   diagnosis: "Проблемы, выводы и источники для разработки стратегии.",
@@ -663,7 +666,7 @@ function WorkspaceContent() {
           <div className="topbar-right">
             <span className="saved">
               <i />
-              {page === "pp719" || page === "consulting" || page === "diagnosis" || page === "choice" || (page === "company" && companyRequisites) ? "Изменения сохраняются в карточках" : dirty ? "Есть изменения" : "Данные сохранены"}
+              {page === "pp719" || page === "consulting" || page === "diagnosis" || page === "choice" || page === "execution" || (page === "company" && companyRequisites) ? "Изменения сохраняются в карточках" : dirty ? "Есть изменения" : "Данные сохранены"}
             </span>
           </div>
         </header>
@@ -684,6 +687,7 @@ function WorkspaceContent() {
           {page === "consulting" && <ConsultingWorkspace key={project.id} projectId={project.id} onOpen={next => {void navigate(next);}} />}
           {page === "diagnosis" && <DiagnosisWorkspace key={project.id} projectId={project.id} onOpen={next => {void navigate(next);}} />}
           {page === "choice" && <Suspense fallback={<p role="status">Загружаем стратегический выбор…</p>}><StrategicChoice key={project.id} projectId={project.id} onOpen={next => {void navigate(next);}} /></Suspense>}
+          {page === "execution" && <Suspense fallback={<p role="status">Загружаем исполнение стратегии…</p>}><StrategyDelivery key={project.id} projectId={project.id} modelRevision={project.revision} onOpen={next => {void navigate(next);}} onTask={item => edit("actions", item)} onObservation={(metric, period) => edit("observations", data.observations.find(o => o.metric_id === metric && o.period === period), {metric_id: metric, period})} /></Suspense>}
           {page === "ksu" && (
             <KsuModeler
               key={project.id}

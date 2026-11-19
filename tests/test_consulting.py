@@ -179,6 +179,32 @@ def test_http_charter_roundtrip_and_cross_project_isolation(consulting, tmp_path
             request(strategy, dict(action="save", version=0, payload=draft), "PUT")["version"] == 1
         )
         assert request(strategy + "/history/1")["payload"] == draft
+        execution = f"projects/{project}/execution"
+        assert request(execution)["version"] == 0
+        plan = dict(
+            initiatives=[
+                dict(
+                    id="draft-initiative",
+                    name="Начат план",
+                    goal_ids=[],
+                    action_ids=[],
+                    owner_id="",
+                    due="",
+                    budget=0,
+                    resources="",
+                    result="",
+                    depends_on=[],
+                )
+            ],
+            reviews=[],
+        )
+        assert (
+            request(execution, dict(action="save", version=0, payload=plan), "PUT")["version"] == 1
+        )
+        assert request(execution + "/history/1") == plan
+        with pytest.raises(urllib.error.HTTPError) as exc:
+            request(f"projects/{private}/execution/history/1")
+        assert exc.value.code == 404
         with pytest.raises(urllib.error.HTTPError) as exc:
             request(f"projects/{private}/strategic-choice/history/1")
         assert exc.value.code == 404
