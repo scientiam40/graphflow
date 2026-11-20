@@ -1,3 +1,4 @@
+import {Field as UIField} from "../ui";
 import {
   forwardRef,
   useEffect,
@@ -243,40 +244,29 @@ export const BpmnEditor = forwardRef<
             </button>
           </div>
           <small>{selected.type.replace("bpmn:", "")}</small>
-          <label>
-            Название
-            <input
+          <UIField label="Название" ><input
               value={label}
               onChange={(e) => setLabel(e.target.value)}
               onBlur={apply}
-            />
-          </label>
-          <label>
-            Описание
-            <textarea
+            /></UIField>
+          <UIField label="Описание" ><textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               onBlur={apply}
               rows={4}
-            />
-          </label>
+            /></UIField>
           {selected.type === "bpmn:SequenceFlow" && (
-            <label>
-              Условие перехода
-              <textarea
+            <UIField label="Условие перехода" ><textarea
                 value={condition}
                 onChange={(e) => setCondition(e.target.value)}
                 onBlur={apply}
-              />
-            </label>
+              /></UIField>
           )}
           {selected.businessObject.eventDefinitions?.some(
             (d) => d.$type === "bpmn:TimerEventDefinition",
           ) && (
             <>
-              <label>
-                Тип таймера
-                <select
+              <UIField label="Тип таймера" ><select
                   value={timerType}
                   onChange={(e) => setTimerType(e.target.value)}
                   onBlur={apply}
@@ -284,11 +274,8 @@ export const BpmnEditor = forwardRef<
                   <option value="timeDuration">Длительность ISO 8601</option>
                   <option value="timeDate">Дата и время</option>
                   <option value="timeCycle">Цикл ISO 8601</option>
-                </select>
-              </label>
-              <label>
-                Значение таймера
-                <input
+                </select></UIField>
+              <UIField label="Значение таймера" ><input
                   value={timerValue}
                   onChange={(e) => setTimerValue(e.target.value)}
                   onBlur={apply}
@@ -299,8 +286,7 @@ export const BpmnEditor = forwardRef<
                         ? "R3/PT24H"
                         : "2026-11-01T09:00:00+03:00"
                   }
-                />
-              </label>
+                /></UIField>
             </>
           )}
           <p className="muted">

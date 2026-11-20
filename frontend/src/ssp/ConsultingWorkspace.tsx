@@ -1,3 +1,4 @@
+import {StatePanel} from "../ui";
 import { useEffect, useState, type FormEvent } from "react";
 import { api } from "./model";
 import { useConfirm } from "./Confirm";
@@ -77,7 +78,7 @@ export function ConsultingWorkspace({projectId, onOpen}: {
     setSaved(null); setDraft(null); setMessage(""); setRetry(v => v + 1);
   }
   if (!saved || !draft) return <section className="panel access-panel">
-    {error ? <><p role="alert">{error}</p><button onClick={() => setRetry(v => v + 1)}>Повторить загрузку</button></> : <p role="status">Загружаем проект…</p>}
+    {error ? <><p role="alert">{error}</p><button onClick={() => setRetry(v => v + 1)}>Повторить загрузку</button></> : <StatePanel kind="loading" title="Загружаем проект…"/>}
   </section>;
   const canEdit = saved.role !== "viewer";
   const complete = fields.every(f => draft[f.key].trim());

@@ -1,3 +1,4 @@
+import {Field as UIField} from "../../ui";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@gravity-ui/uikit";
 import { request, type Organization } from "./api";
@@ -191,50 +192,38 @@ export function CompanyWorkspace({
               }, "Профиль сохранён.");
             }}
           >
-            <label>
-              ИНН
-              <input
+            <UIField label="ИНН" ><input
                 maxLength={12}
                 disabled={!profile.can_manage || busy}
                 value={profile.inn}
                 onChange={(e) =>
                   setProfile({ ...profile, inn: e.target.value })
                 }
-              />
-            </label>
-            <label>
-              ОГРН / ОГРНИП
-              <input
+              /></UIField>
+            <UIField label="ОГРН / ОГРНИП" ><input
                 maxLength={15}
                 disabled={!profile.can_manage || busy}
                 value={profile.ogrn}
                 onChange={(e) =>
                   setProfile({ ...profile, ogrn: e.target.value })
                 }
-              />
-            </label>
-            <label>
-              Адрес компании
-              <textarea
+              /></UIField>
+            <UIField label="Адрес компании" ><textarea
                 maxLength={3000}
                 disabled={!profile.can_manage || busy}
                 value={profile.address}
                 onChange={(e) =>
                   setProfile({ ...profile, address: e.target.value })
                 }
-              />
-            </label>
-            <label>
-              Контакт для подготовки заявки
-              <input
+              /></UIField>
+            <UIField label="Контакт для подготовки заявки" ><input
                 maxLength={240}
                 disabled={!profile.can_manage || busy}
                 value={profile.contact}
                 onChange={(e) =>
                   setProfile({ ...profile, contact: e.target.value })
                 }
-              />
-            </label>
+              /></UIField>
             {profile.can_manage ? (
               <Button view="action" type="submit" loading={busy} disabled={!dirty}>
                 Сохранить профиль
@@ -292,9 +281,7 @@ export function CompanyWorkspace({
       </p>
       {canUpload && (
         <div className="guided-form">
-          <label>
-            К чему относятся загружаемые файлы?
-            <select
+          <UIField label="К чему относятся загружаемые файлы?" ><select
               value={product}
               onChange={(e) => setProduct(e.target.value)}
             >
@@ -304,11 +291,8 @@ export function CompanyWorkspace({
                   {p.name}
                 </option>
               ))}
-            </select>
-          </label>
-          <label>
-            Загрузить источники (PDF, DOCX, XLSX; до 10 МБ каждый)
-            <input
+            </select></UIField>
+          <UIField label="Загрузить источники (PDF, DOCX, XLSX; до 10 МБ каждый)" ><input
               aria-label="Документы компании"
               type="file"
               multiple
@@ -333,8 +317,7 @@ export function CompanyWorkspace({
                   }
                 }, "Файлы загружены. После проверки система извлечёт текст и предложит значения.");
               }}
-            />
-          </label>
+            /></UIField>
           <small>
             DOCX и текстовые PDF обрабатываются автоматически. Сканы требуют
             OCR, XLSX — ручного ввода проверяемых значений. Данные не
@@ -464,9 +447,7 @@ export function CompanyWorkspace({
                   }, "Значение добавлено на проверку.");
                 }}
               >
-                <label>
-                  Поле
-                  <select
+                <UIField label="Поле" ><select
                     value={field}
                     onChange={(e) => setField(e.target.value)}
                   >
@@ -480,27 +461,20 @@ export function CompanyWorkspace({
                           {title}
                         </option>
                       ))}
-                  </select>
-                </label>
-                <label>
-                  Значение
-                  <textarea
+                  </select></UIField>
+                <UIField label="Значение" required><textarea
                     required
                     maxLength={6000}
                     value={value}
                     onChange={(e) => setValue(e.target.value)}
-                  />
-                </label>
-                <label>
-                  Где находится в источнике
-                  <input
+                  /></UIField>
+                <UIField label="Где находится в источнике" required><input
                     required
                     maxLength={240}
                     value={locator}
                     onChange={(e) => setLocator(e.target.value)}
                     placeholder="Страница, пункт или строка"
-                  />
-                </label>
+                  /></UIField>
                 <Button type="submit" disabled={busy}>
                   Добавить на проверку
                 </Button>

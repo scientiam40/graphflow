@@ -122,26 +122,22 @@ export const collectionNames: Record<Collection, string> = {
   analysis_factors: "Факторы анализа",
   ksu_processes: "Процессы 1С-КСУ",
 };
-export async function api<T>(
-  path: string,
-  body?: unknown,
-  method = "POST",
-): Promise<T> {
-  const response = await fetch(
-    "/api/ssp/" + path,
-    body === undefined
-      ? { credentials: "same-origin" }
-      : {
-          method,
-          credentials: "same-origin",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body),
-        },
-  );
-  const result = await response.json();
-  if (!response.ok)
-    throw new Error(result.error || "Не удалось выполнить запрос");
-  return result as T;
+export class RequestError extends Error {
+  constructor(message: string, public status: number) {super(message);}
+}
+export async function api<T>(path: string, body?: unknown, method = "POST"): Promise<T> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 30000);
+  try {
+    const response = await fetch("/api/ssp/" + path, {credentials:"same-origin",signal:controller.signal,
+      ...(body === undefined ? {} : {method,headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})});
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new RequestError(result.error || (response.status === 403 ? "Недостаточно прав для этого действия." : response.status === 404 ? "Объект не найден или доступ закрыт." : "Сервис временно недоступен. Повторите действие."),response.status);
+    return result as T;
+  } catch(e) {
+    if(e instanceof RequestError) throw e;
+    throw new RequestError(controller.signal.aborted ? "Сервис не ответил вовремя. Введённые данные сохранены на экране." : "Не удалось связаться с сервисом. Проверьте соединение; введённые данные остаются на экране.",0);
+  } finally {clearTimeout(timeout);}
 }
 export type Field = {
   key: string;

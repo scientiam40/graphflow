@@ -1,0 +1,10 @@
+/* Graphflow design-code v1. Legacy diagram canvases keep notation-specific colors. */
+:root {
+ --gf-bg:#f5f5f5; --gf-surface:#ffffff; --gf-text:#202020; --gf-muted:#595959;
+ --gf-line:#d7d7d7; --gf-accent:#ffcf00; --gf-accent-hover:#f2c400; --gf-focus:#185abc;
+ --gf-danger:#a12622; --gf-danger-bg:#fff0ee; --gf-success:#17633c; --gf-success-bg:#eaf6ee;
+ --gf-warning:#704600; --gf-warning-bg:#fff6da; --gf-info:#164f8a; --gf-info-bg:#edf4fc;
+ --gf-space-1:4px; --gf-space-2:8px; --gf-space-3:12px; --gf-space-4:16px; --gf-space-6:24px;
+ --gf-radius:8px; --gf-control:40px; --gf-font:Arial,"Helvetica Neue","Segoe UI",sans-serif;
+ --gf-body:14px; --gf-small:12px; --gf-title:24px;
+}

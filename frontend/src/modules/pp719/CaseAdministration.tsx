@@ -1,3 +1,4 @@
+import {Table} from "../../ui";
 import { useEffect, useState } from "react";
 import { Button, Select, Text } from "@gravity-ui/uikit";
 import { request, type Page } from "./api";
@@ -59,7 +60,7 @@ export function Participants({
         </div>
       )}
       <div className="table-scroll">
-        <table>
+        <Table>
           <thead>
             <tr>
               <th>Логин</th>
@@ -104,7 +105,7 @@ export function Participants({
               </tr>
             ))}
           </tbody>
-        </table>
+        </Table>
       </div>
       {canManage && (
         <div className="admin-row">
@@ -209,7 +210,7 @@ export function Processing({
             : "Все показанные задания завершены."}
       </div>
       <div className="table-scroll">
-        <table>
+        <Table>
           <thead>
             <tr>
               <th>Задание</th>
@@ -268,7 +269,7 @@ export function Processing({
               </tr>
             ))}
           </tbody>
-        </table>
+        </Table>
       </div>
       {!jobs.length && <p className="admin-note">Заданий пока нет.</p>}
       <div className="admin-pagination">

@@ -1,3 +1,4 @@
+import {StatePanel} from "../../ui";
 import {useEffect, useState} from "react";
 import {configure, ThemeProvider} from "@gravity-ui/uikit";
 import {request, type Session} from "./api";
@@ -22,7 +23,7 @@ export function CompanyHub() {
   return <section className="pp719-module" aria-label="Общие сведения компании"><ThemeProvider theme="light">
     <SystemStatus compact />
     {error ? <div role="alert"><p>{error}</p><button onClick={() => retry(v=>v+1)}>Повторить</button></div>
-      : !session ? <p role="status">Открываем общие сведения компании…</p>
+      : !session ? <StatePanel kind="loading" title="Открываем общие сведения компании…"/>
       : !session.authenticated ? <p role="alert">Войдите в Граффлоу, чтобы открыть сведения компании.</p>
       : !session.organizations?.length ? <p>В выбранном проекте нет доступной компании.</p>
       : <CompanyWorkspace organizations={session.organizations} />}

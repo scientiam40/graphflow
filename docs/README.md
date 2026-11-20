@@ -24,3 +24,5 @@
 не означает, что она уже реализована.
 
 - [Приёмка, общий профиль, внедрение, ресурсы и восстановление](ssp/LIFECYCLE_DELIVERY.md).
+
+- [Дизайн-код Graphflow](design/GRAPHFLOW_DESIGN_CODE.md), [компоненты](design/COMPONENTS.md), [отклонения](design/DEVIATIONS.md).

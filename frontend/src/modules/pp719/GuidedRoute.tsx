@@ -1,3 +1,4 @@
+import {Field as UIField} from "../../ui";
 import { useEffect, useState } from "react";
 import { Button } from "@gravity-ui/uikit";
 import { request, type Case, type Organization } from "./api";
@@ -41,36 +42,27 @@ export function Registration({
         Создайте рабочее пространство компании. Затем добавьте продукцию и
         получите предложение маршрута по ПП №719.
       </p>
-      <label>
-        Название компании
-        <input
+      <UIField label="Название компании" required><input
           required
           maxLength={240}
           value={company}
           onChange={(e) => setCompany(e.target.value)}
-        />
-      </label>
-      <label>
-        Ваш логин
-        <input
+        /></UIField>
+      <UIField label="Ваш логин" required><input
           required
           maxLength={150}
           autoComplete="username"
           value={username}
           onChange={(e) => setUsername(e.target.value)}
-        />
-      </label>
-      <label>
-        Пароль
-        <input
+        /></UIField>
+      <UIField label="Пароль" required><input
           required
           minLength={12}
           type="password"
           autoComplete="new-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-        />
-      </label>
+        /></UIField>
       <small>
         Не менее 12 символов. Регистрация создаёт новое пространство; доступ к
         существующей компании предоставляется по приглашению.
@@ -94,9 +86,9 @@ export function ProductStart({organizations,onCreated,onCancel}:{organizations:O
  const [product,setProduct]=useState('');const [productType,setProductType]=useState('');const [busy,setBusy]=useState(false);const [error,setError]=useState('');
  const allowed=organizations.filter(o=>o.can_create);const [org,setOrg]=useState(allowed[0]?.id||'');
  return <section className="guided-intro"><h1>Какая продукция?</h1><form className="guided-form" onSubmit={async e=>{e.preventDefault();setBusy(true);setError('');try{const c=await request<Case>('/719/api/start',{method:'POST',body:JSON.stringify({organization_id:org,product,product_type:productType,simple:true})});await onCreated(c);}catch(e){setError(e instanceof Error?e.message:'Не удалось создать процесс.');}finally{setBusy(false);}}}>
- {allowed.length>1&&<label>Компания<select value={org} onChange={e=>setOrg(e.target.value)}>{allowed.map(o=><option key={o.id} value={o.id}>{o.name}</option>)}</select></label>}
- <label>Наименование продукции<input required maxLength={240} value={product} onChange={e=>setProduct(e.target.value)} placeholder="Укажите наименование изделия"/></label>
- <label>Тип продукции<select required value={productType} onChange={e=>setProductType(e.target.value)}><option value="">Выберите тип</option><option value="equipment">Оборудование и готовые изделия</option><option value="component">Компоненты и комплектующие</option><option value="material">Материалы и полуфабрикаты</option><option value="other">Другая продукция</option></select></label>
+ {allowed.length>1&&<UIField label="Компания" ><select value={org} onChange={e=>setOrg(e.target.value)}>{allowed.map(o=><option key={o.id} value={o.id}>{o.name}</option>)}</select></UIField>}
+ <UIField label="Наименование продукции" required><input required maxLength={240} value={product} onChange={e=>setProduct(e.target.value)} placeholder="Укажите наименование изделия"/></UIField>
+ <UIField label="Тип продукции" required><select required value={productType} onChange={e=>setProductType(e.target.value)}><option value="">Выберите тип</option><option value="equipment">Оборудование и готовые изделия</option><option value="component">Компоненты и комплектующие</option><option value="material">Материалы и полуфабрикаты</option><option value="other">Другая продукция</option></select></UIField>
  <p>Появятся граф процесса и список работ. Тип продукции помогает организовать подготовку; конкретные требования уточняются по характеристикам и классификации.</p>
  {error&&<p className="error" role="alert">{error}</p>}<div className="guided-actions"><Button view="action" type="submit" loading={busy} disabled={!org}>Показать процесс</Button><Button view="flat" onClick={onCancel}>Назад</Button></div></form></section>;
 }
@@ -215,40 +207,29 @@ export function GuidedRoute({
             void command({ action: "propose", ...answers });
           }}
         >
-          <label>
-            1. Для чего предназначена продукция?
-            <textarea
+          <UIField label="1. Для чего предназначена продукция?" required><textarea
               required
               maxLength={3000}
               value={answers.purpose}
               onChange={(e) =>
                 setAnswers({ ...answers, purpose: e.target.value })
               }
-            />
-          </label>
-          <label>
-            2. Какие модели или исполнения готовим?
-            <input
+            /></UIField>
+          <UIField label="2. Какие модели или исполнения готовим?" ><input
               maxLength={240}
               value={answers.models}
               onChange={(e) =>
                 setAnswers({ ...answers, models: e.target.value })
               }
               placeholder="Можно уточнить позже"
-            />
-          </label>
-          <label>
-            3. Известен код ОКПД2?
-            <input
+            /></UIField>
+          <UIField label="3. Известен код ОКПД2?" ><input
               maxLength={40}
               value={answers.code}
               onChange={(e) => setAnswers({ ...answers, code: e.target.value })}
               placeholder="Если неизвестен, оставьте пустым"
-            />
-          </label>
-          <label>
-            4. Как организовано производство?
-            <select
+            /></UIField>
+          <UIField label="4. Как организовано производство?" ><select
               value={answers.production}
               onChange={(e) =>
                 setAnswers({ ...answers, production: e.target.value })
@@ -259,11 +240,8 @@ export function GuidedRoute({
               <option value="contract">
                 Участие подрядчиков или контрактное производство
               </option>
-            </select>
-          </label>
-          <label>
-            5. Есть подтверждающий документ или основание?
-            <select
+            </select></UIField>
+          <UIField label="5. Есть подтверждающий документ или основание?" ><select
               value={answers.confirmation}
               onChange={(e) =>
                 setAnswers({ ...answers, confirmation: e.target.value })
@@ -274,11 +252,8 @@ export function GuidedRoute({
               <option value="available">
                 Есть, проверим применимость и срок
               </option>
-            </select>
-          </label>
-          <label>
-            6. Есть опубликованная карточка продукции в ГИСП?
-            <select
+            </select></UIField>
+          <UIField label="6. Есть опубликованная карточка продукции в ГИСП?" ><select
               value={answers.catalog}
               onChange={(e) =>
                 setAnswers({ ...answers, catalog: e.target.value })
@@ -287,8 +262,7 @@ export function GuidedRoute({
               <option value="unknown">Не проверяли</option>
               <option value="no">Нет</option>
               <option value="yes">Да</option>
-            </select>
-          </label>
+            </select></UIField>
           <Button
             view="action"
             type="submit"
@@ -352,9 +326,7 @@ export function GuidedRoute({
           </details>
           {proposal.state === "draft" && role === "coordinator" ? (
             <div className="guided-form">
-              <label>
-                Результат проверки специалистом и необходимые уточнения
-                <textarea
+              <UIField label="Результат проверки специалистом и необходимые уточнения" required><textarea
                   required
                   maxLength={6000}
                   value={note}
@@ -363,8 +335,7 @@ export function GuidedRoute({
                     setAgreed(false);
                   }}
                   placeholder="Укажите область проверки, применимые основания и открытые вопросы"
-                />
-              </label>
+                /></UIField>
               {edited && (
                 <Button
                   loading={busy}
@@ -381,15 +352,12 @@ export function GuidedRoute({
                   Сохранить корректировки этапов
                 </Button>
               )}
-              <label>
-                Планируемая дата подачи
-                <input
+              <UIField label="Планируемая дата подачи" required><input
                   type="date"
                   required
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
-                />
-              </label>
+                /></UIField>
               <label className="check-line">
                 <input
                   type="checkbox"

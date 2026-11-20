@@ -1,3 +1,6 @@
+import {Field as UIField} from "../ui";
+import {Table} from "../ui";
+import {PageHeader} from "../ui";
 import { KsuModeler } from "./KsuModeler";
 import { readCaseRoute } from "../modules/pp719/routes";
 import { groupNavigation } from "./navigation";
@@ -257,7 +260,7 @@ function WorkspaceContent() {
     setProjects(list);
     const selected =
       list.find(
-        (p) => p.id === (preferred || readCaseRoute(location.hash)?.project || localStorage.getItem("ssp-project")),
+        (p) => p.id === (preferred || readCaseRoute(location.hash)?.project || sessionStorage.getItem("ssp-project") || localStorage.getItem("ssp-project")),
       ) || list[0];
     setProject(selected ? await api<Project>(`projects/${selected.id}`) : null);
   }
@@ -276,7 +279,7 @@ function WorkspaceContent() {
     return () => window.removeEventListener("graphflow-session-expired", expired);
   }, []);
   useEffect(() => {
-    if (project) localStorage.setItem("ssp-project", project.id);
+    if (project) {sessionStorage.setItem("ssp-project", project.id);localStorage.setItem("ssp-project", project.id);}
     setEditing(null);
     setDirty(false);
     setError("");
@@ -297,10 +300,11 @@ function WorkspaceContent() {
     const timer = setTimeout(() => setMessage(""), 4500);
     return () => clearTimeout(timer);
   }, [message]);
+  const committedRoute=useRef(location.hash.slice(1));
   async function navigate(next: string) {
     const key = next.split("/")[0];
     if (!NAV.some((n) => n[0] === key)) return;
-    if (key !== page && !window.dispatchEvent(new Event("preparation-leave", {cancelable: true}))) return;
+    if (next !== committedRoute.current && !window.dispatchEvent(new Event("preparation-leave", {cancelable: true}))) {window.history.replaceState(null,"","/#"+committedRoute.current);return;}
     if (
       dirty &&
       !(await ask(
@@ -316,6 +320,7 @@ function WorkspaceContent() {
     setMenu(false);
     setError("");
     setMessage("");
+    committedRoute.current=next;
     window.history.replaceState(null, "", "/#" + next);
   }
   function update(next: Project) {
@@ -490,16 +495,13 @@ function WorkspaceContent() {
                   autoComplete="username"
                 />
               </label>
-              {!localAdmin && <label>
-                Пароль
-                <input
+              {!localAdmin && <UIField label="Пароль" required><input
                   type="password"
                   name="password"
                   defaultValue=""
                   required
                   autoComplete="current-password"
-                />
-              </label>}
+                /></UIField>}
               {error && (
                 <p className="form-error" role="alert">
                   {error}
@@ -688,13 +690,10 @@ function WorkspaceContent() {
             </span>
           </div>
         </header>
-        <main>
-          {page !== "pp719" && <div className="page-heading">
-            <div>
-              <h1>{NAV.find((n) => n[0] === page)?.[1]}</h1>
-              <p>{DESCRIPTIONS[page]}</p>
-            </div>
-          </div>}
+        <main id="graphflow-content" tabIndex={-1}>
+          <a className="gf-skip" href="#graphflow-content" onClick={e=>{e.preventDefault();document.getElementById("graphflow-content")?.focus();}}>Перейти к содержимому</a>
+          {page !== "pp719" && <PageHeader title={NAV.find(n=>n[0]===page)?.[1]||"Graphflow"} description={DESCRIPTIONS[page]}/>}
+
           {error && !editing && (
             <div className="error-banner" role="alert">
               <p>{error}</p>
@@ -1020,7 +1019,7 @@ function MetricSummary({
       </div>
       <section className="panel">
         <div className="table-scroll">
-          <table>
+          <Table>
             <thead>
               <tr>
                 <th>Показатель</th>
@@ -1090,7 +1089,7 @@ function MetricSummary({
                 );
               })}
             </tbody>
-          </table>
+          </Table>
         </div>
         {!data.metrics.length && (
           <p className="studio-empty">

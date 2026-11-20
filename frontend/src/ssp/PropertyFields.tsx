@@ -1,3 +1,4 @@
+import {Field as FormField} from "../ui";
 import { str, type Field, type Item, type Collection } from "./model";
 
 export function SimpleFields(props: {
@@ -66,7 +67,7 @@ export function Fields({
   return (
     <div className="fields">
       {schema.map((f) => (
-        <label
+        <FormField label={f.label} required={f.required} help={f.help} group={f.type==="multi"}
           className={
             f.type === "textarea" || f.type === "multi" || f.type === "checkbox"
               ? "wide"
@@ -74,10 +75,6 @@ export function Fields({
           }
           key={f.key}
         >
-          <span>
-            {f.label}
-            {f.required && <em> *</em>}
-          </span>
           {f.type === "textarea" ? (
             <textarea
               rows={3}
@@ -159,8 +156,7 @@ export function Fields({
               }
             />
           )}
-          {f.help && <small>{f.help}</small>}
-        </label>
+        </FormField>
       ))}
     </div>
   );
