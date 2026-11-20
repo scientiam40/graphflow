@@ -1,5 +1,6 @@
 import {
   useId,
+  useEffect,
   useState,
   type ReactNode,
   type ReactElement,
@@ -121,6 +122,17 @@ export function Field({
 }) {
   const id = useId();
   const [error, setError] = useState("");
+  useEffect(() => {
+    const control = document.getElementById(id) as HTMLInputElement | null;
+    const form = control?.closest("form");
+    const reset = () => {
+      control?.setCustomValidity?.("");
+      setError("");
+    };
+    form?.addEventListener("reset", reset);
+    return () => form?.removeEventListener("reset", reset);
+  }, [id]);
+
   if (group)
     return (
       <div

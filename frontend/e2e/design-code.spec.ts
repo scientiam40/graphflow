@@ -74,6 +74,13 @@ test("FORM-02 SAVE-02 SAVE-03 invalid field, server failure and conflict preserv
     page.getByLabel("Название результата", { exact: true }),
   ).toBeFocused();
   await page
+    .getByRole("button", { name: "Сбросить ввод формы", exact: true })
+    .first()
+    .click();
+  await expect(
+    page.getByLabel("Название результата", { exact: true }),
+  ).not.toHaveAttribute("aria-invalid", "true");
+  await page
     .getByLabel("Название результата", { exact: true })
     .fill("Мой текст");
   await page
