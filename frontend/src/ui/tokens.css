@@ -1,13 +1,14 @@
-/* Graphflow design-code v1. Legacy diagram canvases keep notation-specific colors. */
+/* Graphflow design-code v3. Legacy diagram canvases keep notation-specific colors. */
 :root {
-  --gf-bg: #f5f5f5;
+  --gf-bg: #f8f9fb;
   --gf-surface: #ffffff;
-  --gf-text: #202020;
-  --gf-muted: #595959;
-  --gf-line: #d7d7d7;
-  --gf-accent: #ffcf00;
-  --gf-accent-hover: #f2c400;
-  --gf-focus: #185abc;
+  --gf-text: #050505;
+  --gf-muted: #60646c;
+  --gf-line: #e0e2e6;
+  --gf-accent: #3562b6;
+  --gf-on-accent: #ffffff;
+  --gf-accent-hover: #294f98;
+  --gf-focus: #2c60b8;
   --gf-danger: #a12622;
   --gf-danger-bg: #fff0ee;
   --gf-success: #17633c;
@@ -21,10 +22,34 @@
   --gf-space-3: 12px;
   --gf-space-4: 16px;
   --gf-space-6: 24px;
-  --gf-radius: 8px;
-  --gf-control: 40px;
-  --gf-font: Arial, "Helvetica Neue", "Segoe UI", sans-serif;
+  --gf-radius: 6px;
+  --gf-control: 36px;
+  --gf-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --gf-font-mono:ui-monospace,Consolas,monospace;
   --gf-body: 14px;
   --gf-small: 12px;
-  --gf-title: 24px;
+  --gf-title: 20px;
+  --gf-avatar-bg:#95bdf9;--gf-avatar-text:#182b48;
+  --gf-nav-hover:#353535;--gf-rail-hover:#3a3a3a;--gf-nav-control:#333;
+  --gf-dialog-shadow:0 18px 70px #0005;
+}
+
+html[data-gf-theme] {
+  --gf-font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --gf-title:20px;--gf-control:36px;--gf-radius:6px;
+  --gf-bg:#f8f9fb;--gf-surface:#fff;--gf-text:#050505;--gf-muted:#60646c;
+  --gf-line:#e0e2e6;--gf-input-line:#818795;--gf-accent:#3562b6;--gf-accent-hover:#294f98;--gf-on-accent:#fff;
+  --gf-selection:#eff4fd;--gf-focus:#2c60b8;--gf-hover:#f3f4f6;
+  --gf-nav:#262626;--gf-nav-text:#f3f3f3;--gf-nav-muted:#b8b8bd;--gf-nav-line:#505050;--gf-nav-active:#414141;
+  --gf-danger:#a12622;--gf-danger-bg:#fff0ee;--gf-success:#17633c;--gf-success-bg:#eaf6ee;
+  --gf-warning:#704600;--gf-warning-bg:#fff6da;--gf-info:#164f8a;--gf-info-bg:#edf4fc;
+  --accent:var(--gf-accent);--accent-hover:var(--gf-accent-hover);--ink:var(--gf-text);--muted:var(--gf-muted);--line:var(--gf-line);--paper:var(--gf-surface);
+  color-scheme:light;background:var(--gf-bg);color:var(--gf-text);
+}
+html[data-gf-theme="dark"] {
+  --gf-bg:#161616;--gf-surface:#1e1e1e;--gf-text:#f3f3f3;--gf-muted:#b3b6bd;--gf-line:#414141;
+  --gf-input-line:#888d96;--gf-selection:#001b4e;--gf-focus:#6ca0f8;--gf-hover:#303030;
+  --gf-danger:#ffb6b0;--gf-danger-bg:#422322;--gf-success:#a7dfbd;--gf-success-bg:#193b29;
+  --gf-warning:#f1d59b;--gf-warning-bg:#3b311c;--gf-info:#b8d4ff;--gf-info-bg:#1d304d;
+  color-scheme:dark;
 }

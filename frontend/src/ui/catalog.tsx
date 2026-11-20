@@ -1,5 +1,5 @@
 import { createRoot } from "react-dom/client";
-import "@fontsource-variable/inter";
+import {ProductThemeProvider, useProductTheme} from "./ProductTheme";
 import {
   PageHeader,
   Card,
@@ -12,24 +12,27 @@ import {
 import { ConfirmProvider, useConfirm } from "../ssp/Confirm";
 import "../ssp/workspace.css";
 import "./design-code.css";
+import "./product.css";
 function Catalog() {
   const ask = useConfirm();
+  const {theme,toggle} = useProductTheme();
   return (
     <main
-      className="workspace"
+      className="workspace studio-shell gf-catalog"
       style={{ display: "block", padding: 24, maxWidth: 1000, margin: "auto" }}
     >
       <div
         data-testid="component-catalog"
         style={{
-          fontFamily: "Inter Variable",
+          fontFamily: "var(--gf-font)",
           background: "var(--gf-bg)",
           padding: 16,
         }}
       >
-        <PageHeader
+        <button className="secondary" onClick={toggle}>{theme === "light" ? "Тёмная тема" : "Светлая тема"}</button>
+      <PageHeader
           title="Компоненты Graphflow"
-          description="Эталон поведения и оформления v1"
+          description="Эталон поведения и оформления v3"
         />
         <Card>
           <h2>Состояния</h2>
@@ -99,7 +102,7 @@ function Catalog() {
   );
 }
 createRoot(document.getElementById("root")!).render(
-  <ConfirmProvider>
+  <ProductThemeProvider><ConfirmProvider>
     <Catalog />
-  </ConfirmProvider>,
+  </ConfirmProvider></ProductThemeProvider>,
 );

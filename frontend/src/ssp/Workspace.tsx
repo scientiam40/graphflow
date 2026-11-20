@@ -1,6 +1,8 @@
 import {Field as UIField} from "../ui";
 import {Table} from "../ui";
 import {PageHeader} from "../ui";
+import {ProductThemeProvider, useProductTheme} from "../ui/ProductTheme";
+import {ProductIcon} from "../ui/ProductIcon";
 import { KsuModeler } from "./KsuModeler";
 import { readCaseRoute } from "../modules/pp719/routes";
 import { groupNavigation } from "./navigation";
@@ -210,13 +212,15 @@ function Modal({
 }
 export function Workspace() {
   return (
-    <ConfirmProvider>
+    <ProductThemeProvider><ConfirmProvider>
       <WorkspaceContent />
-    </ConfirmProvider>
+    </ConfirmProvider></ProductThemeProvider>
   );
 }
 function WorkspaceContent() {
   const ask = useConfirm();
+  const {theme, toggle: toggleTheme} = useProductTheme();
+  const [navCollapsed, setNavCollapsed] = useState(false);
   const [account, setAccount] = useState<User | null>(null);
   const [ready, setReady] = useState(false);
   const [localAdmin, setLocalAdmin] = useState(false);
@@ -595,8 +599,11 @@ function WorkspaceContent() {
   const titles = TITLES;
   return (
     <div
-      className={`workspace studio-shell ${menu ? "menu-open" : ""} ${page === "processes" ? "process-page" : ""}`}
+      className={`workspace studio-shell ${menu ? "menu-open" : ""} ${navCollapsed ? "nav-collapsed" : ""} ${page === "processes" ? "process-page" : ""}`}
     >
+      <nav className="gf-product-rail" aria-label="Рабочие области">
+        {[["organization", "Компания"], ["execution", "Стратегия"], ["processes", "Процессы"], ["pp719", "719"]].filter(([key]) => visibleNav.some(n => n[0] === key)).map(([key, label]) => <button key={key} aria-label={`Рабочая область: ${label}`} aria-pressed={page === key} onClick={() => {void navigate(key);}}><ProductIcon name={key}/><span>{label}</span></button>)}
+      </nav>
       <aside className="sidebar">
         <button className="navigation-close" onClick={() => setMenu(false)}>Закрыть меню</button>
         <Brand />
@@ -633,14 +640,14 @@ function WorkspaceContent() {
         <nav aria-label="Разделы Graphflow">
           {groupNavigation(visibleNav).map(group => <section className="navigation-group" key={group.title} aria-label={group.title}>
           <h2>{group.title}</h2>
-          {group.items.map(([key, label, path]) => (
+          {group.items.map(([key, label]) => (
             <button
               key={key}
               className={page === key ? "active" : ""}
               aria-current={page === key ? "page" : undefined}
               onClick={() => navigate(key)}
             >
-              <Icon path={path} />
+              <ProductIcon name={key} />
               <span>{label}</span>
             </button>
           ))}
@@ -649,7 +656,7 @@ function WorkspaceContent() {
         <div className="sidebar-bottom">
           <div className="local-status">
             <i />
-            Локальный прототип
+            Graphflow
           </div>
           <button
             className="user-card"
@@ -673,17 +680,19 @@ function WorkspaceContent() {
           <button
             className="mobile-menu icon-button"
             aria-label="Меню"
-            aria-expanded={menu}
-            onClick={() => setMenu(!menu)}
+            aria-expanded={window.matchMedia("(max-width: 960px)").matches ? menu : !navCollapsed}
+            onClick={() => window.matchMedia("(max-width: 960px)").matches ? setMenu(!menu) : setNavCollapsed(!navCollapsed)}
           >
-            <Icon path="M4 6h16M4 12h16M4 18h16" />
+            <ProductIcon name="menu" />
           </button>
           <div className="breadcrumb">
+            <span className="gf-wordmark">Graphflow</span><span>/</span>
             {data.company.name}
             <span>/</span>
             <strong>{NAV.find((n) => n[0] === page)?.[1]}</strong>
           </div>
           <div className="topbar-right">
+            <button className="gf-theme-toggle" onClick={toggleTheme} aria-label={theme === "light" ? "Включить тёмную тему" : "Включить светлую тему"}>{theme === "light" ? "Тёмная тема" : "Светлая тема"}</button>
             <span className="saved">
               <i />
               {page === "pp719" || page === "consulting" || page === "diagnosis" || page === "choice" || ["execution", "acceptance", "organization", "implementation", "governance", "shared719"].includes(page) || (page === "company" && companyRequisites) ? "Изменения сохраняются в карточках" : dirty ? "Есть изменения" : "Данные сохранены"}

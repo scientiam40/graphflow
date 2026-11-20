@@ -1,7 +1,8 @@
 import {Field as UIField} from "../ui";
 import {StatePanel} from "../ui";
 import {DataTable, StatusBadge} from "../ui";
-import {useEffect, useState, type FormEvent} from "react";
+import {useEffect, useRef, useState, type FormEvent} from "react";
+import {ObjectPanel} from "../ui/ObjectPanel";
 import {api, id, type Item} from "./model";
 import {useConfirm} from "./Confirm";
 import "./consulting.css";
@@ -25,6 +26,9 @@ export function StrategyDelivery({projectId, modelRevision, onOpen, onTask, onOb
   onTask: (item?: Item) => void; onObservation: (metric: string, period: string) => void;
 }) {
   const ask = useConfirm();
+  const sending = useRef(false);
+  const [selected, setSelected] = useState("");
+  const [query, setQuery] = useState("");
   const [saved, setSaved] = useState<Delivery | null>(null);
   const [draft, setDraft] = useState<Payload | null>(null);
   const [busy, setBusy] = useState(false);
@@ -55,14 +59,16 @@ export function StrategyDelivery({projectId, modelRevision, onOpen, onTask, onOb
     setSaved(null); setDraft(null); setMessage(""); setRetry(n => n + 1);
   }
   async function command(action: "save" | "close", reviewId?: string) {
-    if (!saved || !draft) return;
+    if (!saved || !draft || sending.current) return;
     if (action === "close" && !(await ask("Закрыть обзор? Итог, объяснения и решения будут зафиксированы без возможности правки; исходные показатели и задачи останутся доступны для работы.", "Закрыть обзор"))) return;
+    if (sending.current) return;
+    sending.current = true;
     setBusy(true); setError(""); setMessage("");
     try {
       const next = await api<Delivery>(path, {action, version: saved.version, payload: draft,
         review_id: reviewId, context: reviewId ? saved.reviews[reviewId]?.context : undefined}, "PUT");
       setSaved(next); setDraft(next.payload); setMessage(action === "close" ? "Обзор закрыт. Снимок данных и решений сохранён." : "План исполнения сохранён.");
-    } catch (e) {setError((e as Error).message);} finally {setBusy(false);}
+    } catch (e) {setError((e as Error).message);} finally {sending.current = false; setBusy(false);}
   }
   async function loadSnapshot(reviewId: string) {
     if (snapshots[reviewId]) return;
@@ -94,19 +100,20 @@ export function StrategyDelivery({projectId, modelRevision, onOpen, onTask, onOb
     ]}/>;
   }
   function submit(e: FormEvent) {e.preventDefault(); void command("save");}
-  return <div className="consulting-workspace">
-    <section className="panel access-panel"><span className="eyebrow">ИСПОЛНЕНИЕ СТРАТЕГИИ</span><h2>От инициатив к управленческим решениям</h2><p className="muted">Задачи, цели и факты используются из общей модели ССП. Выполнение задач не равно достижению бизнес-результата. Обзор фиксирует показатели конкретного месяца и решения команды.</p>
+  return <div className="consulting-workspace gf-execution">
+    <section className="panel access-panel gf-execution-intro"><h2>От инициатив к управленческим решениям</h2><p className="muted">Назначайте ответственных и сроки, связывайте инициативы с целями. Результат подтверждается показателями и решениями обзоров.</p>
       <p role="status" className="consulting-state">{dirty ? "Есть несохранённые изменения" : "План исполнения сохранён"}</p>
       <div className="consulting-actions"><button className="secondary" onClick={() => onOpen("choice")}>Стратегическое решение</button><button className="secondary" onClick={() => onOpen("strategy")}>Цели и показатели</button><button className="secondary" disabled={busy} onClick={() => void refresh()}>Обновить данные</button></div>
       {error && <p role="alert" className="form-error">{error}</p>}
     </section>
-    <section className="panel access-panel"><h2>Задачи исполнения</h2><p className="muted">Перед редактированием задач и фактов сохраните черновик плана. Для завершения задачи укажите подтверждение результата в её карточке.</p>
-      <div className="delivery-task-list">{saved.actions.map(task => <button key={task.id} className="secondary" disabled={busy || dirty} onClick={() => onTask(task)}>{String(task.name)} · {task.status === "done" ? "Завершено" : task.status === "doing" ? "В работе" : "Запланировано"}</button>)}</div>
-      {!readOnly && <button className="primary" disabled={taskDisabled} onClick={() => onTask()}>Создать задачу</button>}
-    </section>
     <form onSubmit={submit} className="consulting-workspace">
       <section className="panel access-panel"><h2>Портфель инициатив</h2><p className="muted">Ресурсы описываются командой; бюджет плановый, в рублях. Загрузка сотрудников и согласование ресурсов доступны в разделе «Контроль исполнения».</p>
-        {draft.initiatives.map(item => <fieldset className="diagnosis-editor choice-option" disabled={disabled} key={item.id}><legend>{item.name || "Новая инициатива"}</legend>
+        <div className="gf-master-detail"><div className="gf-master-list">
+          <div className="gf-list-toolbar"><UIField label="Поиск инициатив"><input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Название, ответственный или срок"/></UIField></div>
+          <div role="group" aria-label="Инициативы стратегии">{draft.initiatives.filter(item => `${item.name} ${saved.people.find(p => p.id === item.owner_id)?.name || ""} ${item.due}`.toLocaleLowerCase("ru").includes(query.toLocaleLowerCase("ru"))).map(item => <button className="gf-initiative-row" type="button" key={item.id} aria-pressed={selected === item.id} onClick={() => setSelected(item.id)}><span><strong>{item.name || "Новая инициатива"}</strong><small>{String(saved.people.find(p => p.id === item.owner_id)?.name || "Не назначен")}</small></span><span>{item.due ? new Date(item.due + "T12:00:00").toLocaleDateString("ru-RU") : "Без срока"}</span></button>)}</div>
+          {!draft.initiatives.length && <StatePanel kind="empty" title="Инициатив пока нет">Добавьте инициативу, свяжите её с целью и назначьте ответственного.</StatePanel>}
+          {!!draft.initiatives.length && !draft.initiatives.some(item => `${item.name} ${saved.people.find(p => p.id === item.owner_id)?.name || ""} ${item.due}`.toLocaleLowerCase("ru").includes(query.toLocaleLowerCase("ru"))) && <p className="muted">По этому запросу ничего не найдено. Измените поиск.</p>}
+        </div>{draft.initiatives.filter(item => item.id === selected).map(item => <ObjectPanel key={item.id} objectId={item.id} title={item.name || "Новая инициатива"} onClose={() => setSelected("")}><fieldset className="diagnosis-editor choice-option" disabled={disabled}><legend>Данные инициативы</legend>
           <UIField label="Название инициативы" ><input value={item.name} maxLength={5000} onChange={e => changeInitiative(item, {name: e.target.value})} /></UIField>{ownerSelect(item.owner_id, owner_id => changeInitiative(item, {owner_id}))}
           <UIField label="Срок инициативы" ><input type="date" value={item.due} onChange={e => changeInitiative(item, {due: e.target.value})} /></UIField><UIField label="Плановый бюджет, ₽" ><input type="number" min="0" max="1000000000000000" step="0.01" value={item.budget} onChange={e => changeInitiative(item, {budget: Number(e.target.value)})} /></UIField>
           <UIField label="Необходимые ресурсы" ><textarea rows={2} value={item.resources} maxLength={5000} onChange={e => changeInitiative(item, {resources: e.target.value})} /></UIField><UIField label="Ожидаемый бизнес-эффект" ><textarea rows={3} value={item.result} maxLength={5000} onChange={e => changeInitiative(item, {result: e.target.value})} /></UIField>
@@ -116,8 +123,8 @@ export function StrategyDelivery({projectId, modelRevision, onOpen, onTask, onOb
           {!dirty && saved.portfolio[item.id] && <p role="status">Задач выполнено: {saved.portfolio[item.id].done} из {saved.portfolio[item.id].total} · {saved.portfolio[item.id].percent === null ? "Задачи не назначены" : `${saved.portfolio[item.id].percent}%`}{saved.portfolio[item.id].blocked ? " · Есть незавершённые предпосылки" : ""}. Бизнес-эффект оценивается отдельно по KPI.</p>}
           {!dirty && saved.initiative_issues[item.id]?.map(issue => <p className="muted" key={issue}>{issue}</p>)}
           <button type="button" className="secondary" onClick={() => change({initiatives: draft.initiatives.filter(i => i.id !== item.id).map(i => ({...i, depends_on: i.depends_on.filter(key => key !== item.id)}))})}>Убрать инициативу из плана</button>
-        </fieldset>)}
-        {!readOnly && <button type="button" className="secondary" disabled={busy || draft.initiatives.length >= 200} onClick={() => change({initiatives: [...draft.initiatives, {id: id(), name: "", owner_id: "", due: "", budget: 0, resources: "", result: "", goal_ids: [], action_ids: [], depends_on: []}]})}>Добавить инициативу</button>}
+        </fieldset></ObjectPanel>)}</div>
+        {!readOnly && <button type="button" className="secondary" disabled={busy || draft.initiatives.length >= 200} onClick={() => {const key = id(); change({initiatives: [...draft.initiatives, {id: key, name: "", owner_id: "", due: "", budget: 0, resources: "", result: "", goal_ids: [], action_ids: [], depends_on: []}]}); setQuery(""); setSelected(key);}}>Добавить инициативу</button>}
       </section>
       <section className="panel access-panel"><h2>Управленческие обзоры</h2><p className="muted">Один обзор на месяц. Закрытие фиксирует встречу и её данные; поручения могут оставаться в работе. Это не блокировка ввода новых фактов в ССП.</p>
         {draft.reviews.map(review => {const info = saved.reviews[review.id]; const frozen = snapshots[review.id]; return <article className="choice-option" key={review.id}>
@@ -147,8 +154,13 @@ export function StrategyDelivery({projectId, modelRevision, onOpen, onTask, onOb
         </article>;})}
         {!readOnly && <button type="button" className="secondary" disabled={busy || draft.reviews.length >= 200} onClick={() => change({reviews: [...draft.reviews, {id: id(), period: "", summary: "", explanations: {}, decisions: []}]})}>Добавить управленческий обзор</button>}
       </section>
-      {!readOnly && <section className="panel access-panel"><div className="consulting-actions"><button className="primary" disabled={busy || !dirty}>Сохранить план исполнения</button><button type="button" className="secondary" disabled={busy || !dirty} onClick={() => {setDraft(saved.payload); setError(""); setMessage("");}}>Сбросить изменения</button></div>{message && <p role="status">{message}</p>}</section>}
+      {!readOnly && <section className="gf-save-bar"><div className="consulting-actions"><button className="primary" disabled={busy || !dirty}>Сохранить план исполнения</button><button type="button" className="secondary" disabled={busy || !dirty} onClick={() => {setDraft(saved.payload); setError(""); setMessage("");}}>Сбросить изменения</button></div>{message && <p role="status">{message}</p>}</section>}
     </form>
+    <section className="panel access-panel"><h2>Задачи исполнения</h2><p className="muted">Перед редактированием задач и фактов сохраните черновик плана. Для завершения задачи укажите подтверждение результата в её карточке.</p>
+      <div className="delivery-task-list">{saved.actions.map(task => <button key={task.id} className="secondary" disabled={busy || dirty} onClick={() => onTask(task)}>{String(task.name)} · {task.status === "done" ? "Завершено" : task.status === "doing" ? "В работе" : "Запланировано"}</button>)}</div>
+      {!readOnly && <button className="primary" disabled={taskDisabled} onClick={() => onTask()}>Создать задачу</button>}
+    </section>
+
     <section className="panel access-panel"><h2>Поручения, требующие контроля</h2>{!saved.pending.length && <p className="muted">Нет поручений без проверки исполнения и эффекта.</p>}{saved.pending.map(d => <article className="delivery-pending" key={d.reference}><strong>{d.name}</strong><p>Обзор {d.period} · срок {d.due} · {d.task_status === "missing" ? "Связанная задача недоступна" : d.task_status === "doing" ? "В работе" : d.task_status === "done" ? "Задача завершена — оцените бизнес-эффект на обзоре" : "Запланировано"}</p>{saved.actions.find(a => a.id === d.action_id) && <button className="secondary" disabled={busy || dirty} onClick={() => onTask(saved.actions.find(a => a.id === d.action_id))}>Открыть задачу поручения</button>}
       {!readOnly && <div className="diagnosis-editor"><UIField label="Обзор для проверки поручения" ><select disabled={busy} value={followupTargets[d.reference] || ""} onChange={e => setFollowupTargets(current => ({...current, [d.reference]: e.target.value}))}><option value="">Выберите открытый обзор</option>{draft.reviews.filter(r => !saved.reviews[r.id]?.closed).map(r => <option key={r.id} value={r.id}>{r.period || "Обзор без месяца"}</option>)}</select></UIField><button className="secondary" disabled={busy || !followupTargets[d.reference]} onClick={() => {
         const review = draft.reviews.find(r => r.id === followupTargets[d.reference] && !saved.reviews[r.id]?.closed);

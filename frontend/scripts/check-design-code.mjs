@@ -31,7 +31,7 @@ for (const id of rules)
     spec.includes(`| ${id} |`),
     `${id}: missing specification and examples`,
   );
-for (const file of ["index.tsx", "design-code.css"]) {
+for (const file of ["index.tsx", "design-code.css", "product.css", "ProductTheme.tsx", "ProductIcon.tsx", "ObjectPanel.tsx"]) {
   const source = readFileSync(
     new URL(`../src/ui/${file}`, import.meta.url),
     "utf8",
@@ -47,6 +47,9 @@ for (const [file, component] of [
   ["ssp/StrategyDelivery.tsx", "DataTable"],
   ["ssp/LifecycleWorkspace.tsx", "StatusBadge"],
   ["modules/pp719/main.tsx", "Table"],
+  ["ssp/Workspace.tsx", "ProductThemeProvider"],
+  ["ssp/StrategyDelivery.tsx", "ObjectPanel"],
+  ["modules/pp719/main.tsx", "useProductTheme"],
 ]) {
   assert(
     readFileSync(new URL(`../src/${file}`, import.meta.url), "utf8").includes(
