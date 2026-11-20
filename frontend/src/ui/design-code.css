@@ -140,7 +140,7 @@
   top: -100px;
   z-index: 10000;
   background: var(--gf-accent);
-  color: var(--gf-text);
+  color: var(--gf-on-accent);
   padding: 12px;
 }
 .gf-skip:focus {

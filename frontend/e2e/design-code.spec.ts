@@ -246,7 +246,7 @@ test("TABLE-02 monthly KPI search and state filter combine and reset", async ({
       { exact: true },
     ),
   ).toBeVisible();
-  await page.getByRole("searchbox").fill("нет такого показателя");
+  await page.getByRole("searchbox", {name: "Поиск в таблице «План и факт показателей»"}).fill("нет такого показателя");
   await expect(
     page.getByText("По вашему запросу ничего не найдено"),
   ).toBeVisible();

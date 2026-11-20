@@ -5,6 +5,9 @@
 
 | Компонент | Контракт и пример | Состояния и использование |
 |---|---|---|
+| ProductThemeProvider | theme / toggle, localStorage с безопасным резервом | Обе темы всей оболочки, включая Gravity 719; системная тема при первом запуске |
+| ProductIcon | name, монохромный реестр SVG | Общая геометрия навигации, currentColor, без сетевой зависимости |
+| ObjectPanel | title, objectId, onClose, actions, children | Карточка рядом со списком; фокус заголовка, Escape и возврат к строке; закрытие не теряет черновик |
 | PageHeader | title, description, children: действия | Заголовок оболочки всех разделов ССП |
 | ActionBar | children | Перенос действий при узкой ширине; WorkStatus, каталог |
 | Card | HTML-атрибуты, children | Результаты, внедрения, общие записи, контроль и связи 719 |

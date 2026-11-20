@@ -1,4 +1,5 @@
 import {Table} from "../../ui";
+import {useProductTheme} from "../../ui/ProductTheme";
 import { Administration, InvitationAccept } from "./Administration";
 import { SystemStatus } from "./SystemStatus";
 import {caseHash, readCaseRoute} from "./routes";
@@ -958,7 +959,8 @@ function Pagination({
   );
 }
 export function PP719Workspace({onOpenAccess, onOpenCompany, onOpenRelations, projectId}: {onOpenAccess: () => void; onOpenCompany: () => void; onOpenRelations: (caseId?:string) => void; projectId: string}) {
+  const {theme} = useProductTheme();
   return <section className="pp719-module" aria-label="Подготовка продукции по ПП №719">
-    <ThemeProvider theme="light"><App projectId={projectId} onOpenRelations={onOpenRelations} onOpenCompany={onOpenCompany} onOpenAccess={onOpenAccess} /></ThemeProvider>
+    <ThemeProvider theme={theme}><App projectId={projectId} onOpenRelations={onOpenRelations} onOpenCompany={onOpenCompany} onOpenAccess={onOpenAccess} /></ThemeProvider>
   </section>;
 }

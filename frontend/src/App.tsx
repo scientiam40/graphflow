@@ -2,6 +2,7 @@ import React, { lazy, Suspense, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Workspace } from "./ssp/Workspace";
 import "./ssp/workspace.css";
+import "./ui/product.css";
 
 const apiBaseUrl =
   import.meta.env.VITE_GRAPH_API_URL ||
