@@ -1,3 +1,6 @@
+import {Field as UIField} from "../ui";
+import {StatePanel} from "../ui";
+import {Card, StatusBadge} from "../ui";
 import {useEffect, useState} from "react";
 import {id, type Item, type Project} from "./model";
 import {request, type Case, type Page} from "../modules/pp719/api";
@@ -19,10 +22,10 @@ export function AcceptanceWorkspace({projectId}: {projectId: string}) {
   </div>;}
   return <div className="consulting-workspace"><section className="panel access-panel"><h2>Приёмка результатов консалтинга</h2>
     <p className="muted">Выберите реального представителя заказчика среди участников проекта. Только назначенная учётная запись принимает или возвращает результат. При передаче фиксируется версия модели проекта.</p>
-    <WorkStatus work={w}/>{!v ? <p role="status">Загружаем результаты…</p> : <div key={w.epoch}>
+    <WorkStatus work={w}/>{!v ? (w.error ? null : <StatePanel kind="loading" title="Загружаем результаты…"/>) : <div key={w.epoch}>
       {edit && <details><summary>Добавить результат</summary><WorkForm work={w} id="new" action="Создать результат" hidden={{action:"create"}}>{fields()}</WorkForm></details>}
-      {!v.items.length && <p>Результатов на приёмке пока нет.</p>}
-      {v.items.map(item => <article className="work-card" key={item.id}><h3>{item.payload.name}</h3><p role="status">{statuses[item.status]} · версия {item.version}</p>
+      {!v.items.length && <StatePanel kind="empty" title="Результатов на приёмке пока нет.">{v.role==="viewer"?"Ожидайте передачи результата консультантом или обратитесь к руководителю проекта.":"Откройте «Добавить результат», укажите содержание, критерии и представителя заказчика."}</StatePanel>}
+      {v.items.map(item => <Card className="work-card" key={item.id}><h3>{item.payload.name}</h3><p role="status"><StatusBadge status={item.status} label={statuses[item.status]}/> · версия {item.version}</p>
         <p className="preserve-lines">{item.payload.content}</p><p><strong>Критерии:</strong> {item.payload.criteria}</p><p>Заказчик: {v.reviewers.find(r => r.id === item.payload.reviewer_id)?.name || "Доступ представителя отозван"}</p>
         {edit && ["draft", "returned"].includes(item.status) && <details><summary>Доработать результат</summary><WorkForm key={item.version} work={w} id={`edit-${item.id}`} action="Сохранить доработку" hidden={{action:"revise", id:item.id, version:item.version}}>{fields(item)}</WorkForm></details>}
         {edit && item.status === "draft" && <button className="primary" disabled={w.busy} onClick={() => void w.execute({action:"submit", id:item.id, version:item.version})}>Передать заказчику</button>}
@@ -31,7 +34,7 @@ export function AcceptanceWorkspace({projectId}: {projectId: string}) {
           <TextField name="note" label="Замечание или основание решения" type="textarea"/>
         </WorkForm>}
         <details><summary>Версии и решения ({item.history.length})</summary>{item.history.map(e => <section key={e.version} className="work-history"><strong>Версия {e.version} · {actions[e.action]}</strong><p>{e.actor} · <Timestamp value={e.at}/></p>{e.note && <p>{e.note}</p>}<p>{e.snapshot.payload.content}</p><p>Критерии: {e.snapshot.payload.criteria}</p></section>)}</details>
-      </article>)}
+      </Card>)}
     </div>}
   </section></div>;
 }
@@ -61,7 +64,7 @@ export function ImplementationWorkspace({projectId, onProject, onOpen}: {project
   return <div className="consulting-workspace"><section className="panel access-panel"><h2>Внедрение целевой модели процессов</h2>
     <p className="muted">Выберите целевой вариант и задачи из связанной инициативы. После начала модель фиксируется. Публикация доступна руководителю после приёмки выполнения всех задач. Прежние схемы сохраняются в истории, действующая схема заменяется блок-схемой целевой модели.</p>
     <button className="secondary" onClick={() => onOpen("processes")}>Открыть моделирование процессов</button> <button className="secondary" onClick={() => onOpen("execution")}>Открыть инициативы и задачи</button>
-    <WorkStatus work={w}/>{!v ? <p role="status">Загружаем внедрения…</p> : <div key={w.epoch}>
+    <WorkStatus work={w}/>{!v ? (w.error ? null : <StatePanel kind="loading" title="Загружаем внедрения…"/>) : <div key={w.epoch}>
       {v.role !== "viewer" && <details><summary>Подготовить целевой вариант процесса</summary><WorkForm work={w} id="scenario" action="Создать целевой вариант" hidden={{action:"scenario",revision:v.revision}}><SelectField name="process_id" label="Исходный процесс" items={v.processes}/><TextField name="name" label="Название целевого варианта"/><SelectField name="diagram_id" label="Исходная сохранённая схема" items={v.diagrams} required={false}/><p className="muted">Блок-схему или межфункциональную схему можно взять за основу шагов. Если шаги уже описаны, оставьте выбор пустым. Остальные нотации автоматически не преобразуются.</p></WorkForm>
         {v.scenarios.map(s=><details key={s.id}><summary>{String(s.name)} · редактировать шаги и переходы</summary><TargetEditor key={`${s.id}-${v.revision}`} work={w} v={v} scenario={s}/><button disabled={w.busy} className="secondary" onClick={()=>void w.execute({action:"plan",scenario_id:s.id,revision:v.revision})}>Сформировать задачи изменений</button></details>)}
       </details>}
@@ -69,8 +72,8 @@ export function ImplementationWorkspace({projectId, onProject, onOpen}: {project
         <div className="fields"><SelectField name="scenario_id" label="Целевой вариант" items={v.scenarios}/><SelectField name="owner_id" label="Ответственный за внедрение" items={v.people}/><SelectField name="initiative_id" label="Инициатива стратегии" items={v.initiatives}/><TextField name="criteria" label="Критерии приёмки внедрения" type="textarea"/></div>
         <fieldset><legend>Задачи внедрения из инициативы</legend>{v.actions.map(a => <label className="work-check" key={a.id}><input type="checkbox" name="action_ids" value={a.id}/>{String(a.name)} · {String(a.status)}</label>)}</fieldset>
       </WorkForm></details>}
-      {!v.items.length && <p>Внедрения ещё не предложены.</p>}
-      {v.items.map(item => <article className="work-card" key={item.id}><h3>{String(v.processes.find(p => p.id === item.payload.process_id)?.name || "Процесс удалён")}</h3><p role="status">{statuses[item.status]} · версия {item.version}</p><p>Критерии: {item.payload.criteria}</p><p>Ответственный: {String(v.people.find(p => p.id === item.payload.owner_id)?.name || "Отсутствует")}</p>
+      {!v.items.length && <StatePanel kind="empty" title="Внедрения ещё не предложены.">{v.role==="viewer"?"Обратитесь к руководителю проекта, чтобы уточнить план внедрения.":"Подготовьте целевой вариант, сформируйте задачи и включите их в инициативу перед предложением внедрения."}</StatePanel>}
+      {v.items.map(item => <Card className="work-card" key={item.id}><h3>{String(v.processes.find(p => p.id === item.payload.process_id)?.name || "Процесс удалён")}</h3><p role="status"><StatusBadge status={item.status} label={statuses[item.status]}/> · версия {item.version}</p><p>Критерии: {item.payload.criteria}</p><p>Ответственный: {String(v.people.find(p => p.id === item.payload.owner_id)?.name || "Отсутствует")}</p>
         <ul>{item.payload.action_ids.map(id => <li key={id}>{String(v.actions.find(a => a.id === id)?.name || "Задача удалена")} · {String(v.actions.find(a => a.id === id)?.status || "нет")}</li>)}</ul>
         {item.status === "proposed" && v.role !== "viewer" && <button disabled={w.busy} onClick={() => void w.execute({action:"start",id:item.id,version:item.version})}>Начать внедрение</button>}
         {item.status === "implementing" && v.role === "admin" && <WorkForm work={w} id={`verify-${item.id}`} action="Принять внедрение" hidden={{action:"verify",id:item.id,version:item.version}}><TextField name="evidence" label="Подтверждение выполнения критериев" type="textarea"/></WorkForm>}
@@ -79,7 +82,7 @@ export function ImplementationWorkspace({projectId, onProject, onOpen}: {project
         <details><summary>Зафиксированная целевая модель</summary><ol>{item.payload.target.process_steps.map(s => <li key={s.id}>{String(s.name)} · {String(s.description || "")}</li>)}</ol></details>
         {item.payload.previous_model && <details><summary>Предыдущая действующая модель</summary><ol>{item.payload.previous_model.process_steps.map(s => <li key={s.id}>{String(s.name)} · {String(s.description || "")}</li>)}</ol><button className="secondary" onClick={() => {const url=URL.createObjectURL(new Blob([JSON.stringify(item.payload.previous_model,null,2)],{type:"application/json"})); const a=document.createElement("a"); a.href=url; a.download="previous-process.json"; a.click(); setTimeout(() => URL.revokeObjectURL(url),1000);}}>Скачать архив предыдущей модели и схем</button></details>}
         <details><summary>История внедрения</summary>{item.history.map(e => <p key={e.version}>{actions[e.action]} · {e.actor} · <Timestamp value={e.at}/></p>)}</details>
-      </article>)}
+      </Card>)}
     </div>}
   </section></div>;
 }
@@ -95,18 +98,18 @@ export function Shared719Workspace({projectId, onOpen}: {projectId: string; onOp
   async function loadCases(next: number) {try {const result=await request<Page<Case>>(`/719/api/cases?page=${next}`,{headers:{"X-Graphflow-Project":projectId}}); setCases(result.items); setCount(result.count); setPage(next); setError("");} catch(e) {setError((e as Error).message);}}
   const v = w.value;
   return <div className="consulting-workspace"><section className="panel access-panel"><h2>Связи с модулем 719</h2><p className="muted">Связываются существующие дела текущей организации. Компания и пользователь определяются общим входом Graphflow. Копии дел и отдельные учётные записи не создаются.</p><WorkStatus work={w}/>{error && <p role="alert">{error}</p>}
-    {!v ? <p role="status">Загружаем связи…</p> : <div key={w.epoch}>
+    {!v ? (w.error ? null : <StatePanel kind="loading" title="Загружаем связи…"/>) : <div key={w.epoch}>
       {v.role !== "viewer" && <><button className="secondary" disabled={w.busy} onClick={() => void loadCases(1)}>Загрузить дела 719</button>{count > 25 && <div><button disabled={page <= 1} onClick={() => void loadCases(page-1)}>Предыдущие дела</button> Страница {page} <button disabled={page*25 >= count} onClick={() => void loadCases(page+1)}>Следующие дела</button></div>}
         <WorkForm work={w} id="new" action="Связать с делом" hidden={{action:"link",object_kind:kind}}>
           <SelectField name="case_id" label="Дело 719" items={cases.map(c => ({id:c.id,name:c.title}))}/>
-          <label>Тип объекта<select value={kind} onChange={e => setKind(e.target.value as typeof kind)}><option value="processes">Процесс</option><option value="initiatives">Инициатива</option></select></label>
+          <UIField label="Тип объекта" ><select value={kind} onChange={e => setKind(e.target.value as typeof kind)}><option value="processes">Процесс</option><option value="initiatives">Инициатива</option></select></UIField>
           <SelectField key={kind} name="object_id" label="Объект Graphflow" items={v[kind]}/>
         </WorkForm></>}
-      {!v.items.length && <p>Связанных дел пока нет.</p>}
-      {v.items.filter(i=>!location.hash.split("/")[1] || i.case_id===location.hash.split("/")[1]).map(i => <article className="work-card" key={i.id}><h3>{i.title}</h3><p>{i.object_kind === "processes" ? "Процесс" : "Инициатива"}: {String(v[i.object_kind].find(x => x.id === i.object_id)?.name || "Объект удалён")}</p><p className="muted">Доступ к делу проверен: <Timestamp value={i.verified_at}/></p>
+      {!v.items.length && <StatePanel kind="empty" title="Связанных дел пока нет.">{v.role==="viewer"?"Связи может добавить участник проекта с правом редактирования.":"Загрузите существующие дела 719 и выберите процесс или инициативу для связи."}</StatePanel>}
+      {v.items.filter(i=>!location.hash.split("/")[1] || i.case_id===location.hash.split("/")[1]).map(i => <Card className="work-card" key={i.id}><h3>{i.title}</h3><p>{i.object_kind === "processes" ? "Процесс" : "Инициатива"}: {String(v[i.object_kind].find(x => x.id === i.object_id)?.name || "Объект удалён")}</p><p className="muted">Доступ к делу проверен: <Timestamp value={i.verified_at}/></p>
         <button onClick={() => onOpen(`pp719/cases/${i.case_id}/overview?project=${projectId}`)}>Открыть дело 719</button> <button className="secondary" onClick={() => onOpen(i.object_kind === "processes" ? `processes/${i.object_id}` : "execution")}>Открыть {i.object_kind === "processes" ? "процесс" : "инициативы"}</button>
         {v.role !== "viewer" && <button className="secondary" disabled={w.busy} onClick={() => void w.execute({action:"unlink",id:i.id,version:i.version})}>Убрать связь</button>}
-      </article>)}
+      </Card>)}
     </div>}
   </section></div>;
 }

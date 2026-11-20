@@ -1,3 +1,4 @@
+import {Field as UIField} from "../ui";
 import {
   useEffect,
   useMemo,
@@ -455,9 +456,7 @@ export function ProcessWorkspace({
         </p>
       )}
       <div className="process-picker">
-        <label>
-          Процесс
-          <select
+        <UIField label="Процесс" ><select
             aria-label="Выбрать процесс"
             value={processId}
             disabled={busy}
@@ -474,8 +473,7 @@ export function ProcessWorkspace({
                 {str(p, "name")}
               </option>
             ))}
-          </select>
-        </label>
+          </select></UIField>
         {canEdit && (
           <button
             className="secondary small"
@@ -742,9 +740,7 @@ export function ProcessWorkspace({
                 )}
               </div>
               <div className="process-mobile-select">
-                <label>
-                  Выберите шаг
-                  <select
+                <UIField label="Выберите шаг" ><select
                     aria-label="Шаг процесса"
                     value={draft?.id || ""}
                     onChange={(e) => {
@@ -758,11 +754,8 @@ export function ProcessWorkspace({
                         {i + 1}. {str(s, "name")}
                       </option>
                     ))}
-                  </select>
-                </label>
-                <label>
-                  Переходы и условия
-                  <select
+                  </select></UIField>
+                <UIField label="Переходы и условия" ><select
                     aria-label="Переход процесса"
                     value={flow?.id || ""}
                     onChange={(e) => {
@@ -789,8 +782,7 @@ export function ProcessWorkspace({
                         {f.name ? " · " + f.name : ""}
                       </option>
                     ))}
-                  </select>
-                </label>
+                  </select></UIField>
                 <button
                   className="secondary small"
                   onClick={() => setMobileGraph(!mobileGraph)}

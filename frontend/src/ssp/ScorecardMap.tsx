@@ -1,3 +1,4 @@
+import {Field as UIField} from "../ui";
 import { useMemo, useState } from "react";
 import {
   ReactFlow,
@@ -327,14 +328,11 @@ export function ScorecardMap({
       {!focus ? (
         <>
           <div className="map-tools">
-            <label>
-              <input
+            <UIField label="Показывать показатели" ><input
                 type="checkbox"
                 checked={showMetrics}
                 onChange={(e) => setShowMetrics(e.target.checked)}
-              />
-              Показывать показатели
-            </label>
+              /></UIField>
             <small>
               Цели связаны сплошными стрелками, показатели пунктирными. Нажмите
               цель или перспективу, чтобы открыть детали.

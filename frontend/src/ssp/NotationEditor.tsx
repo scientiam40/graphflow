@@ -1,3 +1,4 @@
+import {Field as UIField} from "../ui";
 import { useEffect, useRef, useState } from "react";
 import {
   ReactFlow,
@@ -208,15 +209,12 @@ export function NotationEditor({
             }
           }}
         >
-          <label>
-            Название дорожки
-            <input
+          <UIField label="Название дорожки" required><input
               autoFocus
               value={laneName}
               onChange={(e) => setLaneName(e.target.value)}
               required
-            />
-          </label>
+            /></UIField>
           <button className="primary small">Добавить</button>
           <button
             type="button"
@@ -398,17 +396,12 @@ export function NotationEditor({
             <fieldset disabled={readOnly}>
               {node && (
                 <>
-                  <label>
-                    Название
-                    <textarea
+                  <UIField label="Название" ><textarea
                       value={node.data.label}
                       onChange={(e) => update({ label: e.target.value })}
                       rows={3}
-                    />
-                  </label>
-                  <label>
-                    Тип
-                    <select
+                    /></UIField>
+                  <UIField label="Тип" ><select
                       value={node.data.kind}
                       onChange={(e) => update({ kind: e.target.value })}
                     >
@@ -417,35 +410,26 @@ export function NotationEditor({
                           {label}
                         </option>
                       ))}
-                    </select>
-                  </label>
+                    </select></UIField>
                   {notation === "crossfunctional" && (
-                    <label>
-                      Дорожка
-                      <select
+                    <UIField label="Дорожка" ><select
                         value={node.data.lane || lanes[0]}
                         onChange={(e) => update({ lane: e.target.value })}
                       >
                         {lanes.map((l) => (
                           <option key={l}>{l}</option>
                         ))}
-                      </select>
-                    </label>
+                      </select></UIField>
                   )}
-                  <label>
-                    Описание
-                    <textarea
+                  <UIField label="Описание" ><textarea
                       value={node.data.description || ""}
                       onChange={(e) => update({ description: e.target.value })}
-                    />
-                  </label>
+                    /></UIField>
                 </>
               )}
               {edge && (
                 <>
-                  <label>
-                    Подпись
-                    <input
+                  <UIField label="Подпись" ><input
                       value={edge.label || ""}
                       onChange={(e) =>
                         onChange({
@@ -457,12 +441,9 @@ export function NotationEditor({
                           ),
                         })
                       }
-                    />
-                  </label>
+                    /></UIField>
                   {notation === "idef0" && (
-                    <label>
-                      Тип потока
-                      <select
+                    <UIField label="Тип потока" ><select
                         value={edge.data?.relation || "input"}
                         onChange={(e) => {
                           const relation = e.target.value;
@@ -496,8 +477,7 @@ export function NotationEditor({
                             {label}
                           </option>
                         ))}
-                      </select>
-                    </label>
+                      </select></UIField>
                   )}
                 </>
               )}

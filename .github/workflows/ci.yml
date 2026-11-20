@@ -67,6 +67,7 @@ jobs:
 
       - name: Build frontend
         run: |
+          npm run check:design --prefix frontend
           npm run test --prefix frontend
           npm run build --prefix frontend
 
@@ -76,6 +77,13 @@ jobs:
 
       - name: Test browser scenarios
         run: npm run test:e2e --prefix frontend
+
+      - name: Preserve browser evidence
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-evidence
+          path: .runtime/ui-test-results
 
       - name: Validate Beget deployment
         run: |

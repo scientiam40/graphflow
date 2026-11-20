@@ -1,3 +1,5 @@
+import {Field as UIField} from "../ui";
+import {Table} from "../ui";
 import { useConfirm } from "./Confirm";
 import { useEffect, useState, type FormEvent } from "react";
 import { api, type Project, type User } from "./model";
@@ -72,20 +74,14 @@ export function NewProjectForm({
       </p>
       <form onSubmit={submit}>
         <div className="fields">
-          <label>Организация проекта<select name="organization_project" value={organization} onChange={e=>setOrganization(e.target.value)}><option value="">Новая отдельная организация</option>{organizations.filter(p=>p.role==="admin").map(p=><option key={p.id} value={p.id}>{p.name} · {p.engagement_name}</option>)}</select></label>
-          <label>
-            Компания
-            <input name="name" required={!organization} maxLength={180} disabled={!!organization} />
-          </label>
-          <label>
-            Название проекта
-            <input
+          <UIField label="Организация проекта" ><select name="organization_project" value={organization} onChange={e=>setOrganization(e.target.value)}><option value="">Новая отдельная организация</option>{organizations.filter(p=>p.role==="admin").map(p=><option key={p.id} value={p.id}>{p.name} · {p.engagement_name}</option>)}</select></UIField>
+          <UIField label="Компания" required={!organization}><input name="name" required={!organization} maxLength={180} disabled={!!organization} /></UIField>
+          <UIField label="Название проекта" required><input
               name="engagement_name"
               required
               maxLength={180}
               defaultValue="Внедрение ССП"
-            />
-          </label>
+            /></UIField>
         </div>
         <button className="primary" disabled={busy}>
           Создать проект
@@ -132,7 +128,7 @@ export function Accounts() {
         назначает руководитель каждого проекта.
       </p>
       <div className="table-scroll">
-        <table>
+        <Table>
           <thead>
             <tr>
               <th>Имя</th>
@@ -153,37 +149,25 @@ export function Accounts() {
               </tr>
             ))}
           </tbody>
-        </table>
+        </Table>
       </div>
       <details>
         <summary>Создать учётную запись</summary>
         <form onSubmit={create}>
           <div className="fields">
-            <label>
-              Имя
-              <input name="name" required />
-            </label>
-            <label>
-              Электронная почта
-              <input name="email" type="email" required />
-            </label>
-            <label>
-              Временный пароль
-              <input
+            <UIField label="Имя" required><input name="name" required /></UIField>
+            <UIField label="Электронная почта" required><input name="email" type="email" required /></UIField>
+            <UIField label="Временный пароль" required><input
                 name="password"
                 type="password"
                 required
                 minLength={10}
                 autoComplete="new-password"
-              />
-            </label>
-            <label>
-              Права в приложении
-              <select name="role" defaultValue="viewer">
+              /></UIField>
+            <UIField label="Права в приложении" ><select name="role" defaultValue="viewer">
                 <option value="viewer">Участник</option>
                 <option value="admin">Управление пользователями</option>
-              </select>
-            </label>
+              </select></UIField>
           </div>
           <p className="muted">
             Передайте данные для входа лично. Письмо с приглашением не
@@ -293,25 +277,19 @@ export function ProjectAccess({
         {info && (
           <form key={info.version} onSubmit={save}>
             <div className="fields">
-              <label>
-                Название проекта
-                <input
+              <UIField label="Название проекта" required><input
                   name="name"
                   required
                   maxLength={180}
                   defaultValue={info.name}
-                />
-              </label>
-              <label>
-                Этап работы
-                <select name="stage" defaultValue={info.stage}>
+                /></UIField>
+              <UIField label="Этап работы" ><select name="stage" defaultValue={info.stage}>
                   {Object.entries(projectStages).map(([key, label]) => (
                     <option value={key} key={key}>
                       {label}
                     </option>
                   ))}
-                </select>
-              </label>
+                </select></UIField>
             </div>
             <button className="primary" disabled={busy}>
               Сохранить проект
@@ -327,7 +305,7 @@ export function ProjectAccess({
           назначает доступ.
         </p>
         <div className="table-scroll">
-          <table>
+          <Table>
             <thead>
               <tr>
                 <th>Участник</th>
@@ -376,7 +354,7 @@ export function ProjectAccess({
                 </tr>
               ))}
             </tbody>
-          </table>
+          </Table>
         </div>
         <form
           onSubmit={(e) => {
@@ -390,20 +368,14 @@ export function ProjectAccess({
           }}
         >
           <div className="fields">
-            <label>
-              Электронная почта участника
-              <input name="email" type="email" required />
-            </label>
-            <label>
-              Роль в проекте
-              <select name="role" defaultValue="analyst">
+            <UIField label="Электронная почта участника" required><input name="email" type="email" required /></UIField>
+            <UIField label="Роль в проекте" ><select name="role" defaultValue="analyst">
                 {Object.entries(projectRoles).map(([r, label]) => (
                   <option key={r} value={r}>
                     {label}
                   </option>
                 ))}
-              </select>
-            </label>
+              </select></UIField>
           </div>
           <button className="primary" disabled={busy}>
             Добавить участника
@@ -418,7 +390,7 @@ export function ProjectAccess({
       <section className="panel access-panel" hidden={tab !== "history"}>
         <h2>История доступа</h2>
         <div className="table-scroll">
-          <table>
+          <Table>
             <thead>
               <tr>
                 <th>Дата</th>
@@ -452,7 +424,7 @@ export function ProjectAccess({
                 </tr>
               ))}
             </tbody>
-          </table>
+          </Table>
         </div>
       </section>
     </div>

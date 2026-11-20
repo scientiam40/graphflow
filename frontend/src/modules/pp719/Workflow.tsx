@@ -1,3 +1,4 @@
+import {Field as UIField} from "../../ui";
 import { useEffect, useRef, useState } from "react";
 import {
   Button,
@@ -650,30 +651,21 @@ export function Workflow({
                 !isCoordinator,
               )}
             </label>
-            <label>
-              Что и зачем
-              <textarea
+            <UIField label="Что и зачем" ><textarea
                 value={form.description || ""}
                 onChange={(e) => fields("description", e.target.value)}
                 disabled={!isCoordinator}
-              />
-            </label>
-            <label>
-              Условие завершения
-              <textarea
+              /></UIField>
+            <UIField label="Условие завершения" ><textarea
                 value={form.completion || ""}
                 onChange={(e) => fields("completion", e.target.value)}
                 disabled={!isCoordinator}
-              />
-            </label>
-            <label>
-              Нормативное основание или внутренняя рекомендация
-              <textarea
+              /></UIField>
+            <UIField label="Нормативное основание или внутренняя рекомендация" ><textarea
                 value={form.basis || ""}
                 onChange={(e) => fields("basis", e.target.value)}
                 disabled={!isCoordinator}
-              />
-            </label>
+              /></UIField>
             <label>
               Ответственный
               {one(
@@ -689,15 +681,12 @@ export function Workflow({
                 !isCoordinator,
               )}
             </label>
-            <label>
-              Плановый срок
-              <input
+            <UIField label="Плановый срок" ><input
                 type="date"
                 value={form.due_date || ""}
                 onChange={(e) => fields("due_date", e.target.value || null)}
                 disabled={!isCoordinator}
-              />
-            </label>
+              /></UIField>
             <label>
               <input
                 type="checkbox"
@@ -979,21 +968,15 @@ export function Workflow({
                 Номер, ссылка или иной идентификатор источника
                 <TextInput value={reference} onUpdate={setReference} />
               </label>
-              <label>
-                Дата события
-                <input
+              <UIField label="Дата события" ><input
                   type="datetime-local"
                   value={eventDate}
                   onChange={(e) => setEventDate(e.target.value)}
-                />
-              </label>
-              <label>
-                Содержание и подтверждение
-                <textarea
+                /></UIField>
+              <UIField label="Содержание и подтверждение" ><textarea
                   value={eventDetails}
                   onChange={(e) => setEventDetails(e.target.value)}
-                />
-              </label>
+                /></UIField>
               <Button
                 disabled={busy || !reference || !eventDetails || !eventDate}
                 onClick={async () => {
@@ -1070,23 +1053,17 @@ export function Workflow({
             проверку.
           </p>
           <label>Основание{one(route, routes, setRoute, !isCoordinator)}</label>
-          <label>
-            Обоснование и ссылки на применимые нормы
-            <textarea
+          <UIField label="Обоснование и ссылки на применимые нормы" ><textarea
               value={basis}
               onChange={(e) => setBasis(e.target.value)}
               disabled={!isCoordinator}
-            />
-          </label>
-          <label>
-            Планируемая дата подачи
-            <input
+            /></UIField>
+          <UIField label="Планируемая дата подачи" ><input
               type="date"
               value={targetDate}
               onChange={(e) => setTargetDate(e.target.value)}
               disabled={!isCoordinator}
-            />
-          </label>
+            /></UIField>
           {isCoordinator && (
             <>
               <Button

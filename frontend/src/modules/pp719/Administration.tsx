@@ -1,3 +1,4 @@
+import {Table} from "../../ui";
 import { useEffect, useState } from "react";
 import { Button, Select, Text, TextInput } from "@gravity-ui/uikit";
 import { request, type Organization, type Page, type Audit } from "./api";
@@ -161,7 +162,7 @@ export function Administration({
           </div>
         )}
         <div className="table-scroll">
-          <table>
+          <Table>
             <thead>
               <tr>
                 <th>Логин</th>
@@ -232,7 +233,7 @@ export function Administration({
                 </tr>
               ))}
             </tbody>
-          </table>
+          </Table>
         </div>
         <div className="admin-pagination">
           <Button

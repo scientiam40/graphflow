@@ -19,6 +19,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
     label: string;
   } | null>(null);
   const resolver = useRef<((value: boolean) => void) | null>(null);
+  const trigger = useRef<HTMLElement|null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     if (request) dialog.current?.showModal();
@@ -28,10 +29,12 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
     resolver.current?.(value);
     resolver.current = null;
     setRequest(null);
+    queueMicrotask(()=>trigger.current?.focus());
   }
   function ask(message: string, label = "Продолжить") {
     return new Promise<boolean>((resolve) => {
       if (resolver.current) resolver.current(false);
+      trigger.current=document.activeElement instanceof HTMLElement?document.activeElement:null;
       resolver.current = resolve;
       setRequest({ message, label });
     });
@@ -42,6 +45,8 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
       {request && (
         <dialog
           ref={dialog}
+          aria-labelledby="gf-confirm-title"
+          aria-describedby="gf-confirm-description"
           className="modal confirm-dialog"
           onCancel={(e) => {
             e.preventDefault();
@@ -49,11 +54,11 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
           }}
         >
           <header>
-            <h2>Подтверждение действия</h2>
+            <h2 id="gf-confirm-title">Подтверждение действия</h2>
           </header>
-          <p className="dialog-text">{request.message}</p>
+          <p className="dialog-text" id="gf-confirm-description">{request.message}</p>
           <div className="modal-actions">
-            <button className="secondary" onClick={() => finish(false)}>
+            <button autoFocus className="secondary" onClick={() => finish(false)}>
               Отмена
             </button>
             <button className="primary" onClick={() => finish(true)}>

@@ -1,3 +1,5 @@
+import {Field as UIField} from "../ui";
+import {StatePanel} from "../ui";
 import {useEffect, useState, type FormEvent} from "react";
 import {api, id} from "./model";
 import {useConfirm} from "./Confirm";
@@ -60,7 +62,7 @@ export function StrategicChoice({projectId, onOpen}: {projectId: string; onOpen:
     try {const value = await api<Snapshot>(path + `/history/${version}`); setSnapshots(current => ({...current, [version]: value})); setHistoryState(current => ({...current, [version]: ""}));}
     catch (e) {setHistoryState(current => ({...current, [version]: (e as Error).message}));}
   }
-  if (!saved || !draft) return <section className="panel access-panel">{error ? <><p role="alert">{error}</p><button onClick={() => setRetry(n => n + 1)}>Повторить</button></> : <p role="status">Загружаем стратегический выбор…</p>}</section>;
+  if (!saved || !draft) return <section className="panel access-panel">{error ? <><p role="alert">{error}</p><button onClick={() => setRetry(n => n + 1)}>Повторить</button></> : <StatePanel kind="loading" title="Загружаем стратегический выбор…"/>}</section>;
   const disabled = busy || saved.role === "viewer";
   function change(values: Partial<Payload>) {setDraft(current => current && ({...current, ...values})); setMessage("");}
   function optionChange(option: Option, values: Partial<Option>) {change({options: draft!.options.map(o => o.id === option.id ? {...o, ...values} : o)});}
@@ -83,8 +85,8 @@ export function StrategicChoice({projectId, onOpen}: {projectId: string; onOpen:
     <form onSubmit={submit} className="consulting-workspace">
       <section className="panel access-panel"><h2>Критерии сравнения</h2>
         {draft.criteria.map(c => <fieldset className="diagnosis-editor" disabled={disabled} key={c.id}><legend>{c.name || "Новый критерий"}</legend>
-          <label>Критерий<input maxLength={5000} value={c.name} onChange={e => change({criteria: draft.criteria.map(item => item.id === c.id ? {...item, name: e.target.value} : item)})} /></label>
-          <label>Вес<input type="number" min="0.01" max="100" step="0.01" required value={c.weight} onChange={e => change({criteria: draft.criteria.map(item => item.id === c.id ? {...item, weight: Number(e.target.value)} : item)})} /></label>
+          <UIField label="Критерий" ><input maxLength={5000} value={c.name} onChange={e => change({criteria: draft.criteria.map(item => item.id === c.id ? {...item, name: e.target.value} : item)})} /></UIField>
+          <UIField label="Вес" required><input type="number" min="0.01" max="100" step="0.01" required value={c.weight} onChange={e => change({criteria: draft.criteria.map(item => item.id === c.id ? {...item, weight: Number(e.target.value)} : item)})} /></UIField>
           <button type="button" className="secondary" onClick={() => change({criteria: draft.criteria.filter(item => item.id !== c.id), options: draft.options.map(o => ({...o, scores: Object.fromEntries(Object.entries(o.scores).filter(([key]) => key !== c.id))}))})}>Убрать критерий</button>
         </fieldset>)}
         {!disabled && <button type="button" className="secondary" disabled={draft.criteria.length >= 50} onClick={() => change({criteria: [...draft.criteria, {id: id(), name: "", weight: 1}]})}>Добавить критерий</button>}
@@ -101,8 +103,8 @@ export function StrategicChoice({projectId, onOpen}: {projectId: string; onOpen:
         {!disabled && <button type="button" className="secondary" disabled={draft.options.length >= 50} onClick={() => change({options: [...draft.options, {id: id(), name: "", description: "", risks: "", resources: "", scores: {}}]})}>Добавить вариант</button>}
       </section>
       <section className="panel access-panel"><h2>Решение и основания</h2><fieldset className="diagnosis-editor" disabled={disabled}>
-        <legend>Выбор руководства</legend><label>Выбранный вариант<select value={draft.selected_id} onChange={e => change({selected_id: e.target.value})}><option value="">Не выбран</option>{draft.options.map(o => <option key={o.id} value={o.id}>{o.name || "Без названия"}</option>)}</select></label>
-        <label>Почему выбран этот вариант, а остальные отклонены<textarea rows={5} maxLength={5000} value={draft.reason} onChange={e => change({reason: e.target.value})} /></label>
+        <legend>Выбор руководства</legend><UIField label="Выбранный вариант" ><select value={draft.selected_id} onChange={e => change({selected_id: e.target.value})}><option value="">Не выбран</option>{draft.options.map(o => <option key={o.id} value={o.id}>{o.name || "Без названия"}</option>)}</select></UIField>
+        <UIField label="Почему выбран этот вариант, а остальные отклонены" ><textarea rows={5} maxLength={5000} value={draft.reason} onChange={e => change({reason: e.target.value})} /></UIField>
         {refs("finding_ids", saved.findings)}{refs("goal_ids", saved.goals)}
       </fieldset>
       {!dirty && saved.issues.length > 0 && <div className="diagnosis-issues"><strong>Перед согласованием:</strong><ul>{saved.issues.map(issue => <li key={issue}>{issue}</li>)}</ul></div>}

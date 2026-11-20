@@ -1,3 +1,4 @@
+import {Table} from "../../ui";
 import { Administration, InvitationAccept } from "./Administration";
 import { SystemStatus } from "./SystemStatus";
 import {caseHash, readCaseRoute} from "./routes";
@@ -449,7 +450,7 @@ function App({onOpenAccess, onOpenCompany, onOpenRelations, projectId}: {onOpenA
                   </div>
                 </div>
                 <div className="table-scroll">
-                  <table>
+                  <Table>
                     <thead>
                       <tr>
                         <th>Дело и продукция</th>
@@ -499,7 +500,7 @@ function App({onOpenAccess, onOpenCompany, onOpenRelations, projectId}: {onOpenA
                         </tr>
                       ))}
                     </tbody>
-                  </table>
+                  </Table>
                 </div>
                 {!items.length && (
                   <div className="empty">
@@ -684,7 +685,7 @@ function App({onOpenAccess, onOpenCompany, onOpenRelations, projectId}: {onOpenA
                   ) : (
                     <>
                       <div className="table-scroll">
-                        <table>
+                        <Table>
                           <thead>
                             <tr>
                               <th>Документ</th>
@@ -772,7 +773,7 @@ function App({onOpenAccess, onOpenCompany, onOpenRelations, projectId}: {onOpenA
                               </tr>
                             ))}
                           </tbody>
-                        </table>
+                        </Table>
                       </div>
                       <Pagination
                         page={docPage}

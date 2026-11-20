@@ -2,6 +2,7 @@ import {defineConfig} from "@playwright/test";
 
 const python = process.env.GRAPHFLOW_TEST_PYTHON || (process.platform === "win32" ? "../.venv/Scripts/python.exe" : "../.venv/bin/python");
 export default defineConfig({
+  snapshotPathTemplate:`{testDir}/visual/${process.platform}/{arg}{ext}`,
   testDir: "./e2e",
   workers: 1,
   timeout: 90_000,

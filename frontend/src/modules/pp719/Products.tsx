@@ -1,3 +1,4 @@
+import {Field as UIField} from "../../ui";
 import { useEffect, useState } from "react";
 import { Button, Label, Select, TextInput } from "@gravity-ui/uikit";
 import { request } from "./api";
@@ -170,24 +171,18 @@ export function Products({ caseId, role }: { caseId: string; role: string }) {
                 onUpdate={(v) => field("designation", v)}
               />
             </label>
-            <label>
-              Назначение
-              <textarea
+            <UIField label="Назначение" ><textarea
                 value={form.purpose}
                 onChange={(e) => field("purpose", e.target.value)}
-              />
-            </label>
+              /></UIField>
             <label>
               Код ОКПД2
               <TextInput value={form.code} onUpdate={(v) => field("code", v)} />
             </label>
-            <label>
-              Основание классификации
-              <textarea
+            <UIField label="Основание классификации" ><textarea
                 value={form.classification_basis}
                 onChange={(e) => field("classification_basis", e.target.value)}
-              />
-            </label>
+              /></UIField>
             <label>
               Идентификатор / ссылка карточки ГИСП
               <TextInput
@@ -244,13 +239,10 @@ export function Products({ caseId, role }: { caseId: string; role: string }) {
                   Название площадки
                   <TextInput value={siteName} onUpdate={setSiteName} />
                 </label>
-                <label>
-                  Адрес
-                  <textarea
+                <UIField label="Адрес" ><textarea
                     value={address}
                     onChange={(e) => setAddress(e.target.value)}
-                  />
-                </label>
+                  /></UIField>
                 {canEdit && (
                   <Button
                     disabled={!siteName.trim() || !address.trim()}

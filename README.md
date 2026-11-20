@@ -109,3 +109,10 @@ OCR и автоматический обмен с ГИСП не подключе
 
 [Документация](docs/README.md) · [Изменения](CHANGELOG.md) · [Безопасность](SECURITY.md) ·
 [Происхождение](NOTICE.md).
+
+## Дизайн-код Graphflow
+
+[Спецификация с правилами и проверками](docs/design/GRAPHFLOW_DESIGN_CODE.md),
+[каталог компонентов](docs/design/COMPONENTS.md), [реестр отклонений](docs/design/DEVIATIONS.md).
+Исполняемый каталог: `/design-code.html`. Контроль: `npm run check:design --prefix frontend`;
+браузерные и визуальные проверки: `npm run test:e2e --prefix frontend`.

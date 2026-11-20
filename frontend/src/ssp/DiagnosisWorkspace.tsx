@@ -1,3 +1,5 @@
+import {Field as UIField} from "../ui";
+import {StatePanel} from "../ui";
 import {useEffect, useState, type FormEvent} from "react";
 import {api, id} from "./model";
 import {useConfirm} from "./Confirm";
@@ -74,7 +76,7 @@ export function DiagnosisWorkspace({projectId, onOpen}: {projectId: string; onOp
   }
   function submit(e: FormEvent) {e.preventDefault(); void command("save");}
   if (!saved || !draft) return <section className="panel access-panel">
-    {error ? <><p role="alert">{error}</p><button onClick={() => setRetry(n => n + 1)}>Повторить загрузку</button></> : <p role="status">Загружаем диагностику…</p>}
+    {error ? <><p role="alert">{error}</p><button onClick={() => setRetry(n => n + 1)}>Повторить загрузку</button></> : <StatePanel kind="loading" title="Загружаем диагностику…"/>}
   </section>;
   const canEdit = saved.role !== "viewer";
   const disabled = busy || !canEdit;
@@ -112,11 +114,11 @@ export function DiagnosisWorkspace({projectId, onOpen}: {projectId: string; onOp
           </button>
           {editing === source.id && <fieldset disabled={disabled} className="diagnosis-editor"><legend>Сведения об источнике</legend>
             {saved.metadata["sources:" + source.id] && <p className="muted">Внёс: {saved.metadata["sources:" + source.id].created_by} · {new Date(saved.metadata["sources:" + source.id].created_at).toLocaleString("ru-RU")}</p>}
-            <label>Название<input value={source.name} maxLength={5000} onChange={e => changeSource(source, {name: e.target.value})} /></label>
-            <label>Вид<select value={source.kind} onChange={e => changeSource(source, {kind: e.target.value as Source["kind"]})}><option value="interview">Интервью</option><option value="material">Внешний материал</option></select></label>
-            <label>Дата получения<input type="date" value={source.date} onChange={e => changeSource(source, {date: e.target.value})} /></label>
-            <label>Участники или ссылка на материал<input value={source.reference} maxLength={5000} onChange={e => changeSource(source, {reference: e.target.value})} /></label>
-            <label>Содержание и ограничения<textarea rows={4} value={source.summary} maxLength={5000} onChange={e => changeSource(source, {summary: e.target.value})} /></label>
+            <UIField label="Название" ><input value={source.name} maxLength={5000} onChange={e => changeSource(source, {name: e.target.value})} /></UIField>
+            <UIField label="Вид" ><select value={source.kind} onChange={e => changeSource(source, {kind: e.target.value as Source["kind"]})}><option value="interview">Интервью</option><option value="material">Внешний материал</option></select></UIField>
+            <UIField label="Дата получения" ><input type="date" value={source.date} onChange={e => changeSource(source, {date: e.target.value})} /></UIField>
+            <UIField label="Участники или ссылка на материал" ><input value={source.reference} maxLength={5000} onChange={e => changeSource(source, {reference: e.target.value})} /></UIField>
+            <UIField label="Содержание и ограничения" ><textarea rows={4} value={source.summary} maxLength={5000} onChange={e => changeSource(source, {summary: e.target.value})} /></UIField>
             <button type="button" className="secondary" onClick={() => {
               const ref = "sources:" + source.id;
               if (draft.findings.some(f => f.source_ids.includes(ref))) {setError("Сначала уберите связь с этим источником из выводов."); return;}
@@ -140,18 +142,18 @@ export function DiagnosisWorkspace({projectId, onOpen}: {projectId: string; onOp
           </button>
           {editing === finding.id && <fieldset disabled={disabled} className="diagnosis-editor"><legend>Основания и ответственность</legend>
             {saved.metadata["findings:" + finding.id] && <p className="muted">Автор: {saved.metadata["findings:" + finding.id].created_by} · {new Date(saved.metadata["findings:" + finding.id].created_at).toLocaleString("ru-RU")}<br />Последнее изменение: {saved.metadata["findings:" + finding.id].updated_by} · {new Date(saved.metadata["findings:" + finding.id].updated_at).toLocaleString("ru-RU")}</p>}
-            <label>Название<input value={finding.name} maxLength={5000} onChange={e => changeFinding(finding, {name: e.target.value})} /></label>
-            <label>Вид<select value={finding.kind} onChange={e => changeFinding(finding, {kind: e.target.value as Finding["kind"]})}><option value="problem">Проблема</option><option value="conclusion">Вывод</option></select></label>
-            <label>Наблюдения и последствия<textarea rows={3} value={finding.description} maxLength={5000} onChange={e => changeFinding(finding, {description: e.target.value})} /></label>
-            <label>Степень подтверждения<select value={finding.status} onChange={e => changeFinding(finding, {status: e.target.value as Finding["status"]})}>{Object.entries(statuses).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
-            <label>Обоснование, ограничения и способ проверки<textarea rows={3} value={finding.reason} maxLength={5000} onChange={e => changeFinding(finding, {reason: e.target.value})} /></label>
-            <label>Ответственный<select value={finding.owner_id} onChange={e => changeFinding(finding, {owner_id: e.target.value})}>
+            <UIField label="Название" ><input value={finding.name} maxLength={5000} onChange={e => changeFinding(finding, {name: e.target.value})} /></UIField>
+            <UIField label="Вид" ><select value={finding.kind} onChange={e => changeFinding(finding, {kind: e.target.value as Finding["kind"]})}><option value="problem">Проблема</option><option value="conclusion">Вывод</option></select></UIField>
+            <UIField label="Наблюдения и последствия" ><textarea rows={3} value={finding.description} maxLength={5000} onChange={e => changeFinding(finding, {description: e.target.value})} /></UIField>
+            <UIField label="Степень подтверждения" ><select value={finding.status} onChange={e => changeFinding(finding, {status: e.target.value as Finding["status"]})}>{Object.entries(statuses).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></UIField>
+            <UIField label="Обоснование, ограничения и способ проверки" ><textarea rows={3} value={finding.reason} maxLength={5000} onChange={e => changeFinding(finding, {reason: e.target.value})} /></UIField>
+            <UIField label="Ответственный" ><select value={finding.owner_id} onChange={e => changeFinding(finding, {owner_id: e.target.value})}>
               <option value="">Не назначен</option>{finding.owner_id && !saved.people.some(p => p.id === finding.owner_id) && <option value={finding.owner_id}>Сотрудник больше недоступен</option>}{saved.people.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
-            </select></label>
+            </select></UIField>
             <label>Срок проверки {finding.status === "assumption" ? "(обязательно для допущения)" : "(при необходимости)"}<input type="date" value={finding.check_due} onChange={e => changeFinding(finding, {check_due: e.target.value})} /></label>
-            <label>Связанный объект компании<select value={finding.object_ref} onChange={e => changeFinding(finding, {object_ref: e.target.value})}>
+            <UIField label="Связанный объект компании" ><select value={finding.object_ref} onChange={e => changeFinding(finding, {object_ref: e.target.value})}>
               <option value="">Вся организация</option>{finding.object_ref && !saved.objects.some(o => o.id === finding.object_ref) && <option value={finding.object_ref}>Объект больше недоступен</option>}{saved.objects.map(o => <option key={o.id} value={o.id}>{o.name}</option>)}
-            </select></label>
+            </select></UIField>
             <fieldset className="diagnosis-evidence"><legend>Источники вывода</legend>
               {Object.entries(sources).map(([ref, source]) => <label key={ref}>
                 <input type="checkbox" checked={finding.source_ids.includes(ref)} onChange={e => changeFinding(finding, {source_ids: e.target.checked ? [...finding.source_ids, ref] : finding.source_ids.filter(r => r !== ref)})} />
@@ -189,7 +191,7 @@ export function DiagnosisWorkspace({projectId, onOpen}: {projectId: string; onOp
       {saved.history.map(entry => {
         const snapshot = snapshots[entry.version];
         return <details key={entry.version} onToggle={e => {if (e.currentTarget.open) void loadSnapshot(entry.version);}}><summary>{entry.action === "approve" ? "Согласование" : "Изменение"} · версия {entry.version} · {entry.actor_name} · {new Date(entry.at).toLocaleString("ru-RU")}</summary>
-          {!snapshot ? historyState[entry.version] === "loading" ? <p role="status">Загружаем версию…</p> : <div><p role="alert">{historyState[entry.version]}</p><button className="secondary" onClick={() => void loadSnapshot(entry.version)}>Повторить загрузку</button></div> : <>
+          {!snapshot ? historyState[entry.version] === "loading" ? <StatePanel kind="loading" title="Загружаем версию…"/> : <div><p role="alert">{historyState[entry.version]}</p><button className="secondary" onClick={() => void loadSnapshot(entry.version)}>Повторить загрузку</button></div> : <>
           <p className="diagnosis-text">{snapshot.payload.summary || "Итог не указан"}</p>
           {snapshot.payload.findings.map(f => <div className="diagnosis-history-finding" key={f.id}><strong>{f.name || "Без названия"} · {statuses[f.status]}</strong><p className="diagnosis-text">{f.description}</p><p className="diagnosis-text">Обоснование: {f.reason || "Не указано"}</p><p>Ответственный: {snapshot.evidence.owners[f.owner_id]?.name || "Не назначен"}{f.check_due ? ` · Проверить до: ${f.check_due}` : ""}</p></div>)}
           <details><summary>Источники на момент сохранения</summary>{Object.entries(snapshot.evidence.sources).map(([ref, source]) => <div key={ref}><strong>{source?.name || "Источник отсутствует"}</strong><p className="diagnosis-text">{source?.summary || source?.quote || source?.excerpt || "Сохранены реквизиты документа"}</p></div>)}</details>

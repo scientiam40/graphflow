@@ -1,3 +1,4 @@
+import {Field as UIField} from "../../ui";
 import { useEffect, useState } from "react";
 import { Button } from "@gravity-ui/uikit";
 import { request } from "./api";
@@ -80,9 +81,7 @@ export function SigningQueue({
             });
           }}
         >
-          <label>
-            Зафиксированный комплект
-            <select
+          <UIField label="Зафиксированный комплект" required><select
               required
               value={pack}
               onChange={(e) => setPack(e.target.value)}
@@ -93,11 +92,8 @@ export function SigningQueue({
                   {new Date(p.created_at).toLocaleString("ru-RU")}
                 </option>
               ))}
-            </select>
-          </label>
-          <label>
-            Ответственный за подписание
-            <select
+            </select></UIField>
+          <UIField label="Ответственный за подписание" required><select
               required
               value={signer}
               onChange={(e) => setSigner(e.target.value)}
@@ -108,8 +104,7 @@ export function SigningQueue({
                   {p.username}
                 </option>
               ))}
-            </select>
-          </label>
+            </select></UIField>
           <Button type="submit" view="action" loading={busy}>
             Передать ответственному
           </Button>
@@ -138,15 +133,12 @@ export function SigningQueue({
                 void act({ action: "record", handoff_id: h.id, reference });
               }}
             >
-              <label>
-                Номер или ссылка на результат внешнего действия
-                <input
+              <UIField label="Номер или ссылка на результат внешнего действия" required><input
                   required
                   maxLength={240}
                   value={reference}
                   onChange={(e) => setReference(e.target.value)}
-                />
-              </label>
+                /></UIField>
               <Button type="submit" disabled={busy}>
                 Зафиксировать результат
               </Button>

@@ -1,3 +1,4 @@
+import {Field as UIField} from "../../ui";
 import { useEffect, useState } from "react";
 import { Button } from "@gravity-ui/uikit";
 import { request } from "./api";
@@ -87,9 +88,7 @@ export function DocumentApprovals({
             });
           }}
         >
-          <label>
-            Актуальный документ
-            <select
+          <UIField label="Актуальный документ" required><select
               required
               value={version}
               onChange={(e) => setVersion(e.target.value)}
@@ -100,11 +99,8 @@ export function DocumentApprovals({
                   {d.name} · версия {d.number}
                 </option>
               ))}
-            </select>
-          </label>
-          <label>
-            Проверяющий
-            <select
+            </select></UIField>
+          <UIField label="Проверяющий" required><select
               required
               value={reviewer}
               onChange={(e) => setReviewer(e.target.value)}
@@ -115,8 +111,7 @@ export function DocumentApprovals({
                   {p.username}
                 </option>
               ))}
-            </select>
-          </label>
+            </select></UIField>
           <Button view="action" type="submit" loading={busy}>
             Направить на согласование
           </Button>
@@ -132,14 +127,11 @@ export function DocumentApprovals({
           <p>{a.comment}</p>
           {a.can_decide && a.current && (
             <div className="guided-form">
-              <label>
-                Комментарий проверяющего
-                <textarea
+              <UIField label="Комментарий проверяющего" ><textarea
                   value={comment}
                   maxLength={6000}
                   onChange={(e) => setComment(e.target.value)}
-                />
-              </label>
+                /></UIField>
               <div className="guided-actions">
                 <Button
                   view="action"
