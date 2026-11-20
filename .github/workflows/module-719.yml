@@ -51,6 +51,20 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci --prefix frontend
       - run: npm run build --prefix frontend
+      - name: Install UI test browser
+        working-directory: frontend
+        run: npx playwright install --with-deps --only-shell chromium
+      - name: Test real 719 screens and shared themes
+        env:
+          GRAPHFLOW_TEST_719: "1"
+          GRAPHFLOW_TEST_PYTHON: "python"
+        run: npm run test:e2e --prefix frontend -- pp719-design.spec.ts
+      - name: Preserve 719 UI evidence
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: module719-ui-evidence
+          path: .runtime/ui-test-results
       - run: docker compose --env-file deploy/unified/env.example -f compose.graphflow.yml config --quiet
       - run: docker compose --env-file deploy/unified/env.example -f compose.graphflow.yml -f compose.graphflow.local.yml config --quiet
       - run: docker compose --env-file deploy/unified/env.example -f compose.graphflow.yml build backend web ssp

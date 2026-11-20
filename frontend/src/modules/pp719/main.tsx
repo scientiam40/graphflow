@@ -34,7 +34,6 @@ import {
   Magnifier,
   Plus,
 } from "@gravity-ui/icons";
-import "@fontsource-variable/inter";
 import "@gravity-ui/uikit/styles/styles.css";
 import "./styles.css";
 import {
