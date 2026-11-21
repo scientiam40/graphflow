@@ -1,3 +1,4 @@
+import {openSection} from "./fixtures";
 import {test,expect,type Page} from "@playwright/test";
 import {prepareExecution} from "./fixtures";
 
@@ -112,7 +113,7 @@ test("resource conflicts block approval and unsaved input blocks leaving the pag
   await page.reload();
   await page.getByText("Редактировать ресурсный план",{exact:true}).click();
   await page.getByLabel("Доступный бюджет портфеля",{exact:true}).fill("50");
-  await page.getByRole("button",{name:"Приёмка результатов",exact:true}).click();
+  await openSection(page,"Приёмка результатов");
   await expect(page.getByRole("heading",{name:"Контроль исполнения и ресурсов",exact:true})).toBeVisible();
   await page.getByRole("button",{name:"Добавить доступность сотрудника",exact:true}).click();
   await page.getByLabel("Сотрудник ресурса",{exact:true}).selectOption("p2");

@@ -224,10 +224,11 @@ export function WorkForm({
     >
       <fieldset disabled={work.busy}>
         {children}
-        <button className="primary" type="submit">
+      </fieldset>
+      <ActionBar>
+        <button className="primary" type="submit" disabled={work.busy}>
           {action}
         </button>
-      </fieldset>
       <button
         type="reset"
         className="secondary small"
@@ -239,6 +240,7 @@ export function WorkForm({
       >
         Сбросить ввод формы
       </button>
+      </ActionBar>
     </form>
   );
 }

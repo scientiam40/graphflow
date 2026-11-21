@@ -1,3 +1,4 @@
+import {openSection} from "./fixtures";
 import {test, expect, type Page} from "@playwright/test";
 
 async function login(page: Page) {
@@ -38,13 +39,13 @@ test("choose an alternative, approve, reload, inspect history and protect unsave
   await page.getByText(/Согласование · версия 2/).click();
   await expect(page.getByText("Выбор: Стабилизация", {exact: true})).toBeVisible();
   await reason.fill("Уточнённое решение с несохранённым текстом");
-  await page.getByRole("button", {name: "Диагностика организации", exact: true}).click();
+  await openSection(page,"Диагностика организации");
   await expect(page).toHaveURL(/#choice$/);
   await expect(page.getByRole("alert")).toContainText("Сохраните стратегический выбор");
   await expect(reason).toHaveValue("Уточнённое решение с несохранённым текстом");
   await page.getByRole("button", {name: "Сохранить сравнение", exact: true}).click();
   await expect(page.getByText("Черновик стратегического решения", {exact: true})).toBeVisible();
-  await page.getByRole("button", {name: "Диагностика организации", exact: true}).click();
+  await openSection(page,"Диагностика организации");
   await expect(page.getByRole("heading", {name: "На чём основана исходная картина"})).toBeVisible();
   expect(errors).toEqual([]);
 });
@@ -59,7 +60,7 @@ test("strategic choice remains usable on a narrow screen", async ({page}, testIn
 
 test("charter and diagnosis keep edits, require renewed approval and block unverified findings", async ({page}) => {
   await login(page);
-  await page.getByRole("button", {name: "Консалтинговый проект", exact: true}).click();
+  await openSection(page,"Консалтинговый проект");
   const problem = page.getByRole("textbox", {name: /Проблема организации/});
   await problem.fill("Уточнённая задача для проверки UI");
   await page.getByRole("button", {name: "Сохранить постановку задачи", exact: true}).click();
@@ -68,13 +69,13 @@ test("charter and diagnosis keep edits, require renewed approval and block unver
   await expect(page.getByText(/^Согласовано: Админ/)).toBeVisible();
   await page.reload();
   await expect(problem).toHaveValue("Уточнённая задача для проверки UI");
-  await page.getByRole("button", {name: "Диагностика организации", exact: true}).click();
+  await openSection(page,"Диагностика организации");
   await expect(page.getByText(/Требуется пересмотр: постановка задачи/)).toBeVisible();
   await page.getByRole("button", {name: "Согласовать исходную картину", exact: true}).click();
   await expect(page.getByText(/^Согласовано: Админ/)).toBeVisible();
   const summary = page.getByRole("textbox", {name: "Основные выводы и ограничения диагностики", exact: true});
   await summary.fill("Уточнённая исходная картина");
-  await page.getByRole("button", {name: "Консалтинговый проект", exact: true}).click();
+  await openSection(page,"Консалтинговый проект");
   await expect(page).toHaveURL(/#diagnosis$/);
   await expect(summary).toHaveValue("Уточнённая исходная картина");
   await page.getByRole("button", {name: "Сохранить диагностику", exact: true}).click();

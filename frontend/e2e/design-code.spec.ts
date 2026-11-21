@@ -1,3 +1,4 @@
+import {openSection} from "./fixtures";
 import { test, expect } from "@playwright/test";
 import { prepareExecution } from "./fixtures";
 import AxeBuilder from "@axe-core/playwright";
@@ -113,9 +114,7 @@ test("FORM-02 SAVE-02 SAVE-03 invalid field, server failure and conflict preserv
   await expect(
     page.getByLabel("Название результата", { exact: true }),
   ).toHaveValue("Мой текст");
-  await page
-    .getByRole("button", { name: "Диагностика организации", exact: true })
-    .click();
+  await openSection(page,"Диагностика организации");
   await expect(page).toHaveURL(/#acceptance$/);
   await page.evaluate(() => {
     location.hash = "choice";
@@ -209,7 +208,7 @@ test("NAV-02 project survives another tab and 719 requests retain their own scop
       body: JSON.stringify({ authenticated: false }),
     });
   });
-  await page.getByRole("button", { name: "719", exact: true }).click();
+  await openSection(page,"719");
   await expect.poll(() => scoped).toBe(a.id);
   await second.close();
 });

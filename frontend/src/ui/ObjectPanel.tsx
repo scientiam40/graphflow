@@ -18,6 +18,6 @@ export function ObjectPanel({title,objectId,onClose,children,actions,label="Ка
   },[objectId]);
   return <section className="gf-object-panel" aria-labelledby={id} data-testid="object-panel">
     <header className="gf-object-panel-toolbar"><span>{label}</span><div>{actions}<button type="button" className="secondary" onClick={onClose} aria-label="Закрыть карточку">Закрыть</button></div></header>
-    <div className="gf-object-panel-body"><h2 id={id} ref={heading} tabIndex={-1}>{title}</h2>{children}</div>
+    <div className="gf-object-panel-body"><h2 id={id} title={title} ref={heading} tabIndex={-1}>{title}</h2>{children}</div>
   </section>;
 }

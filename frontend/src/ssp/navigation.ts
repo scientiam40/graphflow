@@ -1,4 +1,5 @@
 const groups = [
+  {title:"Рабочий стол", keys:["overview"]},
   {title:"Консалтинг", keys:["consulting", "diagnosis", "choice"]},
   {title:"Стратегия и показатели", keys:["strategy", "swot", "pest", "dashboard", "execution", "governance", "acceptance"]},
   {title:"Процессы и продукция", keys:["processes", "implementation", "pp719", "shared719"]},
