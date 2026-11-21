@@ -1,5 +1,11 @@
 import {expect, type Page} from "@playwright/test";
 
+export async function openSection(page:Page,title:string) {
+  const nav=page.getByRole("navigation",{name:"Разделы Graphflow",exact:true});
+  await nav.getByRole("searchbox",{name:"Поиск разделов",exact:true}).fill(title);
+  await nav.getByRole("button",{name:title,exact:true}).click();
+}
+
 export async function prepareExecution(page: Page, name: string) {
   const root = "/api/ssp/";
   async function json(path: string, data?: unknown, method = "PUT") {

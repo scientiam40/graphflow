@@ -5,6 +5,8 @@
 
 | Компонент | Контракт и пример | Состояния и использование |
 |---|---|---|
+| CollectionToolbar | label, query/onQuery, filter/onFilter, shown/total, actions | Общий поиск, фильтр, сброс и счётчик локального списка; серверная пагинация 719 сохраняет собственный контракт |
+| WorkspaceNavigation | разрешённые items, текущий page, accountKey, onNavigate | Сворачивание групп, поиск внутри закрытых разделов, избранное отдельно по пользователю |
 | ProductThemeProvider | theme / toggle, localStorage с безопасным резервом | Обе темы всей оболочки, включая Gravity 719; системная тема при первом запуске |
 | ProductIcon | name, монохромный реестр SVG | Общая геометрия навигации, currentColor, без сетевой зависимости |
 | ObjectPanel | title, objectId, onClose, actions, children | Карточка рядом со списком; фокус заголовка, Escape и возврат к строке; закрытие не теряет черновик |

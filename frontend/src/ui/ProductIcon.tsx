@@ -2,6 +2,7 @@ import {createElement} from "react";
 import registry from "./icons.json";
 
 const navigation: Record<string,string> = {
+  overview:"HomeIcon",
   organization:"PeopleFillIcon", company:"PeopleFillIcon", execution:"PortfolioIcon",
   strategy:"GoalSimpleFillIcon", choice:"GoalSimpleFillIcon", governance:"PortfolioIcon",
   consulting:"ProjectIcon", diagnosis:"SearchIcon", acceptance:"CheckCircleIcon",

@@ -76,13 +76,14 @@ export function StrategicChoice({projectId, onOpen}: {projectId: string; onOpen:
   }
   return <div className="consulting-workspace">
     <section className="panel access-panel"><span className="eyebrow">СТРАТЕГИЧЕСКИЙ ВЫБОР</span><h2>Сравните варианты и примите решение</h2>
-      <p className="muted">Оцените каждый вариант от 0 до 5: больше — предпочтительнее по критерию. Вес показывает важность. Итог помогает сравнению; выбор делает руководитель и объясняет причины, включая отказ от альтернатив.</p>
-      <p className="muted">В проекте ведётся один пакет выбора стратегии. Предыдущие версии и отклонённые варианты сохраняются в истории.</p>
+      <details className="gf-page-help"><summary>Как сравнивать варианты</summary><p className="muted">Оцените каждый вариант от 0 до 5: больше — предпочтительнее по критерию. Вес показывает важность. Итог помогает сравнению; выбор делает руководитель и объясняет причины, включая отказ от альтернатив.</p>
+      <p className="muted">В проекте ведётся один пакет выбора стратегии. Предыдущие версии и отклонённые варианты сохраняются в истории.</p></details>
       <p className="consulting-state" role="status">{dirty ? "Есть несохранённые изменения" : saved.approval_current ? `Согласовано: ${saved.approved_by} · ${new Date(saved.approved_at).toLocaleString("ru-RU")}` : saved.approved_at ? "Основания изменились — требуется пересмотр решения" : "Черновик стратегического решения"}</p>
       <div className="consulting-actions"><button className="secondary" onClick={() => onOpen("diagnosis")}>Открыть диагностику</button><button className="secondary" onClick={() => onOpen("strategy")}>Цели и показатели</button><button className="secondary" onClick={() => onOpen("execution")}>Перейти к исполнению</button><button className="secondary" disabled={busy} onClick={() => void reload()}>Обновить данные</button></div>
       {error && <p role="alert" className="form-error">{error}</p>}
     </section>
-    <form onSubmit={submit} className="consulting-workspace">
+    <form onSubmit={submit} className="consulting-workspace gf-plan-form">
+      {saved.role !== "viewer" && <div className="gf-save-bar"><span className="gf-form-state" role="status">{busy?"Выполняется действие…":dirty?"Черновик изменён":"Нет несохранённого ввода"}</span><button className="primary" disabled={busy || !dirty}>Сохранить сравнение</button><button type="button" className="secondary" disabled={busy || !dirty} onClick={() => {setDraft(saved.payload); setMessage(""); setError("");}}>Сбросить изменения</button>{saved.role === "admin" && <button type="button" className="secondary" disabled={busy || dirty || saved.issues.length > 0 || saved.approval_current} onClick={() => void command("approve")}>Согласовать решение</button>}</div>}
       <section className="panel access-panel"><h2>Критерии сравнения</h2>
         {draft.criteria.map(c => <fieldset className="diagnosis-editor" disabled={disabled} key={c.id}><legend>{c.name || "Новый критерий"}</legend>
           <UIField label="Критерий" ><input maxLength={5000} value={c.name} onChange={e => change({criteria: draft.criteria.map(item => item.id === c.id ? {...item, name: e.target.value} : item)})} /></UIField>
@@ -108,7 +109,7 @@ export function StrategicChoice({projectId, onOpen}: {projectId: string; onOpen:
         {refs("finding_ids", saved.findings)}{refs("goal_ids", saved.goals)}
       </fieldset>
       {!dirty && saved.issues.length > 0 && <div className="diagnosis-issues"><strong>Перед согласованием:</strong><ul>{saved.issues.map(issue => <li key={issue}>{issue}</li>)}</ul></div>}
-      {saved.role !== "viewer" && <div className="consulting-actions"><button className="primary" disabled={busy || !dirty}>Сохранить сравнение</button><button type="button" className="secondary" disabled={busy || !dirty} onClick={() => {setDraft(saved.payload); setMessage(""); setError("");}}>Сбросить изменения</button>{saved.role === "admin" && <button type="button" className="secondary" disabled={busy || dirty || saved.issues.length > 0 || saved.approval_current} onClick={() => void command("approve")}>Согласовать решение</button>}</div>}
+
       <p className="muted">Изменение согласованного решения потребует повторного согласования. Это внутреннее решение проекта, а не отдельная приёмка представителем клиента.</p>
       {message && <p role="status">{message}</p>}
       </section>

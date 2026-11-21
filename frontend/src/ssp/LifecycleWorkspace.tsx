@@ -1,7 +1,10 @@
+import {ObjectPanel} from "../ui/ObjectPanel";
+import {CollectionToolbar} from "../ui/CollectionToolbar";
+import {useObjectAnchor} from "../ui/useObjectAnchor";
 import {Field as UIField} from "../ui";
 import {StatePanel} from "../ui";
 import {Card, StatusBadge} from "../ui";
-import {useEffect, useState} from "react";
+import {useEffect, useRef, useState} from "react";
 import {id, type Item, type Project} from "./model";
 import {request, type Case, type Page} from "../modules/pp719/api";
 import {actions, SelectField, TextField, Timestamp, useWork, WorkForm, WorkStatus, type Work} from "./WorkForm";
@@ -14,6 +17,19 @@ export function AcceptanceWorkspace({projectId}: {projectId: string}) {
   const w = useWork<Acceptance>(projectId, "acceptance");
   const v = w.value;
   const edit = v?.role !== "viewer";
+  const [query,setQuery]=useState("");const [filter,setFilter]=useState("");
+  const [selected,setSelected]=useState(()=>location.hash.split("/")[1]||"");
+  const seen=useRef<string[]|null>(null);
+  useEffect(()=>{
+    if(!v)return;
+    const ids=v.items.map(i=>i.id);
+    const added=seen.current?ids.find(id=>!seen.current!.includes(id)):undefined;
+    if(added)setSelected(added);
+    else if(seen.current===null&&!selected&&ids.length===1)setSelected(ids[0]);
+    seen.current=ids;
+  },[v]);
+  useObjectAnchor("acceptance",!!v);
+  const results=v?.items.filter(i=>(!filter||i.status===filter)&&`${i.payload.name} ${i.payload.content}`.toLocaleLowerCase("ru").includes(query.toLocaleLowerCase("ru")))||[];
   function fields(item?: Deliverable) {return <div className="fields">
     <TextField name="name" label="Название результата" value={item?.payload.name}/>
     <TextField name="content" label="Содержание передаваемого результата" type="textarea" value={item?.payload.content}/>
@@ -24,8 +40,11 @@ export function AcceptanceWorkspace({projectId}: {projectId: string}) {
     <p className="muted">Выберите реального представителя заказчика среди участников проекта. Только назначенная учётная запись принимает или возвращает результат. При передаче фиксируется версия модели проекта.</p>
     <WorkStatus work={w}/>{!v ? (w.error ? null : <StatePanel kind="loading" title="Загружаем результаты…"/>) : <div key={w.epoch}>
       {edit && <details><summary>Добавить результат</summary><WorkForm work={w} id="new" action="Создать результат" hidden={{action:"create"}}>{fields()}</WorkForm></details>}
+      {!!v.items.length&&<CollectionToolbar label="Результаты консалтинга" query={query} onQuery={value=>{if(w.canSwitch())setQuery(value);}} filter={filter} onFilter={value=>{if(w.canSwitch())setFilter(value);}} options={["draft","submitted","returned","accepted"].map(value=>({value,label:statuses[value]}))} total={v.items.length} shown={results.length}/>}
+      {!!v.items.length&&!results.length&&<StatePanel kind="empty" title="По этим условиям результатов нет">Измените поиск или сбросьте фильтр.</StatePanel>}
       {!v.items.length && <StatePanel kind="empty" title="Результатов на приёмке пока нет.">{v.role==="viewer"?"Ожидайте передачи результата консультантом или обратитесь к руководителю проекта.":"Откройте «Добавить результат», укажите содержание, критерии и представителя заказчика."}</StatePanel>}
-      {v.items.map(item => <Card className="work-card" key={item.id}><h3>{item.payload.name}</h3><p role="status"><StatusBadge status={item.status} label={statuses[item.status]}/> · версия {item.version}</p>
+      {!!v.items.length&&<div className="gf-master-detail"><div className="gf-master-list" role="group" aria-label="Результаты консалтинга">{results.map(item=><button type="button" className="gf-initiative-row" key={item.id} title={item.payload.name} aria-pressed={selected===item.id} onClick={()=>{if(w.canSwitch())setSelected(item.id);}}><span><strong>{item.payload.name}</strong><small>{statuses[item.status]}</small></span><span>Версия {item.version}</span></button>)}</div>
+      {v.items.filter(item=>item.id===selected).map(item=><ObjectPanel key={item.id} objectId={item.id} title={item.payload.name} label="Результат консалтинга" onClose={()=>{if(w.canSwitch())setSelected("");}}><Card className="work-card" id={`acceptance-${item.id}`} tabIndex={-1}><p role="status"><StatusBadge status={item.status} label={statuses[item.status]}/> · версия {item.version}</p>
         <p className="preserve-lines">{item.payload.content}</p><p><strong>Критерии:</strong> {item.payload.criteria}</p><p>Заказчик: {v.reviewers.find(r => r.id === item.payload.reviewer_id)?.name || "Доступ представителя отозван"}</p>
         {edit && ["draft", "returned"].includes(item.status) && <details><summary>Доработать результат</summary><WorkForm key={item.version} work={w} id={`edit-${item.id}`} action="Сохранить доработку" hidden={{action:"revise", id:item.id, version:item.version}}>{fields(item)}</WorkForm></details>}
         {edit && item.status === "draft" && <button className="primary" disabled={w.busy} onClick={() => void w.execute({action:"submit", id:item.id, version:item.version})}>Передать заказчику</button>}
@@ -34,7 +53,7 @@ export function AcceptanceWorkspace({projectId}: {projectId: string}) {
           <TextField name="note" label="Замечание или основание решения" type="textarea"/>
         </WorkForm>}
         <details><summary>Версии и решения ({item.history.length})</summary>{item.history.map(e => <section key={e.version} className="work-history"><strong>Версия {e.version} · {actions[e.action]}</strong><p>{e.actor} · <Timestamp value={e.at}/></p>{e.note && <p>{e.note}</p>}<p>{e.snapshot.payload.content}</p><p>Критерии: {e.snapshot.payload.criteria}</p></section>)}</details>
-      </Card>)}
+      </Card></ObjectPanel>)}</div>}
     </div>}
   </section></div>;
 }
@@ -57,6 +76,9 @@ function TargetEditor({work,v,scenario}: {work:Work;v:Implementation;scenario:It
 export function ImplementationWorkspace({projectId, onProject, onOpen}: {projectId: string; onProject: (p: Project) => void; onOpen: (p: string) => void}) {
   const w = useWork<Implementation>(projectId, "implementation");
   const v = w.value;
+  const [query,setQuery]=useState("");const [filter,setFilter]=useState("");
+  const adoptions=v?.items.filter(i=>(!filter||i.status===filter)&&`${v.processes.find(p=>p.id===i.payload.process_id)?.name||""} ${i.payload.criteria}`.toLocaleLowerCase("ru").includes(query.toLocaleLowerCase("ru")))||[];
+
   useEffect(()=>{let active=true; if(v) void import("./model").then(({api})=>api<Project>(`projects/${projectId}`)).then(p=>{if(active)onProject(p);}).catch(e=>{if(active)w.reportError(e);});return ()=>{active=false;};},[v?.revision,projectId]);
   async function publish(item: Adoption) {
     await w.execute({action:"publish", id:item.id, version:item.version});
@@ -72,8 +94,10 @@ export function ImplementationWorkspace({projectId, onProject, onOpen}: {project
         <div className="fields"><SelectField name="scenario_id" label="Целевой вариант" items={v.scenarios}/><SelectField name="owner_id" label="Ответственный за внедрение" items={v.people}/><SelectField name="initiative_id" label="Инициатива стратегии" items={v.initiatives}/><TextField name="criteria" label="Критерии приёмки внедрения" type="textarea"/></div>
         <fieldset><legend>Задачи внедрения из инициативы</legend>{v.actions.map(a => <label className="work-check" key={a.id}><input type="checkbox" name="action_ids" value={a.id}/>{String(a.name)} · {String(a.status)}</label>)}</fieldset>
       </WorkForm></details>}
+      {!!v.items.length&&<CollectionToolbar label="Внедрения процессов" query={query} onQuery={value=>{if(w.canSwitch())setQuery(value);}} filter={filter} onFilter={value=>{if(w.canSwitch())setFilter(value);}} options={["proposed","implementing","verified","published"].map(value=>({value,label:statuses[value]}))} total={v.items.length} shown={adoptions.length}/>}
+      {!!v.items.length&&!adoptions.length&&<StatePanel kind="empty" title="Внедрения по этим условиям не найдены">Измените поиск или сбросьте фильтр.</StatePanel>}
       {!v.items.length && <StatePanel kind="empty" title="Внедрения ещё не предложены.">{v.role==="viewer"?"Обратитесь к руководителю проекта, чтобы уточнить план внедрения.":"Подготовьте целевой вариант, сформируйте задачи и включите их в инициативу перед предложением внедрения."}</StatePanel>}
-      {v.items.map(item => <Card className="work-card" key={item.id}><h3>{String(v.processes.find(p => p.id === item.payload.process_id)?.name || "Процесс удалён")}</h3><p role="status"><StatusBadge status={item.status} label={statuses[item.status]}/> · версия {item.version}</p><p>Критерии: {item.payload.criteria}</p><p>Ответственный: {String(v.people.find(p => p.id === item.payload.owner_id)?.name || "Отсутствует")}</p>
+      {adoptions.map(item => <Card className="work-card" key={item.id}><h3>{String(v.processes.find(p => p.id === item.payload.process_id)?.name || "Процесс удалён")}</h3><p role="status"><StatusBadge status={item.status} label={statuses[item.status]}/> · версия {item.version}</p><p>Критерии: {item.payload.criteria}</p><p>Ответственный: {String(v.people.find(p => p.id === item.payload.owner_id)?.name || "Отсутствует")}</p>
         <ul>{item.payload.action_ids.map(id => <li key={id}>{String(v.actions.find(a => a.id === id)?.name || "Задача удалена")} · {String(v.actions.find(a => a.id === id)?.status || "нет")}</li>)}</ul>
         {item.status === "proposed" && v.role !== "viewer" && <button disabled={w.busy} onClick={() => void w.execute({action:"start",id:item.id,version:item.version})}>Начать внедрение</button>}
         {item.status === "implementing" && v.role === "admin" && <WorkForm work={w} id={`verify-${item.id}`} action="Принять внедрение" hidden={{action:"verify",id:item.id,version:item.version}}><TextField name="evidence" label="Подтверждение выполнения критериев" type="textarea"/></WorkForm>}

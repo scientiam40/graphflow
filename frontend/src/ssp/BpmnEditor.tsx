@@ -64,7 +64,7 @@ type Element = {
     }[];
   };
 };
-type Canvas = { zoom: (value: string | number) => void };
+type Canvas = { zoom: {():number;(value:string|number):number} };
 type Modeling = {
   updateModdleProperties: (
     element: Element,
@@ -102,6 +102,8 @@ export const BpmnEditor = forwardRef<
   callbacks.current = props;
   const importing = useRef(true);
   const [selected, setSelected] = useState<Element | null>(null);
+  const [scale,setScale]=useState(100);
+  const [propertiesOpen,setPropertiesOpen]=useState(true);
   const [label, setLabel] = useState("");
   const [description, setDescription] = useState("");
   const [condition, setCondition] = useState("");
@@ -140,11 +142,13 @@ export const BpmnEditor = forwardRef<
           additionalModules: [{ translate: ["value", translate] }],
         });
     engine.current = modeler;
+    modeler.on("canvas.viewbox.changed",()=>setScale(Math.round(modeler.get<Canvas>("canvas").zoom()*100)));
     modeler.on("commandStack.changed", () => {
       if (!importing.current) callbacks.current.onDirty();
     });
     modeler.on("selection.changed", (event: { newSelection: Element[] }) => {
       const el = event.newSelection[0] || null;
+      setPropertiesOpen(true);
       setSelected(el);
       setLabel(el?.businessObject.name || "");
       setDescription(
@@ -221,24 +225,34 @@ export const BpmnEditor = forwardRef<
   }
   return (
     <div className="bpmn-workarea">
+      <div className="gf-canvas-controls" role="group" aria-label="Масштаб схемы">
+        <button className="secondary" aria-label="Уменьшить масштаб" onClick={()=>{const c=engine.current?.get<Canvas>("canvas");if(c)c.zoom(Math.min(c.zoom(),Math.max(.2,c.zoom()/1.2)));}}>−</button>
+        <button className="secondary" aria-label="Масштаб 100%" onClick={()=>engine.current?.get<Canvas>("canvas").zoom(1)}>{scale}%</button>
+        <button className="secondary" aria-label="Увеличить масштаб" onClick={()=>{const c=engine.current?.get<Canvas>("canvas");if(c)c.zoom(Math.max(c.zoom(),Math.min(3,c.zoom()*1.2)));}}>+</button>
+        <button className="secondary" onClick={()=>engine.current?.get<Canvas>("canvas").zoom("fit-viewport")}>Вместить схему</button>
+        {selected&&!props.readOnly&&!propertiesOpen&&<button className="secondary" onClick={()=>setPropertiesOpen(true)}>Свойства элемента</button>}
+      </div>
       <div
         ref={host}
         className="bpmn-canvas"
+        role="region"
+        tabIndex={0}
         aria-label="Редактор схемы BPMN"
+        onKeyDown={e=>{if(e.target!==e.currentTarget)return;const c=engine.current?.get<Canvas>("canvas");if(c&&["+","-","0"].includes(e.key)){e.preventDefault();const z=c.zoom();c.zoom(e.key==="0"?1:e.key==="+"?Math.max(z,Math.min(3,z*1.2)):Math.min(z,Math.max(.2,z/1.2)));}}}
       />
       {warning && (
         <p className="studio-warning" role="alert">
           {warning}
         </p>
       )}
-      {selected && !props.readOnly && (
+      {selected && !props.readOnly && propertiesOpen && (
         <aside className="studio-properties">
           <div className="inline-heading">
             <h3>Свойства элемента</h3>
             <button
               className="icon-button"
               aria-label="Закрыть свойства"
-              onClick={() => setSelected(null)}
+              onClick={() => setPropertiesOpen(false)}
             >
               ×
             </button>

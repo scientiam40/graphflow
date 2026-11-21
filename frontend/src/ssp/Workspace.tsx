@@ -5,7 +5,8 @@ import {ProductThemeProvider, useProductTheme} from "../ui/ProductTheme";
 import {ProductIcon} from "../ui/ProductIcon";
 import { KsuModeler } from "./KsuModeler";
 import { readCaseRoute } from "../modules/pp719/routes";
-import { groupNavigation } from "./navigation";
+import {WorkspaceNavigation} from "./WorkspaceNavigation";
+import {DecisionCenter} from "./DecisionCenter";
 import { ConfirmProvider, useConfirm } from "./Confirm";
 import {
   lazy,
@@ -61,6 +62,7 @@ const CompanyHub = lazy(() => import("../modules/pp719/CompanyHub").then(m => ({
 const PP719Workspace = lazy(() => import("../modules/pp719/main").then(m => ({default: m.PP719Workspace})));
 
 const NAV = [
+  ["overview", "Управленческий центр", "M3 3h18v18H3zM7 14v3M12 9v8M17 6v11"],
   ["acceptance", "Приёмка результатов", "M4 4h16v16H4zM7 12l3 3 7-7"],
   ["organization", "Профиль организации", "M4 21V5h10v16M14 10h6v11M7 8h4"],
   ["implementation", "Внедрение процессов", "M4 4h6v6H4zM14 14h6v6h-6zM10 7h7v7"],
@@ -103,6 +105,7 @@ const NAV = [
   ],
 ];
 const DESCRIPTIONS: Record<string, string> = {
+  overview: "Решения, отклонения и следующие действия по проекту.",
   acceptance: "Передача результатов заказчику, замечания, доработка и принятие версий.",
   organization: "Общие сведения организации и ссылки на них из проектов.",
   implementation: "Приёмка изменений и публикация целевой модели процесса.",
@@ -228,7 +231,7 @@ function WorkspaceContent() {
   const [project, setProject] = useState<Project | null>(null);
   const start = location.hash.slice(1).split("/")[0];
   const [page, setPage] = useState(
-    location.pathname.startsWith("/719") ? "pp719" : NAV.some((n) => n[0] === start) ? start : "processes",
+    location.pathname.startsWith("/719") ? "pp719" : NAV.some((n) => n[0] === start) ? start : "overview",
   );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -602,7 +605,7 @@ function WorkspaceContent() {
       className={`workspace studio-shell ${menu ? "menu-open" : ""} ${navCollapsed ? "nav-collapsed" : ""} ${page === "processes" ? "process-page" : ""}`}
     >
       <nav className="gf-product-rail" aria-label="Рабочие области">
-        {[["organization", "Компания"], ["execution", "Стратегия"], ["processes", "Процессы"], ["pp719", "719"]].filter(([key]) => visibleNav.some(n => n[0] === key)).map(([key, label]) => <button key={key} aria-label={`Рабочая область: ${label}`} aria-pressed={page === key} onClick={() => {void navigate(key);}}><ProductIcon name={key}/><span>{label}</span></button>)}
+        {[["overview", "Главная"], ["organization", "Компания"], ["execution", "Стратегия"], ["processes", "Процессы"], ["pp719", "719"]].filter(([key]) => visibleNav.some(n => n[0] === key)).map(([key, label]) => <button key={key} aria-label={`Рабочая область: ${label}`} aria-pressed={page === key} onClick={() => {void navigate(key);}}><ProductIcon name={key}/><span>{label}</span></button>)}
       </nav>
       <aside className="sidebar">
         <button className="navigation-close" onClick={() => setMenu(false)}>Закрыть меню</button>
@@ -637,22 +640,8 @@ function WorkspaceContent() {
             ))}
           </select>
         </div>
-        <nav aria-label="Разделы Graphflow">
-          {groupNavigation(visibleNav).map(group => <section className="navigation-group" key={group.title} aria-label={group.title}>
-          <h2>{group.title}</h2>
-          {group.items.map(([key, label]) => (
-            <button
-              key={key}
-              className={page === key ? "active" : ""}
-              aria-current={page === key ? "page" : undefined}
-              onClick={() => navigate(key)}
-            >
-              <ProductIcon name={key} />
-              <span>{label}</span>
-            </button>
-          ))}
-          </section>)}
-        </nav>
+        <WorkspaceNavigation key={user.id} items={visibleNav} page={page} accountKey={user.id} onNavigate={next=>{void navigate(next);}}/>
+
         <div className="sidebar-bottom">
           <div className="local-status">
             <i />
@@ -693,10 +682,10 @@ function WorkspaceContent() {
           </div>
           <div className="topbar-right">
             <button className="gf-theme-toggle" onClick={toggleTheme} aria-label={theme === "light" ? "Включить тёмную тему" : "Включить светлую тему"}>{theme === "light" ? "Тёмная тема" : "Светлая тема"}</button>
-            <span className="saved">
+            {page !== "overview" && <span className="saved">
               <i />
               {page === "pp719" || page === "consulting" || page === "diagnosis" || page === "choice" || ["execution", "acceptance", "organization", "implementation", "governance", "shared719"].includes(page) || (page === "company" && companyRequisites) ? "Изменения сохраняются в карточках" : dirty ? "Есть изменения" : "Данные сохранены"}
-            </span>
+            </span>}
           </div>
         </header>
         <main id="graphflow-content" tabIndex={-1}>
@@ -717,6 +706,7 @@ function WorkspaceContent() {
               {page === "shared719" && <Shared719Workspace key={project.id} projectId={project.id} onOpen={next => {void navigate(next);}}/>}
             </Suspense>
           {page === "pp719" && <Suspense fallback={<p className="studio-empty">Загрузка 719…</p>}><PP719Workspace key={project.id} projectId={project.id} onOpenRelations={caseId => {void navigate(caseId ? `shared719/${caseId}` : "shared719");}} onOpenCompany={() => {void navigate("company/requisites");}} onOpenAccess={() => {void navigate("settings");}} /></Suspense>}
+          {page === "overview" && <DecisionCenter key={project.id} project={project} onObservation={canEdit?(metricId,period)=>edit("observations",data.observations.find(o=>o.metric_id===metricId&&o.period===period),{metric_id:metricId,period}):undefined} onMetric={metricId=>{const metric=data.metrics.find(m=>m.id===metricId);if(metric)edit("metrics",metric);}} onOpen={next=>{void navigate(next);}}/>}
           {page === "consulting" && <ConsultingWorkspace key={project.id} projectId={project.id} onOpen={next => {void navigate(next);}} />}
           {page === "diagnosis" && <DiagnosisWorkspace key={project.id} projectId={project.id} onOpen={next => {void navigate(next);}} />}
           {page === "choice" && <Suspense fallback={<p role="status">Загружаем стратегический выбор…</p>}><StrategicChoice key={project.id} projectId={project.id} onOpen={next => {void navigate(next);}} /></Suspense>}

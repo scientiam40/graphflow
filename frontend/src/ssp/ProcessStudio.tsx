@@ -1,3 +1,5 @@
+import {CollectionToolbar} from "../ui/CollectionToolbar";
+import {DataTable,StatePanel} from "../ui";
 import { useConfirm } from "./Confirm";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -81,6 +83,7 @@ export function ProcessStudio({
     ) || data.process_diagrams.find((d) => d.process_id === initialProcess);
   const [processId, setProcessId] = useState(initialProcess);
   const [search, setSearch] = useState("");
+  const [unitFilter,setUnitFilter]=useState("");
   const [diagram, setDiagram] = useState<Item | null>(initialDiagram || null);
   const [graph, setGraph] = useState<DiagramGraph>(
     initialDiagram && initialDiagram.notation !== "bpmn"
@@ -100,6 +103,7 @@ export function ProcessStudio({
   const [notation, setNotation] = useState(
     initialDiagram ? str(initialDiagram, "notation") : "bpmn",
   );
+  const [newNotation,setNewNotation]=useState("bpmn");
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [focusMode, setFocusMode] = useState(false);
@@ -195,16 +199,16 @@ export function ProcessStudio({
     if (!process || !(await mayLeave())) return;
     const value = {
       id: id(),
-      name: `${str(process, "name")} · ${NOTATIONS[notation]}`,
+      name: `${str(process, "name")} · ${NOTATIONS[newNotation]}`,
       process_id: process.id,
-      notation,
+      notation:newNotation,
       content:
-        notation === "bpmn"
+        newNotation === "bpmn"
           ? emptyBpmn(str(process, "name"))
           : JSON.stringify({
               nodes: [],
               edges: [],
-              lanes: notation === "crossfunctional" ? ["Участник"] : [],
+              lanes: newNotation === "crossfunctional" ? ["Участник"] : [],
             }),
     };
     loadDiagram(value);
@@ -398,75 +402,18 @@ export function ProcessStudio({
     setVersion(0);
     setDirty(canEdit);
   }
-  if (!process)
-    return (
-      <section className="process-register">
-        <div className="section-tools">
-          <div className="search-input">
-            <input
-              aria-label="Найти процесс"
-              placeholder="Найти процесс"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-          </div>
-          {canEdit && (
-            <button className="primary" onClick={() => onEdit("processes")}>
-              Добавить процесс
-            </button>
-          )}
-        </div>
-        <div className="process-list-head">
-          <span>Процесс</span>
-          <span>Схемы</span>
-          <span>Подразделение</span>
-        </div>
-        {data.processes
-          .filter((p) =>
-            str(p, "name").toLowerCase().includes(search.toLowerCase()),
-          )
-          .map((row) => (
-            <button
-              key={row.id}
-              className="process-list-row"
-              onClick={() => openProcess(row)}
-            >
-              <span>
-                <strong>{str(row, "name")}</strong>
-                <small>
-                  {str(row, "description") || "Описание не добавлено"}
-                </small>
-              </span>
-              <span>
-                {data.process_diagrams.filter((d) => d.process_id === row.id)
-                  .length ||
-                  (data.process_steps.some(
-                    (s) => s.process_id === row.id && !s.scenario_id,
-                  )
-                    ? "Исходная схема"
-                    : "Нет схем")}
-              </span>
-              <span>
-                {data.units.find((u) => u.id === row.unit_id)?.name ||
-                  "Не указано"}
-                <b>↗</b>
-              </span>
-            </button>
-          ))}
-        {!data.processes.length && (
-          <div className="studio-empty">
-            <h2>Процессы компании</h2>
-            <p>
-              Добавьте процесс, затем создайте для него одну или несколько схем.
-            </p>
-          </div>
-        )}
-        {data.processes.length > 0 &&
-          !data.processes.some((p) =>
-            str(p, "name").toLowerCase().includes(search.toLowerCase()),
-          ) && <p className="studio-empty">Процессы не найдены</p>}
-      </section>
-    );
+  if (!process) {
+    const rows=data.processes.filter(p=>str(p,"name").toLocaleLowerCase("ru").includes(search.toLocaleLowerCase("ru"))&&(!unitFilter||(unitFilter==="none"?!p.unit_id:p.unit_id===unitFilter)));
+    const diagrams=(p:Item)=>data.process_diagrams.filter(d=>d.process_id===p.id).length;
+    const unit=(p:Item)=>String(data.units.find(u=>u.id===p.unit_id)?.name||"Не указано");
+    return <section className="process-register">
+      <CollectionToolbar label="Процессы" query={search} onQuery={setSearch} filter={unitFilter} onFilter={setUnitFilter} total={data.processes.length} shown={rows.length} options={[...data.units.map(u=>({value:u.id,label:String(u.name)})),{value:"none",label:"Без подразделения"}]} actions={canEdit&&<button className="primary" onClick={()=>onEdit("processes")}>Добавить процесс</button>}/>
+      {!data.processes.length?<StatePanel kind="empty" title="Процессы компании">Добавьте процесс, затем создайте для него одну или несколько схем.</StatePanel>:<DataTable caption="Процессы организации" rows={rows} rowKey={p=>p.id} empty="Процессы по этим условиям не найдены." columns={[
+        {key:"name",label:"Процесс",sort:p=>str(p,"name"),render:p=><button className="gf-record-link" title={str(p,"name")} onClick={()=>openProcess(p)}><strong>{str(p,"name")}</strong><small>{str(p,"description")||"Описание не добавлено"}</small></button>},
+        {key:"diagrams",label:"Схемы",sort:diagrams,render:p=>diagrams(p)||(data.process_steps.some(step=>step.process_id===p.id&&!step.scenario_id)?"Исходная схема":"Нет схем")},
+        {key:"unit",label:"Подразделение",sort:unit,render:unit}
+      ]}/>} </section>;
+  }
   return (
     <div className={`process-studio ${focusMode ? "studio-focused" : ""}`}>
       <div className="section-tools">
@@ -501,9 +448,8 @@ export function ProcessStudio({
           <div className="studio-new-view">
             <select
               aria-label="Нотация новой схемы"
-              value={notation}
-              onChange={(e) => setNotation(e.target.value)}
-              disabled={!!diagram}
+              value={newNotation}
+              onChange={(e) => setNewNotation(e.target.value)}
             >
               <option value="bpmn">BPMN 2.0</option>
               {Object.entries(NOTATIONS)
@@ -514,23 +460,7 @@ export function ProcessStudio({
                   </option>
                 ))}
             </select>
-            {diagram ? (
-              <button
-                className="secondary small"
-                onClick={async () => {
-                  if (await mayLeave()) {
-                    setDiagram(null);
-                    setDirty(false);
-                  }
-                }}
-              >
-                Новая схема
-              </button>
-            ) : (
-              <button className="primary small" onClick={createDiagram}>
-                Создать схему
-              </button>
-            )}
+            <button className="primary small" onClick={createDiagram}>Создать схему</button>
           </div>
         )}
       </div>
@@ -581,12 +511,6 @@ export function ProcessStudio({
             </span>
             {notation === "bpmn" && (
               <>
-                <button
-                  className="secondary small"
-                  onClick={() => bpmn.current?.fit()}
-                >
-                  Вместить
-                </button>
                 {canEdit && (
                   <>
                     <button
@@ -730,7 +654,7 @@ export function ProcessStudio({
             />
           )}
           {canEdit && (
-            <section className="process-composer">
+            <details className="gf-composer-details"><summary>Создать схему по описанию</summary><section className="process-composer">
               <div className="inline-heading">
                 <h3>Описать процесс</h3>
                 <span className="muted">Черновик схемы из текста</span>
@@ -768,7 +692,7 @@ export function ProcessStudio({
                   Создать черновик
                 </button>
               </div>
-            </section>
+            </section></details>
           )}
         </>
       )}

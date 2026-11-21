@@ -1,3 +1,4 @@
+import {openSection} from "./fixtures";
 import {test, expect} from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import {prepareExecution} from "./fixtures";
@@ -9,12 +10,12 @@ test("shared shell and themes cover the working modules", async ({page}) => {
   for (const theme of ["light","dark"] as const) {
     const label=theme==="light"?"Включить светлую тему":"Включить тёмную тему";
     if(await page.getByRole("button",{name:label,exact:true}).count())await page.getByRole("button",{name:label,exact:true}).click();
-    for(const [route,title] of [["organization","Профиль организации"],["consulting","Консалтинговый проект"],["diagnosis","Диагностика организации"],["strategy","Цели и показатели"],["execution","Исполнение стратегии"],["acceptance","Приёмка результатов"],["implementation","Внедрение процессов"],["governance","Контроль исполнения"],["shared719","Связи с 719"]]) {
-      await page.getByRole("navigation",{name:"Разделы Graphflow",exact:true}).getByRole("button",{name:title,exact:true}).click();
+    for(const [route,title] of [["overview","Управленческий центр"],["processes","Процессы"],["organization","Профиль организации"],["consulting","Консалтинговый проект"],["diagnosis","Диагностика организации"],["strategy","Цели и показатели"],["execution","Исполнение стратегии"],["acceptance","Приёмка результатов"],["implementation","Внедрение процессов"],["governance","Контроль исполнения"],["shared719","Связи с 719"]]) {
+      await openSection(page,title);
       await expect(page).toHaveURL(new RegExp(`#${route}$`));
       await expect(page.getByRole("heading",{name:title,exact:true,level:1})).toBeVisible();
       await expect(page.locator("html")).toHaveAttribute("data-gf-theme",theme);
-      await expect(page.getByText(/^(Загружаем|Открываем раздел)/)).toHaveCount(0);
+      await expect(page.getByText(/^(Загружаем|Открываем раздел)|^Загрузка процессов$/)).toHaveCount(0);
       expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
       const result=(await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa"]).analyze()).violations;
       if(result.length) violations.push({route,theme,errors:result.map(v=>({id:v.id,nodes:v.nodes.map(n=>({target:n.target,reason:n.failureSummary}))}))});
@@ -24,7 +25,7 @@ test("shared shell and themes cover the working modules", async ({page}) => {
   expect(violations).toEqual([]);
   await page.setViewportSize({width:390,height:844});
   await page.getByRole("button",{name:"Меню",exact:true}).click();
-  await page.getByRole("navigation",{name:"Разделы Graphflow",exact:true}).getByRole("button",{name:"Исполнение стратегии",exact:true}).click();
+  await openSection(page,"Исполнение стратегии");
   await expect(page.getByRole("heading",{name:"Исполнение стратегии",level:1,exact:true})).toBeVisible();
   await expect(page.getByRole("navigation",{name:"Разделы Graphflow",exact:true})).not.toBeInViewport();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
@@ -73,7 +74,7 @@ test("initiative draft survives closing, failed save, conflict and blocked navig
   await page.getByRole("button",{name:"Закрыть карточку"}).click();
   await page.getByRole("group",{name:"Инициативы стратегии",exact:true}).getByRole("button").click();
   await expect(page.getByLabel("Название инициативы",{exact:true})).toHaveValue("Мой несохранённый текст");
-  await page.getByRole("navigation",{name:"Разделы Graphflow",exact:true}).getByRole("button",{name:"Профиль организации",exact:true}).click();
+  await openSection(page,"Профиль организации");
   await expect(page).toHaveURL(/#execution$/);
   const pattern = `**/api/ssp/${fixture.base}/execution`;
   let writes=0;

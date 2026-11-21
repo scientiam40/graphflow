@@ -72,7 +72,7 @@ export function NotationEditor({
     future = useRef<DiagramGraph[]>([]);
   const last = useRef(0);
   const [, refresh] = useState(0);
-  const canvas = useRef<Pick<ReactFlowInstance, "fitView"> | null>(null);
+  const canvas = useRef<Pick<ReactFlowInstance, "fitView" | "zoomIn" | "zoomOut" | "zoomTo"> | null>(null);
   function onChange(next: DiagramGraph) {
     if (JSON.stringify(next) === JSON.stringify(graph)) return;
     if (Date.now() - last.current > 400) {
@@ -110,9 +110,13 @@ export function NotationEditor({
   const [laneName, setLaneName] = useState("");
   const [addingLane, setAddingLane] = useState(false);
   const [selected, setSelected] = useState("");
+  const [scale,setScale]=useState(100);
+  const [propertiesOpen,setPropertiesOpen]=useState(true);
+  const [locked,setLocked]=useState(false);
   const [edgeId, setEdgeId] = useState("");
   const node = graph.nodes.find((n) => n.id === selected);
   const edge = graph.edges.find((e) => e.id === edgeId);
+  useEffect(()=>setPropertiesOpen(true),[selected,edgeId]);
   const [symbol, setSymbol] = useState(Object.keys(SYMBOLS[notation])[0]);
   function add() {
     const row: DiagramNode = {
@@ -309,15 +313,20 @@ export function NotationEditor({
       <div className="notation-workarea">
         <div className="notation-canvas">
           <ReactFlow
+            ariaLabelConfig={{"controls.interactive.ariaLabel":"Блокировать или разрешить перемещение элементов"}}
             onInit={(instance) => {
               canvas.current = instance;
             }}
+            onMove={(_,viewport)=>setScale(Math.round(viewport.zoom*100))}
             snapToGrid
             snapGrid={[20, 20]}
             nodes={[
               ...backgrounds,
               ...graph.nodes.map((n) => ({
                 ...n,
+                draggable:!readOnly&&!locked,
+                connectable:!readOnly&&!locked,
+                selectable:!locked,
                 data: {
                   ...n.data,
                   code:
@@ -336,8 +345,9 @@ export function NotationEditor({
             }))}
             nodeTypes={nodeTypes}
             fitView
-            nodesDraggable={!readOnly}
-            nodesConnectable={!readOnly}
+            nodesDraggable={!readOnly&&!locked}
+            nodesConnectable={!readOnly&&!locked}
+            elementsSelectable={!locked}
             deleteKeyCode={null}
             onNodesChange={(changes) => {
               const positions = changes.filter(
@@ -375,10 +385,17 @@ export function NotationEditor({
           >
             <Background gap={22} color="#e8e8e8" />
             <MiniMap pannable zoomable />
-            <Controls />
+            {!readOnly&&<Controls showZoom={false} showFitView={false} position="top-right" onInteractiveChange={enabled=>setLocked(!enabled)} aria-label="Взаимодействие со схемой"/>}
+            <div className="gf-canvas-controls nodrag nopan" role="group" aria-label="Масштаб схемы">
+              <button className="secondary" aria-label="Уменьшить масштаб" onClick={()=>void canvas.current?.zoomOut()}>−</button>
+              <button className="secondary" aria-label="Масштаб 100%" onClick={()=>void canvas.current?.zoomTo(1)}>{scale}%</button>
+              <button className="secondary" aria-label="Увеличить масштаб" onClick={()=>void canvas.current?.zoomIn()}>+</button>
+              <button className="secondary" onClick={()=>void canvas.current?.fitView({padding:.15})}>Вместить схему</button>
+              {(node||edge)&&!propertiesOpen&&<button className="secondary" onClick={()=>setPropertiesOpen(true)}>Свойства элемента</button>}
+            </div>
           </ReactFlow>
         </div>
-        {(node || edge) && (
+        {(node || edge) && propertiesOpen && (
           <aside className="studio-properties">
             <div className="inline-heading">
               <h3>{node ? "Элемент" : "Связь"}</h3>
@@ -386,8 +403,7 @@ export function NotationEditor({
                 className="icon-button"
                 aria-label="Закрыть свойства"
                 onClick={() => {
-                  setSelected("");
-                  setEdgeId("");
+                  setPropertiesOpen(false);
                 }}
               >
                 ×

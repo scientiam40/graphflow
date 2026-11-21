@@ -130,7 +130,7 @@ export function useWork<T>(projectId: string, resource: string) {
 }
 export type Work = Pick<
   ReturnType<typeof useWork>,
-  "busy" | "execute" | "mark"
+  "busy" | "execute" | "mark" | "hasDraft"
 >;
 export function WorkStatus({
   work,
@@ -224,10 +224,12 @@ export function WorkForm({
     >
       <fieldset disabled={work.busy}>
         {children}
-        <button className="primary" type="submit">
+      </fieldset>
+      <ActionBar>
+        <span className="gf-form-state" role="status">{work.busy?"Выполняется действие…":work.hasDraft?"Есть несохранённый ввод в разделе":"Ввод не изменён"}</span>
+        <button className="primary" type="submit" disabled={work.busy}>
           {action}
         </button>
-      </fieldset>
       <button
         type="reset"
         className="secondary small"
@@ -239,6 +241,7 @@ export function WorkForm({
       >
         Сбросить ввод формы
       </button>
+      </ActionBar>
     </form>
   );
 }

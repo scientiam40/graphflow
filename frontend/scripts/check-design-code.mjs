@@ -31,7 +31,7 @@ for (const id of rules)
     spec.includes(`| ${id} |`),
     `${id}: missing specification and examples`,
   );
-for (const file of ["index.tsx", "design-code.css", "product.css", "ProductTheme.tsx", "ProductIcon.tsx", "ObjectPanel.tsx"]) {
+for (const file of ["index.tsx", "design-code.css", "product.css", "usability.css", "CollectionToolbar.tsx", "ProductTheme.tsx", "ProductIcon.tsx", "ObjectPanel.tsx"]) {
   const source = readFileSync(
     new URL(`../src/ui/${file}`, import.meta.url),
     "utf8",
