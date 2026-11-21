@@ -84,6 +84,11 @@ test("process editor zoom and properties do not lose modelling changes",async({p
   await expect(page.getByRole("button",{name:"Масштаб 100%",exact:true})).toBeVisible();
   await page.getByRole("button",{name:"Масштаб 100%",exact:true}).click();
   await expect(page.getByRole("button",{name:"Масштаб 100%",exact:true})).toHaveText("100%");
+  const node=page.locator('.react-flow__node[data-id="n1"]');
+  await page.getByRole("button",{name:"Блокировать или разрешить перемещение элементов",exact:true}).click();
+  await expect(node).not.toHaveClass(/draggable/);
+  await page.getByRole("button",{name:"Блокировать или разрешить перемещение элементов",exact:true}).click();
+  await expect(node).toHaveClass(/draggable/);
   await page.getByText("Проверить документы",{exact:true}).click();
   await page.getByLabel("Название",{exact:true}).fill("Проверить комплект и сохранить изменение");
   await page.getByRole("button",{name:"Закрыть свойства",exact:true}).click();
@@ -104,6 +109,15 @@ test("process editor zoom and properties do not lose modelling changes",async({p
   await page.getByRole("button",{name:"Сохранить",exact:true}).click();
   await expect(page.getByText("Схема сохранена",{exact:true})).toBeVisible();
   await page.screenshot({path:"../.runtime/usability-process-editor.png"});
+  const viewerEmail=`process-viewer-${Date.now()}@test.local`;
+  await f.json("users",{email:viewerEmail,name:"Наблюдатель схем",role:"viewer",password:"ViewerTest2026!"},"POST");
+  await f.json(f.base+"/members",{email:viewerEmail,role:"viewer",expected_role:null});
+  await f.json("login",{email:viewerEmail,password:"ViewerTest2026!"},"POST");
+  await page.reload();
+  await page.getByRole("button",{name:"Проверка инструментов",exact:true}).click();
+  await expect(node).not.toHaveClass(/draggable/);
+  await expect(page.getByRole("button",{name:"Блокировать или разрешить перемещение элементов",exact:true})).toHaveCount(0);
+  await expect(page.getByRole("button",{name:"Сохранить",exact:true})).toHaveCount(0);
 });
 
 test("acceptance filters cannot discard a draft and a viewer cannot gain favorite-only access",async({page})=>{

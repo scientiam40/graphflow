@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   ReactFlow,
   Background,
+  Controls,
   MiniMap,
   Handle,
   Position,
@@ -111,6 +112,7 @@ export function NotationEditor({
   const [selected, setSelected] = useState("");
   const [scale,setScale]=useState(100);
   const [propertiesOpen,setPropertiesOpen]=useState(true);
+  const [locked,setLocked]=useState(false);
   const [edgeId, setEdgeId] = useState("");
   const node = graph.nodes.find((n) => n.id === selected);
   const edge = graph.edges.find((e) => e.id === edgeId);
@@ -311,6 +313,7 @@ export function NotationEditor({
       <div className="notation-workarea">
         <div className="notation-canvas">
           <ReactFlow
+            ariaLabelConfig={{"controls.interactive.ariaLabel":"Блокировать или разрешить перемещение элементов"}}
             onInit={(instance) => {
               canvas.current = instance;
             }}
@@ -321,6 +324,9 @@ export function NotationEditor({
               ...backgrounds,
               ...graph.nodes.map((n) => ({
                 ...n,
+                draggable:!readOnly&&!locked,
+                connectable:!readOnly&&!locked,
+                selectable:!locked,
                 data: {
                   ...n.data,
                   code:
@@ -339,8 +345,9 @@ export function NotationEditor({
             }))}
             nodeTypes={nodeTypes}
             fitView
-            nodesDraggable={!readOnly}
-            nodesConnectable={!readOnly}
+            nodesDraggable={!readOnly&&!locked}
+            nodesConnectable={!readOnly&&!locked}
+            elementsSelectable={!locked}
             deleteKeyCode={null}
             onNodesChange={(changes) => {
               const positions = changes.filter(
@@ -378,6 +385,7 @@ export function NotationEditor({
           >
             <Background gap={22} color="#e8e8e8" />
             <MiniMap pannable zoomable />
+            {!readOnly&&<Controls showZoom={false} showFitView={false} position="top-right" onInteractiveChange={enabled=>setLocked(!enabled)} aria-label="Взаимодействие со схемой"/>}
             <div className="gf-canvas-controls nodrag nopan" role="group" aria-label="Масштаб схемы">
               <button className="secondary" aria-label="Уменьшить масштаб" onClick={()=>void canvas.current?.zoomOut()}>−</button>
               <button className="secondary" aria-label="Масштаб 100%" onClick={()=>void canvas.current?.zoomTo(1)}>{scale}%</button>
