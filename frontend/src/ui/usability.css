@@ -24,6 +24,7 @@
 .workspace.studio-shell .gf-plan-form>.gf-save-bar {position:sticky;top:49px;bottom:auto;padding:8px 12px;border-radius:6px;box-shadow:0 2px 0 var(--gf-line);margin:0;}
 .workspace.studio-shell .gf-plan-form>.gf-save-bar .consulting-actions {margin:0;}
 .workspace.studio-shell .gf-save-bar p {font-size:12px;margin:0;}
+.workspace.studio-shell .gf-form-state {font-size:12px;color:var(--gf-muted);}
 .workspace.studio-shell .sidebar nav.gf-workspace-navigation {display:block;}
 .workspace.studio-shell .gf-navigation-search {display:block;margin:4px 0 10px;}
 .workspace.studio-shell .sidebar .gf-navigation-search input {width:100%;min-width:0;min-height:32px;background:var(--gf-nav-control);color:var(--gf-nav-text);border:1px solid var(--gf-nav-line);font-size:12px;padding:6px 8px;}
