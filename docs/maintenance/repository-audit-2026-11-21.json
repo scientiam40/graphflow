@@ -1,0 +1,111 @@
+{
+  "date": "2026-11-21",
+  "checkpoint": "389d3c2af406dd48df8cc38a6e4b52ae1c468099",
+  "deleted_branches": [
+    {
+      "branch": "codex/checkpoint-before-product-design",
+      "sha": "b900cb05f0a58a1a5a1879571a35cebafe3b401a",
+      "reason": "ancestor",
+      "equivalent": null
+    },
+    {
+      "branch": "codex/consulting-foundation",
+      "sha": "3065bebe14688a09a1b6bef58d728018a1ddffae",
+      "reason": "identical-tree",
+      "equivalent": "bee0d8ae00cbbad05d5b3279e97ada668ffa12e2"
+    },
+    {
+      "branch": "codex/consulting-lifecycle",
+      "sha": "6c742a6983cc9a4e6057942888df279aac4be23f",
+      "reason": "identical-tree",
+      "equivalent": "06e87a326a9ada33f8cf02f5248f6a6459327ae9"
+    },
+    {
+      "branch": "codex/graphflow-design-code",
+      "sha": "ee4d2f903b550c0ff8dc901c578a4b64584fc76a",
+      "reason": "identical-tree",
+      "equivalent": "b900cb05f0a58a1a5a1879571a35cebafe3b401a"
+    },
+    {
+      "branch": "codex/strategy-delivery",
+      "sha": "1cccf66f216b77077c13243a77ef2b4f74059911",
+      "reason": "identical-tree",
+      "equivalent": "e1e2c31182ffc6a21e7c6d6ee8ddcba82f1db291"
+    },
+    {
+      "branch": "codex/strategy-execution",
+      "sha": "c43bc5d0a9dc2c64caf625c9a7d58cca164ac4ae",
+      "reason": "identical-tree",
+      "equivalent": "9e709dfaa10ece3ea4c99f31d5c31fb131376517"
+    },
+    {
+      "branch": "codex/system-description",
+      "sha": "836620bb26c815fd6373697f7a99d4037a057d1d",
+      "reason": "ancestor",
+      "equivalent": null
+    },
+    {
+      "branch": "codex/unified-product-design",
+      "sha": "a2496f523e1d4760ed871af2e6d816f9bef3bca9",
+      "reason": "ancestor",
+      "equivalent": null
+    },
+    {
+      "branch": "codex/usability-workspaces",
+      "sha": "90d1adcb7572f986b11d45f1468ebe38f0678d32",
+      "reason": "ancestor",
+      "equivalent": null
+    }
+  ],
+  "sources": [
+    {
+      "repository": "graphflow-orientdb-pp719",
+      "archived": true,
+      "private": true,
+      "github_deployments": 0,
+      "github_pages": false,
+      "open_pulls": 0,
+      "pointer_commit": "a828a50383c206770817b543df4ae478f0e75a3a",
+      "preserved_branches": [
+        {
+          "name": "codex/graphflow-ssp-prototype",
+          "sha": "e4203c06ca475c0bd58bd09894ebb2b9258aecf3"
+        },
+        {
+          "name": "main",
+          "sha": "a3f038a53e96c8d43b7b4b66fe7a8561100c094a"
+        }
+      ]
+    },
+    {
+      "repository": "graphflow-719",
+      "archived": true,
+      "private": true,
+      "github_deployments": 0,
+      "github_pages": false,
+      "open_pulls": 0,
+      "pointer_commit": "4de6c34c20b6c18a6fac9999d9b3f5127392c8f1",
+      "preserved_branches": [
+        {
+          "name": "codex/beget-deployment",
+          "sha": "a3f038a53e96c8d43b7b4b66fe7a8561100c094a"
+        },
+        {
+          "name": "codex/company-guided-workflow",
+          "sha": "4693b2062d09192939e06e281963ae51ae8dde18"
+        },
+        {
+          "name": "codex/719-foundation",
+          "sha": "0089a6519a182071117aca02787dd50c8474445b"
+        },
+        {
+          "name": "main",
+          "sha": "d179aec475f22b4147de4bf1e19c599c6db5535e"
+        }
+      ]
+    }
+  ],
+  "main_protected": false,
+  "protection_block": "GitHub private repository plan: HTTP 403",
+  "delete_branch_on_merge": true
+}

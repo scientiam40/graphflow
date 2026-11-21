@@ -7,6 +7,18 @@
 именно последнего коммита. Не выполняйте force push в общую ветку и не переносите
 в проект чужую базу, `.env` или загруженные документы.
 
+Автоматическое удаление ветки после слияния включено. Перед ручной уборкой старой
+ветки подтвердите вхождение её изменений в main; для squash сверяйте дерево или патчи,
+а не только SHA. Не удаляйте активные checkout и незавершённую работу.
+
+На 21.11.2026 защита main недоступна на текущем тарифе приватного репозитория:
+GitHub возвращает 403. Поэтому обязательность PR и проверок пока является правилом
+команды, а не серверным ограничением. Приватность ради включения защиты не меняется.
+Перед слиянием проверьте успех **CI / build**, **Integrated module 719 / module** и
+**Integrated module 719 / stack** именно для последнего head PR.
+После изменения head дождитесь нового прогона. Ограничение отслеживается в Issue #7.
+[Состояние репозитория и порядок уборки](docs/REPOSITORY_MAINTENANCE.md).
+
 Сначала используйте [запуск демо](README.md). Для разработки frontend с Vite смотрите
 [frontend/README.md](frontend/README.md). Полный стенд: [интеграция](docs/INTEGRATION.md).
 
@@ -15,6 +27,7 @@
 Из корня репозитория, PowerShell:
 
 ```powershell
+.venv/Scripts/python.exe scripts/check_docs.py
 .venv/Scripts/python.exe -m pip install -r modules/pp719/app/requirements.txt pytest==9.0.2 ruff==0.15.5
 .venv/Scripts/python.exe -m ruff check src tests modules/pp719/app scripts/run_graphflow.py scripts/backup_graphflow.py scripts/check_demo.py
 .venv/Scripts/python.exe -m pytest -q
