@@ -1,0 +1,243 @@
+<?xml version='1.0' encoding='utf-8'?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_strategy-lifecycle" targetNamespace="https://github.com/scientiam40/graphflow" exporter="Graphflow documentation" exporterVersion="2026-11-21">
+  <bpmn:collaboration id="Collaboration_strategy-lifecycle">
+    <bpmn:participant id="team" name="Команда проекта Graphflow" processRef="Process_team" />
+  </bpmn:collaboration>
+  <bpmndi:BPMNDiagram id="Diagram_strategy-lifecycle">
+    <bpmndi:BPMNPlane id="Plane_strategy-lifecycle" bpmnElement="Collaboration_strategy-lifecycle">
+      <bpmndi:BPMNShape id="team_di" bpmnElement="team" isHorizontal="false">
+        <dc:Bounds x="20" y="50" width="850" height="1540" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="team_lane_0_di" bpmnElement="team_lane_0" isHorizontal="false">
+        <dc:Bounds x="50.0" y="50" width="205.0" height="1540" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="team_lane_1_di" bpmnElement="team_lane_1" isHorizontal="false">
+        <dc:Bounds x="255.0" y="50" width="205.0" height="1540" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="team_lane_2_di" bpmnElement="team_lane_2" isHorizontal="false">
+        <dc:Bounds x="460.0" y="50" width="205.0" height="1540" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="team_lane_3_di" bpmnElement="team_lane_3" isHorizontal="false">
+        <dc:Bounds x="665.0" y="50" width="205.0" height="1540" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="m_start_di" bpmnElement="m_start">
+        <dc:Bounds x="134.5" y="107.0" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="m_brief_di" bpmnElement="m_brief">
+        <dc:Bounds x="64.5" y="201.0" width="176" height="68" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="m_brief_approve_di" bpmnElement="m_brief_approve">
+        <dc:Bounds x="269.5" y="311.0" width="176" height="68" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="m_diagnose_di" bpmnElement="m_diagnose">
+        <dc:Bounds x="64.5" y="421.0" width="176" height="68" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="m_strategy_di" bpmnElement="m_strategy">
+        <dc:Bounds x="64.5" y="531.0" width="176" height="68" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="m_approve_di" bpmnElement="m_approve">
+        <dc:Bounds x="269.5" y="641.0" width="176" height="68" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="m_plan_di" bpmnElement="m_plan">
+        <dc:Bounds x="474.5" y="751.0" width="176" height="68" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="m_execute_di" bpmnElement="m_execute">
+        <dc:Bounds x="474.5" y="861.0" width="176" height="68" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="m_calculate_di" bpmnElement="m_calculate">
+        <dc:Bounds x="679.5" y="971.0" width="176" height="68" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="m_review_di" bpmnElement="m_review">
+        <dc:Bounds x="269.5" y="1081.0" width="176" height="68" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="m_more_di" bpmnElement="m_more">
+        <dc:Bounds x="331.5" y="1209.0" width="52" height="52" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="m_acceptance_di" bpmnElement="m_acceptance">
+        <dc:Bounds x="269.5" y="1341.0" width="176" height="68" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="m_end_di" bpmnElement="m_end">
+        <dc:Bounds x="339.5" y="1487.0" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="strategy-lifecycle_flow_0_di" bpmnElement="strategy-lifecycle_flow_0">
+        <di:waypoint x="152.5" y="143.0" />
+        <di:waypoint x="152.5" y="180.0" />
+        <di:waypoint x="152.5" y="180.0" />
+        <di:waypoint x="152.5" y="201.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="strategy-lifecycle_flow_1_di" bpmnElement="strategy-lifecycle_flow_1">
+        <di:waypoint x="152.5" y="269.0" />
+        <di:waypoint x="152.5" y="290.0" />
+        <di:waypoint x="357.5" y="290.0" />
+        <di:waypoint x="357.5" y="311.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="strategy-lifecycle_flow_2_di" bpmnElement="strategy-lifecycle_flow_2">
+        <di:waypoint x="357.5" y="379.0" />
+        <di:waypoint x="357.5" y="400.0" />
+        <di:waypoint x="152.5" y="400.0" />
+        <di:waypoint x="152.5" y="421.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="strategy-lifecycle_flow_3_di" bpmnElement="strategy-lifecycle_flow_3">
+        <di:waypoint x="152.5" y="489.0" />
+        <di:waypoint x="152.5" y="510.0" />
+        <di:waypoint x="152.5" y="510.0" />
+        <di:waypoint x="152.5" y="531.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="strategy-lifecycle_flow_4_di" bpmnElement="strategy-lifecycle_flow_4">
+        <di:waypoint x="152.5" y="599.0" />
+        <di:waypoint x="152.5" y="620.0" />
+        <di:waypoint x="357.5" y="620.0" />
+        <di:waypoint x="357.5" y="641.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="strategy-lifecycle_flow_5_di" bpmnElement="strategy-lifecycle_flow_5">
+        <di:waypoint x="357.5" y="709.0" />
+        <di:waypoint x="357.5" y="730.0" />
+        <di:waypoint x="562.5" y="730.0" />
+        <di:waypoint x="562.5" y="751.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="strategy-lifecycle_flow_6_di" bpmnElement="strategy-lifecycle_flow_6">
+        <di:waypoint x="562.5" y="819.0" />
+        <di:waypoint x="562.5" y="840.0" />
+        <di:waypoint x="562.5" y="840.0" />
+        <di:waypoint x="562.5" y="861.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="strategy-lifecycle_flow_7_di" bpmnElement="strategy-lifecycle_flow_7">
+        <di:waypoint x="562.5" y="929.0" />
+        <di:waypoint x="562.5" y="950.0" />
+        <di:waypoint x="767.5" y="950.0" />
+        <di:waypoint x="767.5" y="971.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="strategy-lifecycle_flow_8_di" bpmnElement="strategy-lifecycle_flow_8">
+        <di:waypoint x="767.5" y="1039.0" />
+        <di:waypoint x="767.5" y="1060.0" />
+        <di:waypoint x="357.5" y="1060.0" />
+        <di:waypoint x="357.5" y="1081.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="strategy-lifecycle_flow_9_di" bpmnElement="strategy-lifecycle_flow_9">
+        <di:waypoint x="357.5" y="1149.0" />
+        <di:waypoint x="357.5" y="1175.0" />
+        <di:waypoint x="357.5" y="1175.0" />
+        <di:waypoint x="357.5" y="1209.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="strategy-lifecycle_flow_10_di" bpmnElement="strategy-lifecycle_flow_10">
+        <di:waypoint x="357.5" y="1261.0" />
+        <di:waypoint x="357.5" y="1305.0" />
+        <di:waypoint x="357.5" y="1305.0" />
+        <di:waypoint x="357.5" y="1341.0" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="364.5" y="1286.0" width="125" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="strategy-lifecycle_flow_11_di" bpmnElement="strategy-lifecycle_flow_11">
+        <di:waypoint x="383.5" y="1235" />
+        <di:waypoint x="855" y="1235" />
+        <di:waypoint x="855" y="740" />
+        <di:waypoint x="562.5" y="740" />
+        <di:waypoint x="562.5" y="751" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="717" y="1213" width="125" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="strategy-lifecycle_flow_12_di" bpmnElement="strategy-lifecycle_flow_12">
+        <di:waypoint x="357.5" y="1409.0" />
+        <di:waypoint x="357.5" y="1440.0" />
+        <di:waypoint x="357.5" y="1440.0" />
+        <di:waypoint x="357.5" y="1487.0" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+  <bpmn:process id="Process_team" isExecutable="false">
+    <bpmn:laneSet id="team_lanes">
+      <bpmn:lane id="team_lane_0" name="Консультант / аналитик">
+        <bpmn:flowNodeRef>m_start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>m_brief</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>m_diagnose</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>m_strategy</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="team_lane_1" name="Руководитель проекта">
+        <bpmn:flowNodeRef>m_brief_approve</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>m_approve</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>m_review</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>m_more</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>m_acceptance</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>m_end</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="team_lane_2" name="Ответственные за работу">
+        <bpmn:flowNodeRef>m_plan</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>m_execute</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="team_lane_3" name="Graphflow">
+        <bpmn:flowNodeRef>m_calculate</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="m_start" name="Запрос на изменение">
+      <bpmn:outgoing>strategy-lifecycle_flow_0</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="m_brief" name="Оформить задачу клиента и критерии">
+      <bpmn:incoming>strategy-lifecycle_flow_0</bpmn:incoming>
+      <bpmn:outgoing>strategy-lifecycle_flow_1</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="m_brief_approve" name="Согласовать постановку">
+      <bpmn:incoming>strategy-lifecycle_flow_1</bpmn:incoming>
+      <bpmn:outgoing>strategy-lifecycle_flow_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="m_diagnose" name="Подготовить диагностику и источники">
+      <bpmn:incoming>strategy-lifecycle_flow_2</bpmn:incoming>
+      <bpmn:outgoing>strategy-lifecycle_flow_3</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="m_strategy" name="Сравнить альтернативы, описать цели и KPI">
+      <bpmn:incoming>strategy-lifecycle_flow_3</bpmn:incoming>
+      <bpmn:outgoing>strategy-lifecycle_flow_4</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="m_approve" name="Согласовать диагностику и стратегический выбор">
+      <bpmn:incoming>strategy-lifecycle_flow_4</bpmn:incoming>
+      <bpmn:outgoing>strategy-lifecycle_flow_5</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="m_plan" name="Спланировать инициативы, задачи и изменения">
+      <bpmn:incoming>strategy-lifecycle_flow_5</bpmn:incoming>
+      <bpmn:outgoing>strategy-lifecycle_flow_6</bpmn:outgoing>
+      <bpmn:incoming>strategy-lifecycle_flow_11</bpmn:incoming>
+    </bpmn:userTask>
+    <bpmn:userTask id="m_execute" name="Исполнить задачи, внести факт месяца">
+      <bpmn:incoming>strategy-lifecycle_flow_6</bpmn:incoming>
+      <bpmn:outgoing>strategy-lifecycle_flow_7</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="m_calculate" name="Рассчитать план-факт по запросу">
+      <bpmn:incoming>strategy-lifecycle_flow_7</bpmn:incoming>
+      <bpmn:outgoing>strategy-lifecycle_flow_8</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="m_review" name="Закрыть обзор, проверить эффект прежних решений">
+      <bpmn:incoming>strategy-lifecycle_flow_8</bpmn:incoming>
+      <bpmn:outgoing>strategy-lifecycle_flow_9</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="m_more" name="Нужны новые меры?">
+      <bpmn:incoming>strategy-lifecycle_flow_9</bpmn:incoming>
+      <bpmn:outgoing>strategy-lifecycle_flow_10</bpmn:outgoing>
+      <bpmn:outgoing>strategy-lifecycle_flow_11</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:subProcess id="m_acceptance" name="Приёмка результата заказчиком">
+      <bpmn:incoming>strategy-lifecycle_flow_10</bpmn:incoming>
+      <bpmn:outgoing>strategy-lifecycle_flow_12</bpmn:outgoing>
+    </bpmn:subProcess>
+    <bpmn:endEvent id="m_end" name="Результат принят">
+      <bpmn:incoming>strategy-lifecycle_flow_12</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="strategy-lifecycle_flow_0" sourceRef="m_start" targetRef="m_brief" />
+    <bpmn:sequenceFlow id="strategy-lifecycle_flow_1" sourceRef="m_brief" targetRef="m_brief_approve" />
+    <bpmn:sequenceFlow id="strategy-lifecycle_flow_2" sourceRef="m_brief_approve" targetRef="m_diagnose" />
+    <bpmn:sequenceFlow id="strategy-lifecycle_flow_3" sourceRef="m_diagnose" targetRef="m_strategy" />
+    <bpmn:sequenceFlow id="strategy-lifecycle_flow_4" sourceRef="m_strategy" targetRef="m_approve" />
+    <bpmn:sequenceFlow id="strategy-lifecycle_flow_5" sourceRef="m_approve" targetRef="m_plan" />
+    <bpmn:sequenceFlow id="strategy-lifecycle_flow_6" sourceRef="m_plan" targetRef="m_execute" />
+    <bpmn:sequenceFlow id="strategy-lifecycle_flow_7" sourceRef="m_execute" targetRef="m_calculate" />
+    <bpmn:sequenceFlow id="strategy-lifecycle_flow_8" sourceRef="m_calculate" targetRef="m_review" />
+    <bpmn:sequenceFlow id="strategy-lifecycle_flow_9" sourceRef="m_review" targetRef="m_more" />
+    <bpmn:sequenceFlow id="strategy-lifecycle_flow_10" sourceRef="m_more" targetRef="m_acceptance" name="Нет">
+      <bpmn:conditionExpression>Нет</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="strategy-lifecycle_flow_11" sourceRef="m_more" targetRef="m_plan" name="Да">
+      <bpmn:conditionExpression>Да</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="strategy-lifecycle_flow_12" sourceRef="m_acceptance" targetRef="m_end" />
+  </bpmn:process>
+</bpmn:definitions>

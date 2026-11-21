@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="905" height="1610" viewBox="0 0 905 1610" role="img" aria-labelledby="title desc">
+<title id="title">Graphflow · основной цикл стратегии</title><desc id="desc">BPMN 2.0: дорожки участников, задачи, события и исключающие шлюзы. Подробное текстовое описание находится в README.md.</desc>
+<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0 0L8 4L0 8" fill="none" stroke="#475569"/></marker><marker id="message" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M1 1L9 5L1 9Z" fill="white" stroke="#475569"/></marker></defs>
+<rect width="905" height="1610" fill="#fff"/><text x="20" y="27" font-family="Arial,sans-serif" font-size="18" font-weight="bold" fill="#0f172a">Graphflow · основной цикл стратегии</text>
+<rect x="20" y="50" width="850" height="1540" fill="#f8fafc" stroke="#94a3b8"/>
+<text transform="translate(39,820.0) rotate(-90)" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" fill="#334155">Команда проекта Graphflow</text>
+<rect x="50.0" y="50" width="205.0" height="1540" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="152.5" y="76" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="bold" fill="#334155">Консультант / аналитик</text>
+<rect x="255.0" y="50" width="205.0" height="1540" fill="#fff" stroke="#cbd5e1"/>
+<text x="357.5" y="76" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="bold" fill="#334155">Руководитель проекта</text>
+<rect x="460.0" y="50" width="205.0" height="1540" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="562.5" y="76" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="bold" fill="#334155">Ответственные за работу</text>
+<rect x="665.0" y="50" width="205.0" height="1540" fill="#fff" stroke="#cbd5e1"/>
+<text x="767.5" y="76" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="bold" fill="#334155">Graphflow</text>
+<polyline points="152.5,143.0 152.5,180.0 152.5,180.0 152.5,201.0" fill="none" stroke="#475569" stroke-width="1.4"  marker-end="url(#arrow)"/>
+<polyline points="152.5,269.0 152.5,290.0 357.5,290.0 357.5,311.0" fill="none" stroke="#475569" stroke-width="1.4"  marker-end="url(#arrow)"/>
+<polyline points="357.5,379.0 357.5,400.0 152.5,400.0 152.5,421.0" fill="none" stroke="#475569" stroke-width="1.4"  marker-end="url(#arrow)"/>
+<polyline points="152.5,489.0 152.5,510.0 152.5,510.0 152.5,531.0" fill="none" stroke="#475569" stroke-width="1.4"  marker-end="url(#arrow)"/>
+<polyline points="152.5,599.0 152.5,620.0 357.5,620.0 357.5,641.0" fill="none" stroke="#475569" stroke-width="1.4"  marker-end="url(#arrow)"/>
+<polyline points="357.5,709.0 357.5,730.0 562.5,730.0 562.5,751.0" fill="none" stroke="#475569" stroke-width="1.4"  marker-end="url(#arrow)"/>
+<polyline points="562.5,819.0 562.5,840.0 562.5,840.0 562.5,861.0" fill="none" stroke="#475569" stroke-width="1.4"  marker-end="url(#arrow)"/>
+<polyline points="562.5,929.0 562.5,950.0 767.5,950.0 767.5,971.0" fill="none" stroke="#475569" stroke-width="1.4"  marker-end="url(#arrow)"/>
+<polyline points="767.5,1039.0 767.5,1060.0 357.5,1060.0 357.5,1081.0" fill="none" stroke="#475569" stroke-width="1.4"  marker-end="url(#arrow)"/>
+<polyline points="357.5,1149.0 357.5,1175.0 357.5,1175.0 357.5,1209.0" fill="none" stroke="#475569" stroke-width="1.4"  marker-end="url(#arrow)"/>
+<text x="364.5" y="1298.0" text-anchor="start" font-family="Arial,sans-serif" font-size="12" fill="#334155">Нет</text>
+<polyline points="357.5,1261.0 357.5,1305.0 357.5,1305.0 357.5,1341.0" fill="none" stroke="#475569" stroke-width="1.4"  marker-end="url(#arrow)"/>
+<text x="842" y="1225" text-anchor="end" font-family="Arial,sans-serif" font-size="12" fill="#334155">Да</text>
+<polyline points="383.5,1235 855,1235 855,740 562.5,740 562.5,751" fill="none" stroke="#475569" stroke-width="1.4"  marker-end="url(#arrow)"/>
+<polyline points="357.5,1409.0 357.5,1440.0 357.5,1440.0 357.5,1487.0" fill="none" stroke="#475569" stroke-width="1.4"  marker-end="url(#arrow)"/>
+<circle cx="152.5" cy="125" r="18" fill="white" stroke="#334155" stroke-width="1.6"/>
+<text x="152.5" y="159" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#0f172a">Запрос на изменение</text>
+<rect x="64.5" y="201.0" width="176" height="68" rx="8" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<circle cx="77.5" cy="211.0" r="3" fill="none" stroke="#475569"/><path d="M72.5 222.0v-4q5-6 10 0v4" fill="none" stroke="#475569"/>
+<text x="152.5" y="233" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#0f172a">Оформить задачу клиента</text>
+<text x="152.5" y="247" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#0f172a">и критерии</text>
+<rect x="269.5" y="311.0" width="176" height="68" rx="8" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<circle cx="282.5" cy="321.0" r="3" fill="none" stroke="#475569"/><path d="M277.5 332.0v-4q5-6 10 0v4" fill="none" stroke="#475569"/>
+<text x="357.5" y="350" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#0f172a">Согласовать постановку</text>
+<rect x="64.5" y="421.0" width="176" height="68" rx="8" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<circle cx="77.5" cy="431.0" r="3" fill="none" stroke="#475569"/><path d="M72.5 442.0v-4q5-6 10 0v4" fill="none" stroke="#475569"/>
+<text x="152.5" y="453" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#0f172a">Подготовить диагностику</text>
+<text x="152.5" y="467" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#0f172a">и источники</text>
+<rect x="64.5" y="531.0" width="176" height="68" rx="8" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<circle cx="77.5" cy="541.0" r="3" fill="none" stroke="#475569"/><path d="M72.5 552.0v-4q5-6 10 0v4" fill="none" stroke="#475569"/>
+<text x="152.5" y="563" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#0f172a">Сравнить альтернативы,</text>
+<text x="152.5" y="577" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#0f172a">описать цели и KPI</text>
+<rect x="269.5" y="641.0" width="176" height="68" rx="8" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<circle cx="282.5" cy="651.0" r="3" fill="none" stroke="#475569"/><path d="M277.5 662.0v-4q5-6 10 0v4" fill="none" stroke="#475569"/>
+<text x="357.5" y="673" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#0f172a">Согласовать диагностику</text>
+<text x="357.5" y="687" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#0f172a">и стратегический выбор</text>
+<rect x="474.5" y="751.0" width="176" height="68" rx="8" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<circle cx="487.5" cy="761.0" r="3" fill="none" stroke="#475569"/><path d="M482.5 772.0v-4q5-6 10 0v4" fill="none" stroke="#475569"/>
+<text x="562.5" y="783" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#0f172a">Спланировать инициативы,</text>
+<text x="562.5" y="797" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#0f172a">задачи и изменения</text>
+<rect x="474.5" y="861.0" width="176" height="68" rx="8" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<circle cx="487.5" cy="871.0" r="3" fill="none" stroke="#475569"/><path d="M482.5 882.0v-4q5-6 10 0v4" fill="none" stroke="#475569"/>
+<text x="562.5" y="893" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#0f172a">Исполнить задачи,</text>
+<text x="562.5" y="907" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#0f172a">внести факт месяца</text>
+<rect x="679.5" y="971.0" width="176" height="68" rx="8" fill="#eff6ff" stroke="#475569" stroke-width="1.4"/>
+<circle cx="693.5" cy="984.0" r="5" fill="none" stroke="#475569"/><circle cx="693.5" cy="984.0" r="2" fill="none" stroke="#475569"/>
+<path d="M698.5 984.0L701.5 984.0" stroke="#475569" stroke-width="1.6"/>
+<path d="M693.5 989.0L693.5 992.0" stroke="#475569" stroke-width="1.6"/>
+<path d="M688.5 984.0L685.5 984.0" stroke="#475569" stroke-width="1.6"/>
+<path d="M693.5 979.0L693.5 976.0" stroke="#475569" stroke-width="1.6"/>
+<path d="M697.0 987.5L699.1 989.6" stroke="#475569" stroke-width="1.6"/>
+<path d="M690.0 987.5L687.9 989.6" stroke="#475569" stroke-width="1.6"/>
+<path d="M697.0 980.5L699.1 978.4" stroke="#475569" stroke-width="1.6"/>
+<path d="M690.0 980.5L687.9 978.4" stroke="#475569" stroke-width="1.6"/>
+<text x="767.5" y="1003" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#0f172a">Рассчитать план-факт</text>
+<text x="767.5" y="1017" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#0f172a">по запросу</text>
+<rect x="269.5" y="1081.0" width="176" height="68" rx="8" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<circle cx="282.5" cy="1091.0" r="3" fill="none" stroke="#475569"/><path d="M277.5 1102.0v-4q5-6 10 0v4" fill="none" stroke="#475569"/>
+<text x="357.5" y="1113" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#0f172a">Закрыть обзор, проверить</text>
+<text x="357.5" y="1127" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#0f172a">эффект прежних решений</text>
+<path d="M357.5 1209L383.5 1235L357.5 1261L331.5 1235Z" fill="#fff7ed" stroke="#9a3412"/><path d="M350.5 1228L364.5 1242M364.5 1228L350.5 1242" stroke="#9a3412" stroke-width="2"/>
+<rect x="252.5" y="1180" width="210" height="14" fill="white"/>
+<text x="357.5" y="1192" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#0f172a">Нужны новые меры?</text>
+<rect x="269.5" y="1341.0" width="176" height="68" rx="8" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<rect x="351.5" y="1394.0" width="12" height="12" fill="white" stroke="#475569"/><path d="M353.5 1400.0h8M357.5 1396.0v8" stroke="#475569"/>
+<text x="357.5" y="1373" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#0f172a">Приёмка результата</text>
+<text x="357.5" y="1387" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#0f172a">заказчиком</text>
+<circle cx="357.5" cy="1505" r="18" fill="white" stroke="#334155" stroke-width="3"/>
+<text x="357.5" y="1539" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#0f172a">Результат принят</text>
+</svg>
