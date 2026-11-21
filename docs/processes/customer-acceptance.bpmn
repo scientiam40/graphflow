@@ -1,0 +1,272 @@
+<?xml version='1.0' encoding='utf-8'?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_customer-acceptance" targetNamespace="https://github.com/scientiam40/graphflow" exporter="Graphflow documentation" exporterVersion="2026-11-21">
+  <bpmn:collaboration id="Collaboration_customer-acceptance">
+    <bpmn:participant id="delivery" name="Команда проекта" processRef="Process_delivery" />
+    <bpmn:participant id="customer" name="Заказчик" processRef="Process_customer" />
+    <bpmn:messageFlow id="customer-acceptance_message_0" sourceRef="a_send" targetRef="a_customer_start" name="Переданная версия" />
+    <bpmn:messageFlow id="customer-acceptance_message_1" sourceRef="a_response" targetRef="a_receive" name="Решение" />
+  </bpmn:collaboration>
+  <bpmndi:BPMNDiagram id="Diagram_customer-acceptance">
+    <bpmndi:BPMNPlane id="Plane_customer-acceptance" bpmnElement="Collaboration_customer-acceptance">
+      <bpmndi:BPMNShape id="delivery_di" bpmnElement="delivery" isHorizontal="false">
+        <dc:Bounds x="20" y="50" width="560" height="1410" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="delivery_lane_0_di" bpmnElement="delivery_lane_0" isHorizontal="false">
+        <dc:Bounds x="50.0" y="50" width="265.0" height="1410" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="delivery_lane_1_di" bpmnElement="delivery_lane_1" isHorizontal="false">
+        <dc:Bounds x="315.0" y="50" width="265.0" height="1410" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="customer_di" bpmnElement="customer" isHorizontal="false">
+        <dc:Bounds x="620" y="50" width="300" height="1410" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="customer_lane_0_di" bpmnElement="customer_lane_0" isHorizontal="false">
+        <dc:Bounds x="650.0" y="50" width="270.0" height="1410" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="a_start_di" bpmnElement="a_start">
+        <dc:Bounds x="164.5" y="107.0" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="a_prepare_di" bpmnElement="a_prepare">
+        <dc:Bounds x="94.5" y="211.0" width="176" height="68" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="a_submit_di" bpmnElement="a_submit">
+        <dc:Bounds x="94.5" y="331.0" width="176" height="68" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="a_snapshot_di" bpmnElement="a_snapshot">
+        <dc:Bounds x="359.5" y="451.0" width="176" height="68" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="a_send_di" bpmnElement="a_send">
+        <dc:Bounds x="359.5" y="571.0" width="176" height="68" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="a_customer_start_di" bpmnElement="a_customer_start">
+        <dc:Bounds x="767.0" y="587.0" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="a_inspect_di" bpmnElement="a_inspect">
+        <dc:Bounds x="697.0" y="691.0" width="176" height="68" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="a_decide_di" bpmnElement="a_decide">
+        <dc:Bounds x="697.0" y="811.0" width="176" height="68" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="a_response_di" bpmnElement="a_response">
+        <dc:Bounds x="697.0" y="931.0" width="176" height="68" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="a_customer_end_di" bpmnElement="a_customer_end">
+        <dc:Bounds x="767.0" y="1067.0" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="a_receive_di" bpmnElement="a_receive">
+        <dc:Bounds x="359.5" y="931.0" width="176" height="68" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="a_outcome_di" bpmnElement="a_outcome">
+        <dc:Bounds x="421.5" y="1089.0" width="52" height="52" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="a_revise_di" bpmnElement="a_revise">
+        <dc:Bounds x="94.5" y="1201.0" width="176" height="68" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="a_end_di" bpmnElement="a_end">
+        <dc:Bounds x="429.5" y="1347.0" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="customer-acceptance_flow_0_di" bpmnElement="customer-acceptance_flow_0">
+        <di:waypoint x="182.5" y="143.0" />
+        <di:waypoint x="182.5" y="185.0" />
+        <di:waypoint x="182.5" y="185.0" />
+        <di:waypoint x="182.5" y="211.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="customer-acceptance_flow_1_di" bpmnElement="customer-acceptance_flow_1">
+        <di:waypoint x="182.5" y="279.0" />
+        <di:waypoint x="182.5" y="305.0" />
+        <di:waypoint x="182.5" y="305.0" />
+        <di:waypoint x="182.5" y="331.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="customer-acceptance_flow_2_di" bpmnElement="customer-acceptance_flow_2">
+        <di:waypoint x="182.5" y="399.0" />
+        <di:waypoint x="182.5" y="425.0" />
+        <di:waypoint x="447.5" y="425.0" />
+        <di:waypoint x="447.5" y="451.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="customer-acceptance_flow_3_di" bpmnElement="customer-acceptance_flow_3">
+        <di:waypoint x="447.5" y="519.0" />
+        <di:waypoint x="447.5" y="545.0" />
+        <di:waypoint x="447.5" y="545.0" />
+        <di:waypoint x="447.5" y="571.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="customer-acceptance_flow_4_di" bpmnElement="customer-acceptance_flow_4">
+        <di:waypoint x="447.5" y="639.0" />
+        <di:waypoint x="447.5" y="785.0" />
+        <di:waypoint x="447.5" y="785.0" />
+        <di:waypoint x="447.5" y="931.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="customer-acceptance_flow_5_di" bpmnElement="customer-acceptance_flow_5">
+        <di:waypoint x="447.5" y="999.0" />
+        <di:waypoint x="447.5" y="1040.0" />
+        <di:waypoint x="447.5" y="1040.0" />
+        <di:waypoint x="447.5" y="1089.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="customer-acceptance_flow_6_di" bpmnElement="customer-acceptance_flow_6">
+        <di:waypoint x="785.0" y="623.0" />
+        <di:waypoint x="785.0" y="665.0" />
+        <di:waypoint x="785.0" y="665.0" />
+        <di:waypoint x="785.0" y="691.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="customer-acceptance_flow_7_di" bpmnElement="customer-acceptance_flow_7">
+        <di:waypoint x="785.0" y="759.0" />
+        <di:waypoint x="785.0" y="785.0" />
+        <di:waypoint x="785.0" y="785.0" />
+        <di:waypoint x="785.0" y="811.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="customer-acceptance_flow_8_di" bpmnElement="customer-acceptance_flow_8">
+        <di:waypoint x="785.0" y="879.0" />
+        <di:waypoint x="785.0" y="905.0" />
+        <di:waypoint x="785.0" y="905.0" />
+        <di:waypoint x="785.0" y="931.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="customer-acceptance_flow_9_di" bpmnElement="customer-acceptance_flow_9">
+        <di:waypoint x="785.0" y="999.0" />
+        <di:waypoint x="785.0" y="1025.0" />
+        <di:waypoint x="785.0" y="1025.0" />
+        <di:waypoint x="785.0" y="1067.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="customer-acceptance_flow_10_di" bpmnElement="customer-acceptance_flow_10">
+        <di:waypoint x="447.5" y="1141.0" />
+        <di:waypoint x="447.5" y="1240.0" />
+        <di:waypoint x="447.5" y="1240.0" />
+        <di:waypoint x="447.5" y="1347.0" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="454.5" y="1221.0" width="125" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="customer-acceptance_flow_11_di" bpmnElement="customer-acceptance_flow_11">
+        <di:waypoint x="447.5" y="1141.0" />
+        <di:waypoint x="447.5" y="1175.0" />
+        <di:waypoint x="182.5" y="1175.0" />
+        <di:waypoint x="182.5" y="1201.0" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="454.5" y="1156.0" width="125" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="customer-acceptance_flow_12_di" bpmnElement="customer-acceptance_flow_12">
+        <di:waypoint x="182.5" y="1269" />
+        <di:waypoint x="65" y="1269" />
+        <di:waypoint x="65" y="320" />
+        <di:waypoint x="182.5" y="320" />
+        <di:waypoint x="182.5" y="331" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="75" y="1278" width="125" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="customer-acceptance_message_0_di" bpmnElement="customer-acceptance_message_0">
+        <di:waypoint x="535.5" y="605" />
+        <di:waypoint x="767.0" y="605" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="591.25" y="583" width="125" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="customer-acceptance_message_1_di" bpmnElement="customer-acceptance_message_1">
+        <di:waypoint x="697.0" y="965" />
+        <di:waypoint x="535.5" y="965" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="556.25" y="943" width="125" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+  <bpmn:process id="Process_delivery" isExecutable="false">
+    <bpmn:laneSet id="delivery_lanes">
+      <bpmn:lane id="delivery_lane_0" name="Консультант">
+        <bpmn:flowNodeRef>a_start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>a_prepare</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>a_submit</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>a_revise</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="delivery_lane_1" name="Graphflow">
+        <bpmn:flowNodeRef>a_snapshot</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>a_send</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>a_receive</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>a_outcome</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>a_end</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="a_start" name="Результат подготовлен">
+      <bpmn:outgoing>customer-acceptance_flow_0</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="a_prepare" name="Оформить результат, критерии и представителя">
+      <bpmn:incoming>customer-acceptance_flow_0</bpmn:incoming>
+      <bpmn:outgoing>customer-acceptance_flow_1</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="a_submit" name="Передать сохранённую редакцию заказчику">
+      <bpmn:incoming>customer-acceptance_flow_1</bpmn:incoming>
+      <bpmn:outgoing>customer-acceptance_flow_2</bpmn:outgoing>
+      <bpmn:incoming>customer-acceptance_flow_12</bpmn:incoming>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="a_snapshot" name="Зафиксировать версию, снимок и историю">
+      <bpmn:incoming>customer-acceptance_flow_2</bpmn:incoming>
+      <bpmn:outgoing>customer-acceptance_flow_3</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sendTask id="a_send" name="Предоставить результат">
+      <bpmn:incoming>customer-acceptance_flow_3</bpmn:incoming>
+      <bpmn:outgoing>customer-acceptance_flow_4</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:receiveTask id="a_receive" name="Получить и сохранить решение представителя">
+      <bpmn:incoming>customer-acceptance_flow_4</bpmn:incoming>
+      <bpmn:outgoing>customer-acceptance_flow_5</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:exclusiveGateway id="a_outcome" name="Результат принят?">
+      <bpmn:incoming>customer-acceptance_flow_5</bpmn:incoming>
+      <bpmn:outgoing>customer-acceptance_flow_10</bpmn:outgoing>
+      <bpmn:outgoing>customer-acceptance_flow_11</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="a_revise" name="Исправить результат, сохранить новую редакцию">
+      <bpmn:incoming>customer-acceptance_flow_11</bpmn:incoming>
+      <bpmn:outgoing>customer-acceptance_flow_12</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="a_end" name="Принятая версия неизменяема">
+      <bpmn:incoming>customer-acceptance_flow_10</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="customer-acceptance_flow_0" sourceRef="a_start" targetRef="a_prepare" />
+    <bpmn:sequenceFlow id="customer-acceptance_flow_1" sourceRef="a_prepare" targetRef="a_submit" />
+    <bpmn:sequenceFlow id="customer-acceptance_flow_2" sourceRef="a_submit" targetRef="a_snapshot" />
+    <bpmn:sequenceFlow id="customer-acceptance_flow_3" sourceRef="a_snapshot" targetRef="a_send" />
+    <bpmn:sequenceFlow id="customer-acceptance_flow_4" sourceRef="a_send" targetRef="a_receive" />
+    <bpmn:sequenceFlow id="customer-acceptance_flow_5" sourceRef="a_receive" targetRef="a_outcome" />
+    <bpmn:sequenceFlow id="customer-acceptance_flow_10" sourceRef="a_outcome" targetRef="a_end" name="Да">
+      <bpmn:conditionExpression>Да</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="customer-acceptance_flow_11" sourceRef="a_outcome" targetRef="a_revise" name="Нет">
+      <bpmn:conditionExpression>Нет</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="customer-acceptance_flow_12" sourceRef="a_revise" targetRef="a_submit" name="Новая редакция" />
+  </bpmn:process>
+  <bpmn:process id="Process_customer" isExecutable="false">
+    <bpmn:laneSet id="customer_lanes">
+      <bpmn:lane id="customer_lane_0" name="Назначенный представитель">
+        <bpmn:flowNodeRef>a_customer_start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>a_inspect</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>a_decide</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>a_response</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>a_customer_end</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="a_customer_start" name="Получен результат">
+      <bpmn:messageEventDefinition id="a_customer_start_message" />
+      <bpmn:outgoing>customer-acceptance_flow_6</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="a_inspect" name="Изучить версию, оставить замечания">
+      <bpmn:incoming>customer-acceptance_flow_6</bpmn:incoming>
+      <bpmn:outgoing>customer-acceptance_flow_7</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="a_decide" name="Принять либо вернуть с основанием">
+      <bpmn:incoming>customer-acceptance_flow_7</bpmn:incoming>
+      <bpmn:outgoing>customer-acceptance_flow_8</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sendTask id="a_response" name="Передать решение">
+      <bpmn:incoming>customer-acceptance_flow_8</bpmn:incoming>
+      <bpmn:outgoing>customer-acceptance_flow_9</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="a_customer_end" name="Решение передано">
+      <bpmn:incoming>customer-acceptance_flow_9</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="customer-acceptance_flow_6" sourceRef="a_customer_start" targetRef="a_inspect" />
+    <bpmn:sequenceFlow id="customer-acceptance_flow_7" sourceRef="a_inspect" targetRef="a_decide" />
+    <bpmn:sequenceFlow id="customer-acceptance_flow_8" sourceRef="a_decide" targetRef="a_response" />
+    <bpmn:sequenceFlow id="customer-acceptance_flow_9" sourceRef="a_response" targetRef="a_customer_end" />
+  </bpmn:process>
+</bpmn:definitions>

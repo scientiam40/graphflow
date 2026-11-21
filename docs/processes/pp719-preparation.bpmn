@@ -1,0 +1,262 @@
+<?xml version='1.0' encoding='utf-8'?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_pp719-preparation" targetNamespace="https://github.com/scientiam40/graphflow" exporter="Graphflow documentation" exporterVersion="2026-11-21">
+  <bpmn:collaboration id="Collaboration_pp719-preparation">
+    <bpmn:participant id="p719" name="Работа по делу 719" processRef="Process_p719" />
+  </bpmn:collaboration>
+  <bpmndi:BPMNDiagram id="Diagram_pp719-preparation">
+    <bpmndi:BPMNPlane id="Plane_pp719-preparation" bpmnElement="Collaboration_pp719-preparation">
+      <bpmndi:BPMNShape id="p719_di" bpmnElement="p719" isHorizontal="false">
+        <dc:Bounds x="20" y="50" width="850" height="1690" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="p719_lane_0_di" bpmnElement="p719_lane_0" isHorizontal="false">
+        <dc:Bounds x="50.0" y="50" width="273.3333333333333" height="1690" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="p719_lane_1_di" bpmnElement="p719_lane_1" isHorizontal="false">
+        <dc:Bounds x="323.3333333333333" y="50" width="273.3333333333333" height="1690" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="p719_lane_2_di" bpmnElement="p719_lane_2" isHorizontal="false">
+        <dc:Bounds x="596.6666666666666" y="50" width="273.3333333333333" height="1690" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="p_start_di" bpmnElement="p_start">
+        <dc:Bounds x="168.66666666666666" y="107.0" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="p_create_di" bpmnElement="p_create">
+        <dc:Bounds x="98.66666666666666" y="211.0" width="176" height="68" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="p_route_di" bpmnElement="p_route">
+        <dc:Bounds x="98.66666666666666" y="331.0" width="176" height="68" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="p_upload_di" bpmnElement="p_upload">
+        <dc:Bounds x="372.0" y="451.0" width="176" height="68" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="p_scan_di" bpmnElement="p_scan">
+        <dc:Bounds x="645.3333333333333" y="571.0" width="176" height="68" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="p_safe_di" bpmnElement="p_safe">
+        <dc:Bounds x="707.3333333333333" y="709.0" width="52" height="52" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="p_evidence_di" bpmnElement="p_evidence">
+        <dc:Bounds x="372.0" y="831.0" width="176" height="68" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="p_verify_di" bpmnElement="p_verify">
+        <dc:Bounds x="98.66666666666666" y="951.0" width="176" height="68" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="p_ready_di" bpmnElement="p_ready">
+        <dc:Bounds x="160.66666666666666" y="1089.0" width="52" height="52" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="p_fix_di" bpmnElement="p_fix">
+        <dc:Bounds x="372.0" y="1211.0" width="176" height="68" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="p_freeze_di" bpmnElement="p_freeze">
+        <dc:Bounds x="645.3333333333333" y="1341.0" width="176" height="68" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="p_external_di" bpmnElement="p_external">
+        <dc:Bounds x="98.66666666666666" y="1471.0" width="176" height="68" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="p_end_di" bpmnElement="p_end">
+        <dc:Bounds x="168.66666666666666" y="1617.0" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="pp719-preparation_flow_0_di" bpmnElement="pp719-preparation_flow_0">
+        <di:waypoint x="186.66666666666666" y="143.0" />
+        <di:waypoint x="186.66666666666666" y="185.0" />
+        <di:waypoint x="186.66666666666666" y="185.0" />
+        <di:waypoint x="186.66666666666666" y="211.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="pp719-preparation_flow_1_di" bpmnElement="pp719-preparation_flow_1">
+        <di:waypoint x="186.66666666666666" y="279.0" />
+        <di:waypoint x="186.66666666666666" y="305.0" />
+        <di:waypoint x="186.66666666666666" y="305.0" />
+        <di:waypoint x="186.66666666666666" y="331.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="pp719-preparation_flow_2_di" bpmnElement="pp719-preparation_flow_2">
+        <di:waypoint x="186.66666666666666" y="399.0" />
+        <di:waypoint x="186.66666666666666" y="425.0" />
+        <di:waypoint x="460.0" y="425.0" />
+        <di:waypoint x="460.0" y="451.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="pp719-preparation_flow_3_di" bpmnElement="pp719-preparation_flow_3">
+        <di:waypoint x="460.0" y="519.0" />
+        <di:waypoint x="460.0" y="545.0" />
+        <di:waypoint x="733.3333333333333" y="545.0" />
+        <di:waypoint x="733.3333333333333" y="571.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="pp719-preparation_flow_4_di" bpmnElement="pp719-preparation_flow_4">
+        <di:waypoint x="733.3333333333333" y="639.0" />
+        <di:waypoint x="733.3333333333333" y="670.0" />
+        <di:waypoint x="733.3333333333333" y="670.0" />
+        <di:waypoint x="733.3333333333333" y="709.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="pp719-preparation_flow_5_di" bpmnElement="pp719-preparation_flow_5">
+        <di:waypoint x="733.3333333333333" y="761.0" />
+        <di:waypoint x="733.3333333333333" y="800.0" />
+        <di:waypoint x="460.0" y="800.0" />
+        <di:waypoint x="460.0" y="831.0" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="740.3333333333333" y="781.0" width="125" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="pp719-preparation_flow_6_di" bpmnElement="pp719-preparation_flow_6">
+        <di:waypoint x="759.3333333333334" y="735" />
+        <di:waypoint x="855" y="735" />
+        <di:waypoint x="855" y="440" />
+        <di:waypoint x="460" y="440" />
+        <di:waypoint x="460" y="451" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="717" y="713" width="125" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="pp719-preparation_flow_7_di" bpmnElement="pp719-preparation_flow_7">
+        <di:waypoint x="460.0" y="899.0" />
+        <di:waypoint x="460.0" y="925.0" />
+        <di:waypoint x="186.66666666666666" y="925.0" />
+        <di:waypoint x="186.66666666666666" y="951.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="pp719-preparation_flow_8_di" bpmnElement="pp719-preparation_flow_8">
+        <di:waypoint x="186.66666666666666" y="1019.0" />
+        <di:waypoint x="186.66666666666666" y="1050.0" />
+        <di:waypoint x="186.66666666666666" y="1050.0" />
+        <di:waypoint x="186.66666666666666" y="1089.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="pp719-preparation_flow_9_di" bpmnElement="pp719-preparation_flow_9">
+        <di:waypoint x="212.66666666666666" y="1115" />
+        <di:waypoint x="285" y="1115" />
+        <di:waypoint x="285" y="1320" />
+        <di:waypoint x="733.3333333333334" y="1320" />
+        <di:waypoint x="733.3333333333334" y="1341" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="292" y="1096" width="125" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="pp719-preparation_flow_10_di" bpmnElement="pp719-preparation_flow_10">
+        <di:waypoint x="186.66666666666666" y="1141.0" />
+        <di:waypoint x="186.66666666666666" y="1180.0" />
+        <di:waypoint x="460.0" y="1180.0" />
+        <di:waypoint x="460.0" y="1211.0" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="193.66666666666666" y="1161.0" width="125" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="pp719-preparation_flow_11_di" bpmnElement="pp719-preparation_flow_11">
+        <di:waypoint x="460" y="1279" />
+        <di:waypoint x="600" y="1279" />
+        <di:waypoint x="600" y="820" />
+        <di:waypoint x="460" y="820" />
+        <di:waypoint x="460" y="831" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="607" y="1260" width="125" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="pp719-preparation_flow_12_di" bpmnElement="pp719-preparation_flow_12">
+        <di:waypoint x="733.3333333333333" y="1409.0" />
+        <di:waypoint x="733.3333333333333" y="1440.0" />
+        <di:waypoint x="186.66666666666666" y="1440.0" />
+        <di:waypoint x="186.66666666666666" y="1471.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="pp719-preparation_flow_13_di" bpmnElement="pp719-preparation_flow_13">
+        <di:waypoint x="186.66666666666666" y="1539.0" />
+        <di:waypoint x="186.66666666666666" y="1570.0" />
+        <di:waypoint x="186.66666666666666" y="1570.0" />
+        <di:waypoint x="186.66666666666666" y="1617.0" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+  <bpmn:process id="Process_p719" isExecutable="false">
+    <bpmn:laneSet id="p719_lanes">
+      <bpmn:lane id="p719_lane_0" name="Координатор">
+        <bpmn:flowNodeRef>p_start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>p_create</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>p_route</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>p_verify</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>p_ready</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>p_external</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>p_end</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="p719_lane_1" name="Исполнитель">
+        <bpmn:flowNodeRef>p_upload</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>p_evidence</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>p_fix</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="p719_lane_2" name="Graphflow / службы стенда">
+        <bpmn:flowNodeRef>p_scan</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>p_safe</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>p_freeze</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="p_start" name="Нужно подготовить комплект">
+      <bpmn:outgoing>pp719-preparation_flow_0</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="p_create" name="Создать дело по продукции в общей организации">
+      <bpmn:incoming>pp719-preparation_flow_0</bpmn:incoming>
+      <bpmn:outgoing>pp719-preparation_flow_1</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="p_route" name="Настроить и согласовать маршрут и требования">
+      <bpmn:incoming>pp719-preparation_flow_1</bpmn:incoming>
+      <bpmn:outgoing>pp719-preparation_flow_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="p_upload" name="Загрузить документы и версии">
+      <bpmn:incoming>pp719-preparation_flow_2</bpmn:incoming>
+      <bpmn:outgoing>pp719-preparation_flow_3</bpmn:outgoing>
+      <bpmn:incoming>pp719-preparation_flow_6</bpmn:incoming>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="p_scan" name="Проверить файлы на полном стенде">
+      <bpmn:incoming>pp719-preparation_flow_3</bpmn:incoming>
+      <bpmn:outgoing>pp719-preparation_flow_4</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="p_safe" name="Файл проверен и безопасен?">
+      <bpmn:incoming>pp719-preparation_flow_4</bpmn:incoming>
+      <bpmn:outgoing>pp719-preparation_flow_5</bpmn:outgoing>
+      <bpmn:outgoing>pp719-preparation_flow_6</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="p_evidence" name="Выполнить работы, приложить доказательства">
+      <bpmn:incoming>pp719-preparation_flow_5</bpmn:incoming>
+      <bpmn:outgoing>pp719-preparation_flow_7</bpmn:outgoing>
+      <bpmn:incoming>pp719-preparation_flow_11</bpmn:incoming>
+    </bpmn:userTask>
+    <bpmn:userTask id="p_verify" name="Проверить доказательства и результаты">
+      <bpmn:incoming>pp719-preparation_flow_7</bpmn:incoming>
+      <bpmn:outgoing>pp719-preparation_flow_8</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="p_ready" name="Условия комплекта выполнены?">
+      <bpmn:incoming>pp719-preparation_flow_8</bpmn:incoming>
+      <bpmn:outgoing>pp719-preparation_flow_9</bpmn:outgoing>
+      <bpmn:outgoing>pp719-preparation_flow_10</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="p_fix" name="Устранить замечания и повторно передать">
+      <bpmn:incoming>pp719-preparation_flow_10</bpmn:incoming>
+      <bpmn:outgoing>pp719-preparation_flow_11</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="p_freeze" name="По запросу зафиксировать комплект, версии и хеши">
+      <bpmn:incoming>pp719-preparation_flow_9</bpmn:incoming>
+      <bpmn:outgoing>pp719-preparation_flow_12</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="p_external" name="Внести внешние события подачи и рассмотрения">
+      <bpmn:incoming>pp719-preparation_flow_12</bpmn:incoming>
+      <bpmn:outgoing>pp719-preparation_flow_13</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="p_end" name="События и комплект сохранены">
+      <bpmn:incoming>pp719-preparation_flow_13</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="pp719-preparation_flow_0" sourceRef="p_start" targetRef="p_create" />
+    <bpmn:sequenceFlow id="pp719-preparation_flow_1" sourceRef="p_create" targetRef="p_route" />
+    <bpmn:sequenceFlow id="pp719-preparation_flow_2" sourceRef="p_route" targetRef="p_upload" />
+    <bpmn:sequenceFlow id="pp719-preparation_flow_3" sourceRef="p_upload" targetRef="p_scan" />
+    <bpmn:sequenceFlow id="pp719-preparation_flow_4" sourceRef="p_scan" targetRef="p_safe" />
+    <bpmn:sequenceFlow id="pp719-preparation_flow_5" sourceRef="p_safe" targetRef="p_evidence" name="Да">
+      <bpmn:conditionExpression>Да</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="pp719-preparation_flow_6" sourceRef="p_safe" targetRef="p_upload" name="Нет / карантин">
+      <bpmn:conditionExpression>Нет / карантин</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="pp719-preparation_flow_7" sourceRef="p_evidence" targetRef="p_verify" />
+    <bpmn:sequenceFlow id="pp719-preparation_flow_8" sourceRef="p_verify" targetRef="p_ready" />
+    <bpmn:sequenceFlow id="pp719-preparation_flow_9" sourceRef="p_ready" targetRef="p_freeze" name="Да">
+      <bpmn:conditionExpression>Да</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="pp719-preparation_flow_10" sourceRef="p_ready" targetRef="p_fix" name="Нет">
+      <bpmn:conditionExpression>Нет</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="pp719-preparation_flow_11" sourceRef="p_fix" targetRef="p_evidence" name="Повторная проверка" />
+    <bpmn:sequenceFlow id="pp719-preparation_flow_12" sourceRef="p_freeze" targetRef="p_external" />
+    <bpmn:sequenceFlow id="pp719-preparation_flow_13" sourceRef="p_external" targetRef="p_end" />
+  </bpmn:process>
+</bpmn:definitions>
