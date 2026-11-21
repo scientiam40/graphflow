@@ -130,7 +130,7 @@ export function useWork<T>(projectId: string, resource: string) {
 }
 export type Work = Pick<
   ReturnType<typeof useWork>,
-  "busy" | "execute" | "mark"
+  "busy" | "execute" | "mark" | "hasDraft"
 >;
 export function WorkStatus({
   work,
